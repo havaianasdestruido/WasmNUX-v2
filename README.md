@@ -107,6 +107,14 @@ responses and the page reloads once on the first visit (ADR-0010 §2). That extr
 navigation is why the dev server remains the better local path — it sets the
 headers directly, and the page works on the first load.
 
+`.github/workflows/pages.yml` publishes `dist/web` with `actions/deploy-pages`.
+Publishing requires a one-time repository setting — **Settings → Pages → Build
+and deployment → Source: GitHub Actions** — that `GITHUB_TOKEN` cannot apply
+itself (creating a Pages site needs admin rights). Until it is set, every push
+to `main` still builds and checks the static site, then skips the deploy and
+says so in the job summary; once it is set, the next push deploys with no
+workflow change.
+
 ## Commands
 
 ```sh
