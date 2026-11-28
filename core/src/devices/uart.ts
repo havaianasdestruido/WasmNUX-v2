@@ -43,8 +43,10 @@ export class Uart implements Device {
   readonly base: number;
   readonly size = UART_SIZE;
 
-  /** Bytes typed into the terminal, consumed by RBR reads. */
-  private readonly rx: number[] = [];
+  /** Circular FIFO of bytes typed into the terminal, consumed by RBR reads. */
+  private rxBuf = new Uint8Array(64);
+  private rxHead = 0;
+  private rxLen = 0;
   private ier = 0;
   private lcr = 0x03; // 8N1, the reset value Linux expects
   private mcr = 0;
@@ -59,9 +61,28 @@ export class Uart implements Device {
     this.base = base;
   }
 
+  private ensureRxCapacity(extra: number): void {
+    const needed = this.rxLen + extra;
+    if (needed <= this.rxBuf.length) return;
+    let nextCap = this.rxBuf.length * 2;
+    while (nextCap < needed) nextCap *= 2;
+    const next = new Uint8Array(nextCap);
+    if (this.rxLen > 0) {
+      const first = Math.min(this.rxLen, this.rxBuf.length - this.rxHead);
+      next.set(this.rxBuf.subarray(this.rxHead, this.rxHead + first), 0);
+      if (first < this.rxLen) {
+        next.set(this.rxBuf.subarray(0, this.rxLen - first), first);
+      }
+    }
+    this.rxBuf = next;
+    this.rxHead = 0;
+  }
+
   /** Host -> guest: queue a byte as if it arrived from the keyboard. */
   pushInput(byte: number): void {
-    this.rx.push(byte & 0xff);
+    this.ensureRxCapacity(1);
+    this.rxBuf[(this.rxHead + this.rxLen) & (this.rxBuf.length - 1)] = byte & 0xff;
+    this.rxLen++;
   }
 
   pushInputText(text: string): void {
@@ -69,17 +90,17 @@ export class Uart implements Device {
   }
 
   get pendingInput(): number {
-    return this.rx.length;
+    return this.rxLen;
   }
 
   /** Receive interrupt pending? (bit 2 of IIR when IER bit 0 is set) */
   get rxInterrupt(): boolean {
-    return (this.ier & 1) !== 0 && this.rx.length > 0;
+    return (this.ier & 1) !== 0 && this.rxLen > 0;
   }
 
   private lsr(): number {
     let v = LSR_THR_EMPTY | LSR_THR_IDLE; // the TX FIFO never fills in the model
-    if (this.rx.length) v |= LSR_DATA_READY;
+    if (this.rxLen > 0) v |= LSR_DATA_READY;
     return v;
   }
 
@@ -96,9 +117,14 @@ export class Uart implements Device {
   private readByte(offset: number): number {
     const dlab = (this.lcr & 0x80) !== 0;
     switch (offset & 7) {
-      case R.RBR:
+      case R.RBR: {
         if (dlab) return this.dll;
-        return this.rx.length ? this.rx.shift()! : 0;
+        if (this.rxLen === 0) return 0;
+        const b = this.rxBuf[this.rxHead]!;
+        this.rxHead = (this.rxHead + 1) & (this.rxBuf.length - 1);
+        this.rxLen--;
+        return b;
+      }
       case R.IER:
         return dlab ? this.dlm : this.ier;
       case R.IIR: {
