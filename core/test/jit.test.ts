@@ -959,3 +959,55 @@ describe('multi-block region edge resolution', () => {
     expect(tier2.instructions).toBe(ref.instructions);
   });
 });
+
+describe('hot-candidate tracking and JitCodeCache indexing', () => {
+  it('breaks equal-heat candidate ties by first-visited order and ignores cold targets', () => {
+    const lines = ['_start:'];
+    // 64 cold non-sequential targets (visited once each, below hotThreshold=3)
+    for (let i = 0; i < 64; i++) {
+      lines.push(`  j cold_${i}`);
+      lines.push('  nop');
+      lines.push(`cold_${i}:`);
+    }
+    // Within one interpChunk (82 insns), take backward branch to loop_a 3 times
+    // and loop_b 3 times: equal heat=3 -> loop_a (visited first) wins at maxRegions=1.
+    lines.push('  li t0, 4', 'loop_a:', '  addi t0, t0, -1', '  bnez t0, loop_a');
+    lines.push('  li t1, 4', 'loop_b:', '  addi t1, t1, -1', '  bnez t1, loop_b');
+    lines.push('  nop', `  ${EXIT_ASM}`);
+    const src = lines.join('\n');
+
+    const r = run(src, {
+      budget: 10_000,
+      jit: { hotThreshold: 3, interpChunk: 82, maxRegions: 1 },
+    });
+    const ref = runInterpreted(src, { budget: 10_000 });
+    expect(Array.from(r.cpu.regs)).toEqual(Array.from(ref.cpu.regs));
+    expect(r.instructions).toBe(ref.instructions);
+    const compiled = r.machine.engine.compiledModules();
+    expect(compiled.length).toBe(1);
+    expect(compiled[0]!.pc).toBe(r.labels.get('loop_a')!);
+  });
+
+  it('keeps JitCodeCache index consistent when add precedes lookup and when removing missing/multi-tier PCs', () => {
+    const rec = (pc: number, optimized: boolean) => ({
+      pc,
+      optimized,
+      blocks: [pc],
+      blockLengths: [1],
+      bytes: [0],
+    });
+    const cache = new JitCodeCache('img', 'cfg', [rec(0x80000000, false), rec(0x80000000, true)]);
+    // Call `add` before any `lookup` on pre-populated records:
+    cache.add(rec(0x80000010, false));
+    expect(cache.lookup(0x80000000, true)).toBeDefined();
+    expect(cache.lookup(0x80000010, false)).toBeDefined();
+
+    // Removing a missing PC is a no-op; removing an existing PC drops all tiers for that PC.
+    cache.remove(0x80000020);
+    expect(cache.records.length).toBe(3);
+    cache.remove(0x80000000);
+    expect(cache.lookup(0x80000000, false)).toBeUndefined();
+    expect(cache.lookup(0x80000000, true)).toBeUndefined();
+    expect(cache.records.map((r) => r.pc)).toEqual([0x80000010]);
+  });
+});
