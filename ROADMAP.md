@@ -1,6 +1,8 @@
-> **Implementation checkpoint — 2026-11-20 follow-up to PR #6:** this remains a
-> target specification, not a completion claim. Browser interpreter SMP and
-> bounded OPFS snapshot/sector replacement are experimental; MMU boundary/permission
+> **Implementation checkpoint — 2026-11-20 follow-up to PR #6 (checkboxes audited 2026-11-28):**
+> this remains a target specification, not a completion claim. Completed Phase 0
+> steps are checked (`[x]`), while partially implemented items stay unchecked
+> (`[ ]`) with inline status notes. Browser interpreter SMP and bounded OPFS
+> snapshot/sector replacement are experimental; MMU boundary/permission
 > regressions have expanded. RV64, privileged CPU/CSR integration, coherent SMP
 > devices, guest storage, network/relay, display, terminal, IWA and kernel/Debian
 > boot are still incomplete or unsupported. See [integration status](docs/integration-status.md).
@@ -141,15 +143,15 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 
 **Goal:** kill the biggest risks before building the real thing.
 
-- [ ] Monorepo, CI skeleton, license (ADR-0011), contribution docs
-- [ ] Benchmark harness (CoreMark, Dhrystone, `sysbench`, `fio`, self-compiling `gcc`, boot-time probes), results tracked per commit
-- [ ] **Spike A: JIT feasibility.** Translate hot blocks of the candidate ISA(s) to Wasm; measure vs interpreter and vs an existing in-browser emulator baseline
-- [ ] **Spike B: SMP.** N vCPU workers on shared memory; guest atomics (LR/SC, AMO) ↔ Wasm atomics; memory-model validation; `Atomics.wait` for idle (no spin)
-- [ ] **Spike C: Storage.** OPFS sync-access-handle block device, chunk-size sweep, Storage Buckets durability, eviction behavior
+- [x] Monorepo, CI skeleton, license (ADR-0011), contribution docs
+- [ ] Benchmark harness (CoreMark, Dhrystone, `sysbench`, `fio`, self-compiling `gcc`, boot-time probes), results tracked per commit *(partial: harness, synthetic RV32IMA/Wasm/baseline suites, `WNX_SYS.mark`/`report`, and result tracking in `benchmarks/` exist; CoreMark, Dhrystone, `sysbench`, `fio`, self-compiling `gcc`, and real boot probes remain)*
+- [x] **Spike A: JIT feasibility.** Translate hot blocks of the candidate ISA(s) to Wasm; measure vs interpreter and vs an existing in-browser emulator baseline *(RV32IMA `done — GO` in `docs/spikes/spike-a-jit.md`; `8086emu` equivalence is unverified and browser/RV64 validation remain open)*
+- [ ] **Spike B: SMP.** N vCPU workers on shared memory; guest atomics (LR/SC, AMO) ↔ Wasm atomics; memory-model validation; `Atomics.wait` for idle (no spin) *(partial: experimental Node/browser interpreter SMP and LR/SC/AMO stress exist in `core/src/smp` and `host/src/smp.ts`; JIT SMP, `WFI`/`Atomics.wait` idle, RVWMO validation, and spike report are not started)*
+- [ ] **Spike C: Storage.** OPFS sync-access-handle block device, chunk-size sweep, Storage Buckets durability, eviction behavior *(partial: bounded `createWritable()` snapshot and sector stores exist in `host/src/storage/`; sync access handles, chunk sweep, Storage Buckets durability, and eviction remain)*
 - [ ] **Spike D: Display + GPU.** WebGPU scanout cost; the four GPU paths from ADR-0007 compared on conformance and speed
 - [ ] **Spike E: Network.** User-space stack + relay; Direct Sockets in an Isolated Web App
 - [ ] **Spike F: Terminal.** WebGPU glyph-atlas renderer, ligatures/IME/wide chars
-- [ ] Write ADR-0001 … 0012
+- [x] Write ADR-0001 … 0012 *(plus ADR-0013; 0001–0004 and 0010–0013 Accepted, 0005–0009 Proposed awaiting Spikes C–F)*
 
 **Exit criteria:** measured numbers for every KPI row, written ADRs, explicit go/no-go on the JIT design.
 
@@ -159,8 +161,8 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 
 **Goal:** boot Debian to a login prompt, correctly, even if slowly.
 
-- [ ] Emulator core: CPU interpreter tier (correctness first), privilege modes, CSRs, MMU (page walker + software TLB), interrupts/timers, SBI
-- [ ] Machine model compatible with QEMU `virt` so **stock Debian kernels boot unmodified**
+- [ ] Emulator core: CPU interpreter tier (correctness first), privilege modes, CSRs, MMU (page walker + software TLB), interrupts/timers, SBI *(partial: RV32IMA interpreter, minimal M-mode CSRs, CLINT/PLIC, and experimental Sv32/low-32-bit Sv39 MMU exist; RV64, S/U privilege modes, delegation, status CSR wiring, and SBI remain)*
+- [ ] Machine model compatible with QEMU `virt` so **stock Debian kernels boot unmodified** *(partial: QEMU `virt` UART/CLINT/PLIC/sifive_test addresses and Linux syscall subset exist; virtio-mmio, DTB, RV64, and kernel boot remain)*
 - [ ] virtio devices: console, blk, rng, net (stub), vsock
 - [ ] Direct kernel boot (kernel + initrd), no firmware/bootloader on the boot path
 - [ ] Minimal Debian `minbase` rootfs, then full `apt` bootstrap
@@ -190,10 +192,10 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 - [ ] `navigator.storage.persist()`, quota monitoring, low-space warnings surfaced in the terminal
 - [ ] Crash consistency: journaled overlay metadata, correct `fsync`/flush semantics end-to-end (guest → virtio-blk → OPFS)
 - [ ] Discard/TRIM support so deleted data frees browser storage
-- [ ] Multi-tab safety: single-writer lock via Web Locks, graceful "instance in use" handling
+- [ ] Multi-tab safety: single-writer lock via Web Locks, graceful "instance in use" handling *(partial: Web Locks serialize snapshot/sector operations in `host/src/storage/`; instance-level single-writer lock and "instance in use" UI remain)*
 - [ ] Multiple named instances per origin
 - [ ] Export / import (`.wnx` archive), integrity checksums
-- [ ] Fault-injection test suite (kill worker/tab mid-write, simulated quota errors)
+- [ ] Fault-injection test suite (kill worker/tab mid-write, simulated quota errors) *(partial: OPFS snapshot/sector fault-injection and worker-kill tests exist in `host/test/`; simulated quota errors and guest filesystem/virtio-blk tests remain)*
 
 **Image pipeline**
 - [ ] Reproducible Debian image build (`scripts/image/build_base.sh`, debootstrap `minbase` + curated package set)
@@ -207,9 +209,9 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 
 **Goal:** hit the KPI table. This phase is where the project earns its name.
 
-- [ ] **Tiered JIT** per ADR-0002/0003: baseline block translator → optimizing regions (superblocks, constant propagation, register-to-Wasm-local allocation, dead-flag elimination, fast-path memory access with inline TLB probe)
+- [ ] **Tiered JIT** per ADR-0002/0003: baseline block translator → optimizing regions (superblocks, constant propagation, register-to-Wasm-local allocation, dead-flag elimination, fast-path memory access with inline TLB probe) *(partial: RV32IMA physical-RAM baseline + optimizing region recompile exist in `core/src/jit/`; superblocks, Wasm-local regalloc, dead-flag elimination, inline TLB probe, and RV64 remain)*
 - [ ] **Persistent JIT code cache** (compiled Wasm modules + hot-block profile stored in IndexedDB/OPFS, validated by image hash) for warm starts
-- [ ] **Multi-vCPU SMP** (1…`hardwareConcurrency − reserve`), dynamic vCPU hot-plug (`wnx cpu set N`)
+- [ ] **Multi-vCPU SMP** (1…`hardwareConcurrency − reserve`), dynamic vCPU hot-plug (`wnx cpu set N`) *(partial: experimental bounded interpreter SMP exists in `core/src/smp` and `host/src/smp.ts`; JIT SMP, `hardwareConcurrency` sizing, and `wnx cpu set` remain)*
 - [ ] Idle handling: `WFI` → `Atomics.wait`, tickless guest, no timer spin; dedicated timer worker to dodge main-thread timer clamping
 - [ ] Lock-free SPSC rings for all device queues; batched interrupts / event-idx suppression
 - [ ] Wasm SIMD for device models (memcpy, blit, checksum, compression)
@@ -217,7 +219,7 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 - [ ] **Tuned `wasmnux` kernel** (trimmed config, tickless, paravirt clock, `zram`/`zswap`), published from the WasmNUX apt repo
 - [ ] Memory ballooning (`virtio-balloon`) to return RAM to the browser
 - [ ] Background-tab strategy: keep workers alive and unthrottled where the browser allows (Web Locks, audio keep-alive, wake lock); document the remaining limits
-- [ ] Perf dashboard + CI regression gates (fail PRs that regress KPIs beyond threshold)
+- [ ] Perf dashboard + CI regression gates (fail PRs that regress KPIs beyond threshold) *(partial: `docs/kpi/latest.md` report generation and local `npm run bench:gate` exist; CI records benchmarks without KPI regression gating)*
 
 **Exit criteria:** all "Target" KPIs met; published benchmark methodology and results.
 
