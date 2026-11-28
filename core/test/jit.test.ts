@@ -915,3 +915,47 @@ describe('MMIO polling retirement', () => {
     }
   }
 });
+
+describe('multi-block region edge resolution', () => {
+  it('matches interpreter across forward, backward, folded, and external edges in a large region', () => {
+    const lines = ['_start:', '  li t0, 200', '  li t1, 0', 'loop:'];
+    for (let i = 0; i < 48; i++) {
+      lines.push(`b_${i}:`);
+      lines.push(`  andi t2, t0, ${1 << (i % 5)}`);
+      lines.push(`  bnez t2, skip_${i}`);
+      lines.push(`  addi t1, t1, ${i + 1}`);
+      lines.push(`skip_${i}:`);
+    }
+    // Constant-foldable branch in Tier 2:
+    lines.push('  li t3, 7');
+    lines.push('  li t4, 7');
+    lines.push('  beq t3, t4, after_fold');
+    lines.push('  addi t1, t1, 999');
+    lines.push('after_fold:');
+    lines.push('  addi t0, t0, -1');
+    lines.push('  bnez t0, loop');
+    lines.push(`  ${EXIT_ASM}`);
+    const src = lines.join('\n');
+
+    const ref = runInterpreted(src, { budget: 200_000 });
+    const jitOpts = {
+      budget: 200_000,
+      jit: {
+        hotThreshold: 2,
+        interpChunk: 8,
+        maxRegionBlocks: 128,
+        maxRegionInsns: 2048,
+      },
+    };
+    const tier1 = run(src, jitOpts);
+    expect(Array.from(tier1.cpu.regs)).toEqual(Array.from(ref.cpu.regs));
+    expect(tier1.instructions).toBe(ref.instructions);
+
+    const tier2 = run(src, {
+      ...jitOpts,
+      jit: { ...jitOpts.jit, config: { optimize: true } },
+    });
+    expect(Array.from(tier2.cpu.regs)).toEqual(Array.from(ref.cpu.regs));
+    expect(tier2.instructions).toBe(ref.instructions);
+  });
+});
