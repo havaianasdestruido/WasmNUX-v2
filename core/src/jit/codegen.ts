@@ -139,9 +139,19 @@ export class RegionCodegen {
   /** Per-block constant tracking (tier 2). */
   private consts: (number | undefined)[] = [];
   private terminated = false;
+  private readonly blockIndex = new Map<number, number>();
 
   constructor(private readonly ctx: Ctx) {
-    this.n = ctx.region.blocks.length;
+    const blocks = ctx.region.blocks;
+    this.n = blocks.length;
+    for (let i = 0; i < this.n; i++) {
+      const start = blocks[i]!.start >>> 0;
+      if (!this.blockIndex.has(start)) this.blockIndex.set(start, i);
+    }
+  }
+
+  private localIndexOf(target: number): number {
+    return this.blockIndex.get(target >>> 0) ?? -1;
   }
 
   // -- label depths (see the module comment for the nesting order) ----------
@@ -350,9 +360,9 @@ export class RegionCodegen {
 
   // -- control flow ---------------------------------------------------------
 
-  private emitEdge(target: number): void {
-    const { region, cfg, links } = this.ctx;
-    const local = region.blocks.findIndex((b) => b.start === target >>> 0);
+  private emitEdge(target: number, knownLocal?: number): void {
+    const { cfg, links } = this.ctx;
+    const local = knownLocal ?? this.localIndexOf(target);
     if (local >= 0) {
       if (local > this.cur) {
         this.f.br(this.depthToBlock(local));
@@ -423,13 +433,14 @@ export class RegionCodegen {
     const f = this.f;
     if (block.exit.kind !== 'branch') throw new Error('branch is not the block terminator');
     const { taken, notTaken } = block.exit;
-    const takenLocal = this.ctx.region.blocks.findIndex((x) => x.start === taken);
-    const notTakenLocal = this.ctx.region.blocks.findIndex((x) => x.start === notTaken);
+    const takenLocal = this.localIndexOf(taken);
+    const notTakenLocal = this.localIndexOf(notTaken);
 
     const a = this.known(d.rs1);
     const b = this.known(d.rs2);
     if (a !== undefined && b !== undefined) {
-      this.emitEdge(this.foldBranch(d.mnemonic, a, b) ? taken : notTaken);
+      if (this.foldBranch(d.mnemonic, a, b)) this.emitEdge(taken, takenLocal);
+      else this.emitEdge(notTaken, notTakenLocal);
       return;
     }
 
@@ -492,22 +503,22 @@ export class RegionCodegen {
     if (this.ctx.cfg.optimize && takenLocal === this.cur + 1) {
       cmp();
       f.brIf(this.depthToBlock(takenLocal));
-      this.emitEdge(notTaken);
+      this.emitEdge(notTaken, notTakenLocal);
       return;
     }
     if (this.ctx.cfg.optimize && notTakenLocal === this.cur + 1) {
       cmpInverted();
       f.brIf(this.depthToBlock(notTakenLocal));
-      this.emitEdge(taken);
+      this.emitEdge(taken, takenLocal);
       return;
     }
 
     cmp();
     f.if('void');
     this.extra++;
-    this.emitEdge(taken);
+    this.emitEdge(taken, takenLocal);
     f.else();
-    this.emitEdge(notTaken);
+    this.emitEdge(notTaken, notTakenLocal);
     f.end();
     this.extra--;
     this.terminated = true;

@@ -915,3 +915,99 @@ describe('MMIO polling retirement', () => {
     }
   }
 });
+
+describe('multi-block region edge resolution', () => {
+  it('matches interpreter across forward, backward, folded, and external edges in a large region', () => {
+    const lines = ['_start:', '  li t0, 200', '  li t1, 0', 'loop:'];
+    for (let i = 0; i < 48; i++) {
+      lines.push(`b_${i}:`);
+      lines.push(`  andi t2, t0, ${1 << (i % 5)}`);
+      lines.push(`  bnez t2, skip_${i}`);
+      lines.push(`  addi t1, t1, ${i + 1}`);
+      lines.push(`skip_${i}:`);
+    }
+    // Constant-foldable branch in Tier 2:
+    lines.push('  li t3, 7');
+    lines.push('  li t4, 7');
+    lines.push('  beq t3, t4, after_fold');
+    lines.push('  addi t1, t1, 999');
+    lines.push('after_fold:');
+    lines.push('  addi t0, t0, -1');
+    lines.push('  bnez t0, loop');
+    lines.push(`  ${EXIT_ASM}`);
+    const src = lines.join('\n');
+
+    const ref = runInterpreted(src, { budget: 200_000 });
+    const jitOpts = {
+      budget: 200_000,
+      jit: {
+        hotThreshold: 2,
+        interpChunk: 8,
+        maxRegionBlocks: 128,
+        maxRegionInsns: 2048,
+      },
+    };
+    const tier1 = run(src, jitOpts);
+    expect(Array.from(tier1.cpu.regs)).toEqual(Array.from(ref.cpu.regs));
+    expect(tier1.instructions).toBe(ref.instructions);
+
+    const tier2 = run(src, {
+      ...jitOpts,
+      jit: { ...jitOpts.jit, config: { optimize: true } },
+    });
+    expect(Array.from(tier2.cpu.regs)).toEqual(Array.from(ref.cpu.regs));
+    expect(tier2.instructions).toBe(ref.instructions);
+  });
+});
+
+describe('hot-candidate tracking and JitCodeCache indexing', () => {
+  it('breaks equal-heat candidate ties by first-visited order and ignores cold targets', () => {
+    const lines = ['_start:'];
+    // 64 cold non-sequential targets (visited once each, below hotThreshold=3)
+    for (let i = 0; i < 64; i++) {
+      lines.push(`  j cold_${i}`);
+      lines.push('  nop');
+      lines.push(`cold_${i}:`);
+    }
+    // Within one interpChunk (82 insns), take backward branch to loop_a 3 times
+    // and loop_b 3 times: equal heat=3 -> loop_a (visited first) wins at maxRegions=1.
+    lines.push('  li t0, 4', 'loop_a:', '  addi t0, t0, -1', '  bnez t0, loop_a');
+    lines.push('  li t1, 4', 'loop_b:', '  addi t1, t1, -1', '  bnez t1, loop_b');
+    lines.push('  nop', `  ${EXIT_ASM}`);
+    const src = lines.join('\n');
+
+    const r = run(src, {
+      budget: 10_000,
+      jit: { hotThreshold: 3, interpChunk: 82, maxRegions: 1 },
+    });
+    const ref = runInterpreted(src, { budget: 10_000 });
+    expect(Array.from(r.cpu.regs)).toEqual(Array.from(ref.cpu.regs));
+    expect(r.instructions).toBe(ref.instructions);
+    const compiled = r.machine.engine.compiledModules();
+    expect(compiled.length).toBe(1);
+    expect(compiled[0]!.pc).toBe(r.labels.get('loop_a')!);
+  });
+
+  it('keeps JitCodeCache index consistent when add precedes lookup and when removing missing/multi-tier PCs', () => {
+    const rec = (pc: number, optimized: boolean) => ({
+      pc,
+      optimized,
+      blocks: [pc],
+      blockLengths: [1],
+      bytes: [0],
+    });
+    const cache = new JitCodeCache('img', 'cfg', [rec(0x80000000, false), rec(0x80000000, true)]);
+    // Call `add` before any `lookup` on pre-populated records:
+    cache.add(rec(0x80000010, false));
+    expect(cache.lookup(0x80000000, true)).toBeDefined();
+    expect(cache.lookup(0x80000010, false)).toBeDefined();
+
+    // Removing a missing PC is a no-op; removing an existing PC drops all tiers for that PC.
+    cache.remove(0x80000020);
+    expect(cache.records.length).toBe(3);
+    cache.remove(0x80000000);
+    expect(cache.lookup(0x80000000, false)).toBeUndefined();
+    expect(cache.lookup(0x80000000, true)).toBeUndefined();
+    expect(cache.records.map((r) => r.pc)).toEqual([0x80000010]);
+  });
+});

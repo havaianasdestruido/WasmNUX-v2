@@ -334,6 +334,51 @@ describe('tail calls (ADR-0003 region chaining)', () => {
     expect(hop(4)).toBe(1);
     expect(hop(100_000)).toBe(1);
   });
+
+  it('indexes many imports, types, globals, and functions identically', () => {
+    const b = new WasmModuleBuilder();
+    const fnImp0 = b.importFunc('env', 'imp0', ['i32'], ['i32']);
+    const fnImp1 = b.importFunc('env', 'imp1', ['i32'], ['i32']);
+    expect(fnImp0).toBe(0);
+    expect(fnImp1).toBe(1);
+    // Distinct vs identical signatures:
+    expect(b.addType([], [])).not.toBe(b.addType(['i32'], []));
+    expect(b.addType([], ['i32'])).not.toBe(b.addType(['i32'], []));
+    expect(b.addType(['i32'], ['i32'])).toBe(0);
+
+    const globals: WebAssembly.Global[] = [];
+    const envGlobals: Record<string, WebAssembly.ImportValue> = {
+      imp0: (x: number) => x + 1,
+      imp1: (x: number) => x * 2,
+    };
+    for (let i = 0; i < 64; i++) {
+      const idx = b.importGlobal('env', `g_${i}`, 'i32', true);
+      expect(idx).toBe(i);
+      const wg = new WebAssembly.Global({ value: 'i32', mutable: true }, i);
+      globals.push(wg);
+      envGlobals[`g_${i}`] = wg;
+    }
+    const localGlobalIdx = b.addGlobal('i32', true, (e) => e.i32(100));
+    expect(localGlobalIdx).toBe(64);
+
+    for (let i = 0; i < 32; i++) {
+      const f = b.addFunc(`fn_${i}`, ['i32'], ['i32']);
+      f.localGet(0)
+        .globalGet(i)
+        .i32Add()
+        .call(i & 1);
+      expect(b.funcIndexByName(`fn_${i}`)).toBe(2 + i);
+      b.exportFunc(`fn_${i}`, b.funcIndexByName(`fn_${i}`));
+    }
+    // Duplicate internal function names resolve to the first match, matching Array.find.
+    b.addFunc('fn_0', [], []).nop();
+    expect(b.funcIndexByName('fn_0')).toBe(2);
+    expect(() => b.funcIndexByName('missing')).toThrow(/no such function/);
+
+    const inst = compileModuleSync(b.build(), { env: envGlobals });
+    const fn5 = inst.exports['fn_5'] as (x: number) => number;
+    expect(fn5(10)).toBe((10 + 5) * 2);
+  });
 });
 
 describe('feature probes', () => {

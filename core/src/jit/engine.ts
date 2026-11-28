@@ -172,28 +172,38 @@ export interface CacheRecord {
  * compile time into instantiate time; Phase 3 stores this in IndexedDB/OPFS.
  */
 export class JitCodeCache {
+  private index = new Map<number, CacheRecord>();
+  private indexedCount = 0;
+
   constructor(
     readonly imageHash: string,
     readonly configHash: string,
     readonly records: CacheRecord[] = [],
-  ) {}
-
-  private index = new Map<number, CacheRecord>();
+  ) {
+    this.buildIndex();
+  }
 
   private buildIndex(): void {
     this.index.clear();
-    for (const r of this.records) this.index.set(r.pc, r);
+    for (const r of this.records) this.index.set(r.pc >>> 0, r);
+    this.indexedCount = this.records.length;
+  }
+
+  private syncIndex(): void {
+    if (this.indexedCount !== this.records.length) this.buildIndex();
   }
 
   lookup(pc: number, optimized: boolean): CacheRecord | undefined {
-    if (this.index.size === 0 && this.records.length) this.buildIndex();
+    this.syncIndex();
     const r = this.index.get(pc >>> 0);
     return r && r.optimized === optimized ? r : undefined;
   }
 
   add(record: CacheRecord): void {
+    this.syncIndex();
     this.records.push(record);
-    this.index.set(record.pc, record);
+    this.index.set(record.pc >>> 0, record);
+    this.indexedCount = this.records.length;
   }
 
   /**
@@ -202,15 +212,22 @@ export class JitCodeCache {
    * cached bytes were produced without that knowledge.
    */
   remove(pc: number): void {
+    this.syncIndex();
     const key = pc >>> 0;
-    this.index.delete(key);
-    for (let i = this.records.length - 1; i >= 0; i--)
-      if (this.records[i]!.pc >>> 0 === key) this.records.splice(i, 1);
+    if (!this.index.delete(key)) return;
+    let write = 0;
+    for (let i = 0; i < this.records.length; i++) {
+      const r = this.records[i]!;
+      if (r.pc >>> 0 !== key) this.records[write++] = r;
+    }
+    this.records.length = write;
+    this.indexedCount = write;
   }
 
   clear(): void {
     this.index.clear();
     this.records.length = 0;
+    this.indexedCount = 0;
   }
 
   toJSON(): string {
@@ -246,6 +263,11 @@ export class Engine {
   private readonly table: WebAssembly.Table | null;
   private readonly compiled = new Map<number, EntryPoint>();
   private readonly heat = new Map<number, number>();
+  /** First-seen sequence number in `heat`, preserving Map insertion-order tie-breaking. */
+  private readonly heatSeq = new Map<number, number>();
+  /** Subset of `heat` keys whose count reached `hotThreshold`. */
+  private readonly hotCandidates = new Set<number>();
+  private nextHeatSeq = 0;
   private readonly declined = new Set<number>();
   /** Fault/trap counts per pc, used to learn which pcs compiled code cannot own. */
   private readonly trapCounts = new Map<number, number>();
@@ -309,6 +331,9 @@ export class Engine {
   reset(): void {
     this.compiled.clear();
     this.heat.clear();
+    this.heatSeq.clear();
+    this.hotCandidates.clear();
+    this.nextHeatSeq = 0;
     this.declined.clear();
     this.trapCounts.clear();
     this.slowPcs.clear();
@@ -431,8 +456,15 @@ export class Engine {
       const after = cpu.pc >>> 0;
       // Any non-sequential transfer marks its target hot (loops heat fastest).
       if (after !== (before + 4) >>> 0) {
-        const h = (this.heat.get(after) ?? 0) + 1;
+        let h = this.heat.get(after);
+        if (h === undefined) {
+          h = 1;
+          this.heatSeq.set(after, this.nextHeatSeq++);
+        } else {
+          h++;
+        }
         this.heat.set(after, h);
+        if (h >= this.opts.hotThreshold) this.hotCandidates.add(after);
         // Join compiled code at the earliest safe point. Checking only on control
         // transfers keeps the interpreter baseline honest (a map lookup per
         // instruction would cost a third of its speed) while still entering a
@@ -457,11 +489,22 @@ export class Engine {
     // pc may be a one-off, while the loop header it keeps jumping to is hot.
     let best: number | null = null;
     let bestHeat = 0;
-    for (const [pc, h] of this.heat) {
-      if (h < this.opts.hotThreshold) continue;
-      if (this.compiled.has(pc) || this.declined.has(pc)) continue;
-      if (h > bestHeat) {
+    let bestSeq = Infinity;
+    for (const pc of this.hotCandidates) {
+      const h = this.heat.get(pc);
+      if (h === undefined || h < this.opts.hotThreshold) {
+        this.hotCandidates.delete(pc);
+        continue;
+      }
+      if (this.declined.has(pc)) {
+        this.hotCandidates.delete(pc);
+        continue;
+      }
+      if (this.compiled.has(pc)) continue;
+      const seq = this.heatSeq.get(pc)!;
+      if (h > bestHeat || (h === bestHeat && seq < bestSeq)) {
         bestHeat = h;
+        bestSeq = seq;
         best = pc;
       }
     }
@@ -473,6 +516,8 @@ export class Engine {
       best = cpu.pc >>> 0;
     }
     this.heat.delete(best);
+    this.heatSeq.delete(best);
+    this.hotCandidates.delete(best);
     this.compileAt(best, false);
   }
 
@@ -911,6 +956,9 @@ export class Engine {
     this.compiled.clear();
     this.opts.codeCache?.clear();
     this.heat.clear();
+    this.heatSeq.clear();
+    this.hotCandidates.clear();
+    this.nextHeatSeq = 0;
     this.trapCounts.clear();
     this.regionsCompiled = 0;
     this.nextSlot = 0;

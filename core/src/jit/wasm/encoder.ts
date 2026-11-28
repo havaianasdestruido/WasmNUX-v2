@@ -24,6 +24,7 @@ export const VALTYPE: Record<ValType, number> = {
 };
 
 const BLOCKTYPE_VOID = 0x40;
+const TEXT_ENCODER = new TextEncoder();
 
 /** Growable byte buffer with LEB128 helpers. */
 export class Buf {
@@ -124,7 +125,7 @@ export class Buf {
   }
 
   name(s: string): this {
-    const enc = new TextEncoder().encode(s);
+    const enc = TEXT_ENCODER.encode(s);
     this.uleb(enc.length);
     return this.bytes(enc);
   }
@@ -853,9 +854,14 @@ export interface MemoryOptions {
 
 export class WasmModuleBuilder {
   private types: Array<{ params: ValType[]; results: ValType[] }> = [];
+  private typeIndexMap = new Map<string, number>();
   private imports: Array<{ module: string; name: string; kind: ImportKind; index: number }> = [];
   private importedGlobals: Array<{ type: ValType; mutable: boolean }> = [];
+  private importedFuncCount = 0;
+  private importedTableCount = 0;
+  private importedGlobalCount = 0;
   private funcs: FuncDecl[] = [];
+  private funcPosByName = new Map<string, number>();
   private globals: Array<{ type: ValType; mutable: boolean; init: Uint8Array<ArrayBuffer> }> = [];
   private exports: Array<{ name: string; kind: ImportKind; index: number }> = [];
   private datas: Array<{ offsetExpr: Uint8Array<ArrayBuffer>; bytes: Uint8Array }> = [];
@@ -864,28 +870,28 @@ export class WasmModuleBuilder {
   private startFunc: number | null = null;
 
   addType(params: ValType[], results: ValType[]): number {
-    const existing = this.types.findIndex(
-      (t) => t.params.join() === params.join() && t.results.join() === results.join(),
-    );
-    if (existing >= 0) return existing;
+    let key = '';
+    for (let i = 0; i < params.length; i++) key += String.fromCharCode(VALTYPE[params[i]!]);
+    key += ':';
+    for (let i = 0; i < results.length; i++) key += String.fromCharCode(VALTYPE[results[i]!]);
+    const existing = this.typeIndexMap.get(key);
+    if (existing !== undefined) return existing;
+    const idx = this.types.length;
     this.types.push({ params, results });
-    return this.types.length - 1;
-  }
-
-  private importCount(kind: ImportKind): number {
-    return this.imports.filter((i) => i.kind === kind).length;
+    this.typeIndexMap.set(key, idx);
+    return idx;
   }
 
   importFunc(module: string, name: string, params: ValType[], results: ValType[]): number {
     const typeIndex = this.addType(params, results);
-    const index = this.importCount('func');
+    const index = this.importedFuncCount++;
     this.imports.push({ module, name, kind: 'func', index: typeIndex });
     return index;
   }
 
   /** Import a funcref table. Region modules dispatch through it with `return_call_indirect`. */
   importTable(module: string, name: string, min: number, max?: number): number {
-    const index = this.importCount('table');
+    const index = this.importedTableCount++;
     this.imports.push({ module, name, kind: 'table', index: min });
     this.importedTableMax = max;
     return index;
@@ -902,7 +908,7 @@ export class WasmModuleBuilder {
   }
 
   importGlobal(module: string, name: string, type: ValType, mutable: boolean): number {
-    const index = this.importCount('global');
+    const index = this.importedGlobalCount++;
     this.imports.push({ module, name, kind: 'global', index: mutable ? 1 : 0 });
     // stash the type in a parallel structure by reusing `globals` is not possible
     // for imports, so keep it in the import entry via a side table:
@@ -919,20 +925,23 @@ export class WasmModuleBuilder {
     const e = new FuncEmitter(0);
     init(e);
     this.globals.push({ type, mutable, init: e.body.finish() });
-    return this.importCount('global') + this.globals.length - 1;
+    return this.importedGlobalCount + this.globals.length - 1;
   }
 
   addFunc(name: string, params: ValType[], results: ValType[]): FuncEmitter {
     const typeIndex = this.addType(params, results);
     const emitter = new FuncEmitter(params.length);
-    this.funcs.push({ name, typeIndex, emitter, importCount: this.importCount('func') });
+    const pos = this.funcs.length;
+    this.funcs.push({ name, typeIndex, emitter, importCount: this.importedFuncCount });
+    if (!this.funcPosByName.has(name)) this.funcPosByName.set(name, pos);
     return emitter;
   }
 
   funcIndexByName(name: string): number {
-    const f = this.funcs.find((x) => x.name === name);
-    if (!f) throw new Error(`no such function: ${name}`);
-    return f.importCount + this.funcs.indexOf(f);
+    const pos = this.funcPosByName.get(name);
+    if (pos === undefined) throw new Error(`no such function: ${name}`);
+    const f = this.funcs[pos]!;
+    return f.importCount + pos;
   }
 
   exportFunc(name: string, funcIndex: number): this {
