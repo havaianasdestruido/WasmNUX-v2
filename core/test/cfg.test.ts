@@ -274,4 +274,77 @@ describe('formRegion', () => {
     })!;
     expect(again.blocks.length).toBe(region.blocks.length);
   });
+
+  it('splits capped maxBlockInsns blocks and extends the suffix to maxBlockInsns', () => {
+    // Entry scans 4 straight-line instructions (`s0..s3`) and stops at maxBlockInsns=4;
+    // a later branch into `s2` splits that capped block and must scan 4 instructions from `s2`.
+    const src = [
+      '  beqz a0, dispatch',
+      's0:',
+      '  addi t0, t0, 1',
+      '  addi t0, t0, 2',
+      's2:',
+      '  addi t0, t0, 3',
+      '  addi t0, t0, 4',
+      '  addi t0, t0, 5',
+      '  addi t0, t0, 6',
+      '  ecall',
+      'dispatch:',
+      '  j s2',
+    ].join('\n');
+    const { mem, entry, labels } = load(src);
+    const blocks = buildCfg(mem, entry, { maxBlockInsns: 4 });
+    const s0 = blocks.get(labels.get('s0')!)!;
+    const s2 = blocks.get(labels.get('s2')!)!;
+    expect(s0.words.length).toBe(2);
+    expect(s0.exit).toEqual({ kind: 'fall', next: labels.get('s2')! });
+    expect(s2.words.length).toBe(4);
+    expect(s2.exit).toEqual({ kind: 'host', pc: (labels.get('s2')! + 16) >>> 0 });
+  });
+
+  it('produces disjoint, exact blocks across forward/backward sled splits and >64 blocks', () => {
+    const lines = ['_start:'];
+    // Interleave forward, reverse, and duplicate entries into a shared sled, exceeding initial tree capacity.
+    for (let i = 0; i < 90; i++) {
+      const target = i < 45 ? i * 2 : (89 - i) * 2 + 1;
+      lines.push(`  beqz a${(i % 6) + 1}, sled_${target}`);
+    }
+    lines.push('  beqz a1, sled_0'); // duplicate target
+    lines.push('  j sled_0');
+    for (let i = 0; i < 90; i++) {
+      lines.push(`sled_${i}:`);
+      lines.push(`  addi t0, t0, ${i & 31}`);
+      lines.push(`  addi t1, t1, ${(i + 3) & 31}`);
+    }
+    lines.push('  bnez t0, sled_45');
+    lines.push('  ecall');
+    const { mem, entry, labels } = load(lines.join('\n'));
+    const blocks = buildCfg(mem, entry, { maxBlocks: 512, maxBlockInsns: 512 });
+    expect(blocks.size).toBe(183);
+    for (let i = 0; i < 89; i++) {
+      const b = blocks.get(labels.get(`sled_${i}`)!)!;
+      expect(b.words.length).toBe(2);
+      expect(b.insns.length).toBe(2);
+      expect(b.exit).toEqual({ kind: 'fall', next: labels.get(`sled_${i + 1}`)! });
+    }
+    expect(blocks.get(labels.get('sled_45')!)!.isLoopHeader).toBe(true);
+    const pcs = [...blocks.values()].flatMap((b) => b.words.map((_, k) => (b.start + k * 4) >>> 0));
+    expect(new Set(pcs).size).toBe(pcs.length);
+
+    const region = formRegion(blocks, entry, { maxRegionBlocks: 128, maxRegionInsns: 1024 })!;
+    expect(region.blocks.length).toBe(128);
+    expect(region.blocks.map((b) => b.localIndex)).toEqual(Array.from({ length: 128 }, (_, i) => i));
+  });
+
+  it('handles unsigned 32-bit predecessor ordering near the top of the address space', () => {
+    const highBase = 0xffff0000;
+    const img = assemble('  addi t0, t0, 1\nmid:\n  addi t0, t0, 2\n  beqz a0, mid\n  ecall\n', {
+      base: highBase,
+    });
+    const mem = new GuestMemory({ ramBytes: 65536, ramBase: highBase });
+    mem.loadProgram(img.bytes, highBase);
+    const blocks = buildCfg(mem, highBase);
+    expect(blocks.get(highBase)!.words.length).toBe(1);
+    expect(blocks.get(img.labels.get('mid')!)!.isLoopHeader).toBe(true);
+  });
 });
