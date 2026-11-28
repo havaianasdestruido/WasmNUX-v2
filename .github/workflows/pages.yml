@@ -9,10 +9,20 @@ name: pages
 # deployed demo is cross-origin isolated and actually exercises shared guest
 # RAM rather than quietly running a degraded configuration.
 #
-# One-time setup: repository Settings → Pages → Build and deployment →
-# Source: "GitHub Actions". The `enablement` input below tries to do that on
-# the first run, but a token without Pages admin rights cannot, so set it by
-# hand if the first deploy reports that no Pages site exists.
+# Enabling Pages is a one-time repository setting (Settings → Pages → Build and
+# deployment → Source: "GitHub Actions") that the workflow token cannot change:
+# creating a Pages site requires repository admin rights, which `GITHUB_TOKEN`
+# never has, so `configure-pages` with `enablement: true` fails with HTTP 403
+# ("Resource not accessible by integration") on a repository where Pages was
+# never switched on. That failure used to turn every push to `main` red even
+# though the demo itself built fine.
+#
+# So the build job asks the API whether a Pages site exists and publishes that
+# answer as an output; the deploy job only runs when it does. On a repository
+# with Pages off the build still runs in full (it is the only place the static
+# site is validated on a real runner), the run stays green, and the job summary
+# says how to turn Pages on. Once it is on, the next push deploys — nothing
+# here needs editing, and there is no stale "enablement" attempt to mislead.
 
 on:
   push:
@@ -33,9 +43,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages-enabled: ${{ steps.pages-state.outputs.enabled }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -53,24 +65,65 @@ jobs:
           test -f dist/web/coi-serviceworker.js
           test -f dist/web/index.html
           test -f dist/web/main.js
-      # `enablement` asks GitHub to turn Pages on if it is off. Some tokens
-      # (and some organisation policies) refuse that, and a refusal must not
-      # hide whether the artifact itself built correctly — the deploy job says
-      # so plainly if Pages is still not enabled.
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-        continue-on-error: true
-      - uses: actions/upload-pages-artifact@v3
+      # Ask whether a Pages site exists before doing anything that assumes one.
+      # 200 → deploy. 404 → no Pages site: skip the deploy, say so in the job
+      # summary, and stay green. Anything else (403 on a token missing the
+      # `pages` scope, 5xx) is a real misconfiguration and fails loudly rather
+      # than being silently reported as "Pages is off".
+      - name: Check whether GitHub Pages is enabled
+        id: pages-state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/pages"
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H 'Accept: application/vnd.github+json' \
+            -H 'X-GitHub-Api-Version: 2022-11-28' \
+            "${api}")
+          case "${status}" in
+            200)
+              echo "enabled=true" >> "${GITHUB_OUTPUT}"
+              echo "GitHub Pages is enabled: the deploy job will publish dist/web."
+              ;;
+            404)
+              echo "enabled=false" >> "${GITHUB_OUTPUT}"
+              echo "::notice title=GitHub Pages is not enabled::Enable it at ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/settings/pages (Source: GitHub Actions). The demo built and passed its checks; the next push to main deploys once Pages is on."
+              {
+                echo "### GitHub Pages is not enabled"
+                echo
+                echo "\`dist/web\` built and passed its path-relative checks, but this"
+                echo "repository has no Pages site to deploy to, so the deploy job was skipped."
+                echo
+                echo "Turn it on once: **Settings → Pages → Build and deployment →"
+                echo "Source: GitHub Actions**"
+                echo "(${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/settings/pages)."
+                echo
+                echo "The next push to \`main\` deploys; this workflow needs no change."
+              } >> "${GITHUB_STEP_SUMMARY}"
+              ;;
+            *)
+              echo "::error title=Cannot read the Pages configuration::GET ${api} returned HTTP ${status}. The workflow token needs the 'pages: write' permission (set at the top of .github/workflows/pages.yml)."
+              exit 1
+              ;;
+          esac
+      # Both steps below only make sense when there is a Pages site: without
+      # one, `configure-pages` fails (GET 404) and the artifact has no consumer.
+      - if: steps.pages-state.outputs.enabled == 'true'
+        uses: actions/configure-pages@v6
+      - if: steps.pages-state.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist/web
 
   deploy:
     needs: build
+    # Skipped (not failed) while Pages is off — see the note at the top.
+    if: needs.build.outputs.pages-enabled == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
