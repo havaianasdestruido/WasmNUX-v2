@@ -1,4 +1,4 @@
-> **Implementation checkpoint — 2026-11-20 follow-up to PR #6 (checkboxes audited 2026-11-28):**
+> **Implementation checkpoint — 2026-11-20 follow-up to PR #6 (checkboxes re-audited 2026-12-03):**
 > this remains a target specification, not a completion claim. Completed Phase 0
 > steps are checked (`[x]`), while partially implemented items stay unchecked
 > (`[ ]`) with inline status notes. Browser interpreter SMP and bounded OPFS
@@ -146,7 +146,7 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 - [x] Monorepo, CI skeleton, license (ADR-0011), contribution docs
 - [ ] Benchmark harness (CoreMark, Dhrystone, `sysbench`, `fio`, self-compiling `gcc`, boot-time probes), results tracked per commit *(partial: harness, synthetic RV32IMA/Wasm/baseline suites, `WNX_SYS.mark`/`report`, and result tracking in `benchmarks/` exist; CoreMark, Dhrystone, `sysbench`, `fio`, self-compiling `gcc`, and real boot probes remain)*
 - [x] **Spike A: JIT feasibility.** Translate hot blocks of the candidate ISA(s) to Wasm; measure vs interpreter and vs an existing in-browser emulator baseline *(RV32IMA `done — GO` in `docs/spikes/spike-a-jit.md`; `8086emu` equivalence is unverified and browser/RV64 validation remain open)*
-- [ ] **Spike B: SMP.** N vCPU workers on shared memory; guest atomics (LR/SC, AMO) ↔ Wasm atomics; memory-model validation; `Atomics.wait` for idle (no spin) *(partial: experimental Node/browser interpreter SMP and LR/SC/AMO stress exist in `core/src/smp` and `host/src/smp.ts`; JIT SMP, `WFI`/`Atomics.wait` idle, RVWMO validation, and spike report are not started)*
+- [ ] **Spike B: SMP.** N vCPU workers on shared memory; guest atomics (LR/SC, AMO) ↔ Wasm atomics; memory-model validation; `Atomics.wait` for idle (no spin) *(partial: experimental Node/browser interpreter SMP and LR/SC/AMO stress exist in `core/src/smp` and `host/src/smp.ts`; WFI currently stops or advances to the CLINT deadline; JIT SMP, `Atomics.wait` idle parking, RVWMO validation, and spike report remain)*
 - [ ] **Spike C: Storage.** OPFS sync-access-handle block device, chunk-size sweep, Storage Buckets durability, eviction behavior *(partial: bounded `createWritable()` snapshot and sector stores exist in `host/src/storage/`; sync access handles, chunk sweep, Storage Buckets durability, and eviction remain)*
 - [ ] **Spike D: Display + GPU.** WebGPU scanout cost; the four GPU paths from ADR-0007 compared on conformance and speed
 - [ ] **Spike E: Network.** User-space stack + relay; Direct Sockets in an Isolated Web App
@@ -164,10 +164,10 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 - [ ] Emulator core: CPU interpreter tier (correctness first), privilege modes, CSRs, MMU (page walker + software TLB), interrupts/timers, SBI *(partial: RV32IMA interpreter, minimal M-mode CSRs, CLINT/PLIC, and experimental Sv32/low-32-bit Sv39 MMU exist; RV64, S/U privilege modes, delegation, status CSR wiring, and SBI remain)*
 - [ ] Machine model compatible with QEMU `virt` so **stock Debian kernels boot unmodified** *(partial: QEMU `virt` UART/CLINT/PLIC/sifive_test addresses and Linux syscall subset exist; virtio-mmio, DTB, RV64, and kernel boot remain)*
 - [ ] virtio devices: console, blk, rng, net (stub), vsock
-- [ ] Direct kernel boot (kernel + initrd), no firmware/bootloader on the boot path
+- [ ] Direct kernel boot (kernel + initrd), no firmware/bootloader on the boot path *(partial: a validated static ELF32 RISC-V loader exists in `core/src/machine/elf.ts`; Linux kernel + initrd boot and the no-firmware boot path remain)*
 - [ ] Minimal Debian `minbase` rootfs, then full `apt` bootstrap
 - [ ] Temporary terminal (xterm.js) wired to the virtio console
-- [ ] Conformance: `riscv-tests`, `riscv-arch-test` green in CI; Linux boot test in headless Chromium
+- [ ] Conformance: `riscv-tests`, `riscv-arch-test` green in CI; Linux boot test in headless Chromium *(partial: interpreter/JIT differential tests run in CI; external RISC-V architecture suites and Linux boot tests remain)*
 
 **Exit criteria:** `apt --version` and `gcc hello.c` work inside the tab. Boot is correct on every CI run.
 
@@ -188,12 +188,12 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 - [ ] Zero visible UI; errors and prompts (permission requests, quota warnings) appear as terminal text
 
 **Persistence**
-- [ ] Block layer: read-only content-addressed base image + **per-instance COW overlay in OPFS** (sparse chunks, optional zstd)
+- [ ] Block layer: read-only content-addressed base image + **per-instance COW overlay in OPFS** (sparse chunks, optional zstd) *(partial: a bounded whole-image sector backend exists in `host/src/storage/block.ts`; content-addressed base images, sparse COW overlays, and zstd remain)*
 - [ ] `navigator.storage.persist()`, quota monitoring, low-space warnings surfaced in the terminal
-- [ ] Crash consistency: journaled overlay metadata, correct `fsync`/flush semantics end-to-end (guest → virtio-blk → OPFS)
-- [ ] Discard/TRIM support so deleted data frees browser storage
+- [ ] Crash consistency: journaled overlay metadata, correct `fsync`/flush semantics end-to-end (guest → virtio-blk → OPFS) *(partial: `createWritable()` replacement plus Web Locks gives atomic whole-file publication in `host/src/storage/`; journaled overlay metadata and guest→virtio-blk→OPFS `fsync` semantics remain)*
+- [ ] Discard/TRIM support so deleted data frees browser storage *(partial: `SnapshotBlockDevice.discard()` zeroes sectors in the image; it does not reclaim browser storage)*
 - [ ] Multi-tab safety: single-writer lock via Web Locks, graceful "instance in use" handling *(partial: Web Locks serialize snapshot/sector operations in `host/src/storage/`; instance-level single-writer lock and "instance in use" UI remain)*
-- [ ] Multiple named instances per origin
+- [ ] Multiple named instances per origin *(partial: named snapshot and sector stores exist; instance-level lifecycle and isolation remain)*
 - [ ] Export / import (`.wnx` archive), integrity checksums
 - [ ] Fault-injection test suite (kill worker/tab mid-write, simulated quota errors) *(partial: OPFS snapshot/sector fault-injection and worker-kill tests exist in `host/test/`; simulated quota errors and guest filesystem/virtio-blk tests remain)*
 
@@ -210,15 +210,15 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 **Goal:** hit the KPI table. This phase is where the project earns its name.
 
 - [ ] **Tiered JIT** per ADR-0002/0003: baseline block translator → optimizing regions (superblocks, constant propagation, register-to-Wasm-local allocation, dead-flag elimination, fast-path memory access with inline TLB probe) *(partial: RV32IMA physical-RAM baseline + optimizing region recompile exist in `core/src/jit/`; superblocks, Wasm-local regalloc, dead-flag elimination, inline TLB probe, and RV64 remain)*
-- [ ] **Persistent JIT code cache** (compiled Wasm modules + hot-block profile stored in IndexedDB/OPFS, validated by image hash) for warm starts
+- [ ] **Persistent JIT code cache** (compiled Wasm modules + hot-block profile stored in IndexedDB/OPFS, validated by image hash) for warm starts *(partial: an in-memory region code cache exists in `core/src/jit/engine.ts`; IndexedDB/OPFS persistence and image-hash validation remain)*
 - [ ] **Multi-vCPU SMP** (1…`hardwareConcurrency − reserve`), dynamic vCPU hot-plug (`wnx cpu set N`) *(partial: experimental bounded interpreter SMP exists in `core/src/smp` and `host/src/smp.ts`; JIT SMP, `hardwareConcurrency` sizing, and `wnx cpu set` remain)*
-- [ ] Idle handling: `WFI` → `Atomics.wait`, tickless guest, no timer spin; dedicated timer worker to dodge main-thread timer clamping
+- [ ] Idle handling: `WFI` → `Atomics.wait`, tickless guest, no timer spin; dedicated timer worker to dodge main-thread timer clamping *(partial: the interpreter handles WFI by stopping or advancing to the CLINT deadline; `Atomics.wait` parking, tickless guest, and a dedicated timer worker remain)*
 - [ ] Lock-free SPSC rings for all device queues; batched interrupts / event-idx suppression
-- [ ] Wasm SIMD for device models (memcpy, blit, checksum, compression)
-- [ ] **Snapshots**: full CPU + RAM + device state, compressed, dirty-page tracking, incremental; instant resume
+- [ ] Wasm SIMD for device models (memcpy, blit, checksum, compression) *(partial: SIMD capability probing exists in `benchmarks/suites/wasm.ts`; no SIMD device models exist)*
+- [ ] **Snapshots**: full CPU + RAM + device state, compressed, dirty-page tracking, incremental; instant resume *(partial: bounded OPFS snapshot/sector stores exist in `host/src/storage/`; full CPU + RAM + device state, compression, dirty-page tracking, incremental snapshots, and instant resume remain)*
 - [ ] **Tuned `wasmnux` kernel** (trimmed config, tickless, paravirt clock, `zram`/`zswap`), published from the WasmNUX apt repo
 - [ ] Memory ballooning (`virtio-balloon`) to return RAM to the browser
-- [ ] Background-tab strategy: keep workers alive and unthrottled where the browser allows (Web Locks, audio keep-alive, wake lock); document the remaining limits
+- [ ] Background-tab strategy: keep workers alive and unthrottled where the browser allows (Web Locks, audio keep-alive, wake lock); document the remaining limits *(partial: Web Locks serialize storage operations; worker keep-alive, audio/wake-lock strategies, and documented limits remain)*
 - [ ] Perf dashboard + CI regression gates (fail PRs that regress KPIs beyond threshold) *(partial: `docs/kpi/latest.md` report generation and local `npm run bench:gate` exist; CI records benchmarks without KPI regression gating)*
 
 **Exit criteria:** all "Target" KPIs met; published benchmark methodology and results.
