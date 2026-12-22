@@ -73,6 +73,32 @@ one wins, so that the software baseline is not an afterthought.
 - Video decode/encode via WebCodecs (virtio-video) is a separate pipeline that
   shares none of this and must not be conflated with it.
 
+### Spike D evidence (Phase 0 round)
+
+[spike-d-gpu.md](../spikes/spike-d-gpu.md) produced the Phase-0-measurable
+slice of the list below; the rest is this ADR's Phase-6 work, recorded as
+unmeasured rather than guessed:
+
+- **Scanout (decision §4) validated**: 1080p via WebGPU `writeTexture` +
+  blit costs 0.05 ms CPU per submitted frame vs 0.94 ms for Canvas2D
+  `putImageData`; both hold ~62 rAF-fps under SwiftShader. Canvas2D is the
+  recorded Tier-2 fallback.
+- **Input→photon for 2D scanout ≈1 frame** (lower bound: event → submit +
+  one rAF, headless, no glass) — inside the ≤2-frame KPI at the frame
+  level; serialised-3D latency still unmeasured (nothing to serialise yet).
+- **Gap matrix published** with emulation cost per WebGPU⊂Vulkan gap
+  (spike report §3.5): every ≤medium row is mechanical translation, which
+  is why the provisional **B** remains the leading hypothesis — neither
+  falsified nor confirmed here.
+- **Conformance table (glxinfo/vulkaninfo/vkcube/glmark2/dEQP × A/B/C/D)
+  is empty and honest**: no guest, Mesa, or toolchain exists in this
+  environment (spike report §3.4/§5). It is the first line of Phase 6.
+- **Operational constraint**: this Chromium build rejects both
+  `onSubmittedWorkDone` and `mapAsync` ("external Instance reference no
+  longer exists") — frame timing uses submit-cost + rAF pacing;
+  `timestamp-query` (probe: feature present) is the path to true GPU
+  timings.
+
 ## What Spike D must produce
 
 - Conformance table per path: `glxinfo`, `vulkaninfo`, `vkcube`, `glmark2`,
