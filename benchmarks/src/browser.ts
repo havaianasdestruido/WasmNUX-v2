@@ -34,24 +34,34 @@ export interface BrowserRunOptions {
 }
 
 const ENTRY = fileURLToPath(new URL('./browser-entry.ts', import.meta.url));
+const STORAGE_WORKER = fileURLToPath(new URL('./storage-worker-entry.ts', import.meta.url));
 
 /** Bundle the browser entry point into a single ESM file. */
-export async function bundleEntry(): Promise<{ code: string; bytes: number }> {
-  const result = await build({
-    entryPoints: [ENTRY],
+export async function bundleEntry(): Promise<{
+  code: string;
+  bytes: number;
+  storageWorker: string;
+}> {
+  const common = {
     bundle: true,
-    format: 'esm',
-    platform: 'browser',
+    format: 'esm' as const,
+    platform: 'browser' as const,
     target: 'es2022',
     write: false,
-    sourcemap: 'inline',
-    // Nothing Node-only is reachable from the entry point; if that ever changes
-    // it should fail the bundle, not silently ship a broken page.
+    sourcemap: 'inline' as const,
+    // Nothing Node-only is reachable from these entry points; if that ever
+    // changes it should fail the bundle, not silently ship a broken page.
     external: [],
-  });
+  };
+  const result = await build({ ...common, entryPoints: [ENTRY] });
   const code = result.outputFiles?.[0]?.text ?? '';
   if (!code) throw new Error('esbuild produced no output for the browser entry point');
-  return { code, bytes: code.length };
+  // The storage suite's timed jobs run in this worker: sync access handles do
+  // not exist on the main thread.
+  const worker = await build({ ...common, sourcemap: false, entryPoints: [STORAGE_WORKER] });
+  const storageWorker = worker.outputFiles?.[0]?.text ?? '';
+  if (!storageWorker) throw new Error('esbuild produced no output for the storage worker entry point');
+  return { code, bytes: code.length, storageWorker };
 }
 
 const PAGE = `<!doctype html>
@@ -99,6 +109,8 @@ interface Served {
  */
 export async function serveBundle(opts: {
   code: string;
+  /** Bundled storage-worker entry, served at /bench-storage-worker.js. */
+  storageWorker: string;
   port: number;
   query: string;
   timeoutMs: number;
@@ -133,6 +145,10 @@ export async function serveBundle(opts: {
     }
     if (req.method === 'GET' && path === '/bench.js') {
       send(200, opts.code, 'text/javascript; charset=utf-8');
+      return;
+    }
+    if (req.method === 'GET' && path === '/bench-storage-worker.js') {
+      send(200, opts.storageWorker, 'text/javascript; charset=utf-8');
       return;
     }
     const chunks: Buffer[] = [];
@@ -240,7 +256,7 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
     );
   }
 
-  const { code, bytes } = await bundleEntry();
+  const { code, bytes, storageWorker } = await bundleEntry();
   process.stdout.write(`bundled browser entry (${(bytes / 1024).toFixed(0)} KiB) with esbuild\n`);
 
   const query = new URLSearchParams({
@@ -250,6 +266,7 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
   }).toString();
   const served = await serveBundle({
     code,
+    storageWorker,
     port: opts.port ?? 0,
     query,
     timeoutMs: opts.timeoutMs ?? 20 * 60_000,
@@ -267,9 +284,15 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
       args: [
         // Cross-origin isolation is set by response headers; these flags make the
         // measurement representative of a shipped PWA rather than a bare tab.
-        '--enable-features=SharedArrayBuffer,WebAssemblyGC',
+        '--enable-features=SharedArrayBuffer,WebAssemblyGC,Vulkan,WebGPU',
         '--enable-unsafe-swiftshader',
-        '--use-gl=swiftshader',
+        '--enable-unsafe-webgpu',
+        '--use-gl=angle',
+        '--use-angle=swiftshader',
+        '--use-webgpu-adapter=swiftshader',
+        '--use-vulkan=swiftshader',
+        '--in-process-gpu',
+        '--ignore-gpu-blocklist',
         '--no-sandbox',
       ],
     });

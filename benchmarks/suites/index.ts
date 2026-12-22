@@ -12,6 +12,8 @@ import type { Suite } from '../src/types.ts';
 import { baselineSuite } from './baseline.ts';
 import { jitSuite } from './jit.ts';
 import { wasmSuite } from './wasm.ts';
+import { smpSuite } from './smp.ts';
+import { storageSuite, storageAvailable } from './storage.ts';
 
 export interface SuiteOptions {
   /** Workload size multiplier: 1 is the default (~0.1 s interpreted per case). */
@@ -50,6 +52,34 @@ export const SUITE_REGISTRY: SuiteEntry[] = [
     costSeconds: 10,
     factory: (o) => baselineSuite(o.scale ?? 1),
   },
+  {
+    // Node-only: one worker thread per hart. The factory returns null where
+    // worker_threads is unavailable instead of failing the run, and the
+    // browser entry point never imports this registry at all (it lists its
+    // suites by hand) so the `node:worker_threads` graph stays out of the
+    // browser bundle, whose esbuild config has `external: []`.
+    id: 'smp',
+    title: 'Spike B: SMP scaling, contended locking, idle parking, store hooks',
+    spike: 'B',
+    costSeconds: 60,
+    factory: async (o) =>
+      typeof process !== 'undefined' && process.versions?.node
+        ? smpSuite({
+            counterIters: 1_000_000 * (o.scale ?? 1),
+            lrscIters: 10_000 * (o.scale ?? 1),
+          })
+        : null,
+  },
+  {
+    // Browser-only: OPFS sync access handles do not exist in Node. The
+    // browser entry point imports this suite directly (not this registry) so
+    // the node:worker_threads graph stays out of the esbuild bundle.
+    id: 'storage',
+    title: 'Spike C: OPFS sync block device, chunk sweep, durability',
+    spike: 'C',
+    costSeconds: 45,
+    factory: async () => (storageAvailable() ? storageSuite() : null),
+  },
 ];
 
 export function suiteIds(): string[] {
@@ -70,4 +100,4 @@ export async function resolveSuites(ids: string[] | 'all', opts: SuiteOptions = 
   return out;
 }
 
-export { baselineSuite, jitSuite, wasmSuite };
+export { baselineSuite, jitSuite, wasmSuite, smpSuite, storageSuite };

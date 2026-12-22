@@ -7,6 +7,7 @@ describe('browser benchmark server', () => {
   it('serves the benchmark page with query parameters and accepts its report', async () => {
     const served = await serveBundle({
       code: 'console.log(1)',
+      storageWorker: 'self.onmessage = null',
       port: 0,
       query: 'suites=wasm&reps=1',
       timeoutMs: 10000,
@@ -16,6 +17,9 @@ describe('browser benchmark server', () => {
       expect(page.status).toBe(200);
       expect(page.headers.get('cross-origin-opener-policy')).toBe('same-origin');
       expect(await page.text()).toContain('/bench.js');
+      const worker = await fetch(new URL('/bench-storage-worker.js', served.url));
+      expect(worker.status).toBe(200);
+      expect(await worker.text()).toContain('onmessage');
       const response = await fetch(new URL('/report', served.url), {
         method: 'POST',
         body: JSON.stringify({ version: 1 }),
@@ -31,7 +35,9 @@ describe('browser benchmark server', () => {
     await new Promise<void>((resolve) => existing.listen(0, '127.0.0.1', resolve));
     try {
       const port = (existing.address() as AddressInfo).port;
-      await expect(serveBundle({ code: '', port, query: '', timeoutMs: 10000 })).rejects.toMatchObject({
+      await expect(
+        serveBundle({ code: '', storageWorker: '', port, query: '', timeoutMs: 10000 }),
+      ).rejects.toMatchObject({
         code: 'EADDRINUSE',
       });
     } finally {
