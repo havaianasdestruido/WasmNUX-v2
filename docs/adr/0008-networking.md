@@ -1,7 +1,8 @@
 # ADR-0008: Networking — user-space TCP/IP over a relay
 
-- **Status:** Proposed (Phase 0) — Spike E confirms the transport choice
+- **Status:** Proposed — Spike E local transport evidence is partial; transport, stack, and guest apt decisions remain open
 - **Related:** ADR-0005, ADR-0010, ADR-0013
+- **Evidence:** [Spike E](../spikes/spike-e-network.md) measures different local WebSocket/WebRTC topologies only; Direct Sockets was unavailable and no user-space stack was built in Wasm
 
 ## Context
 
@@ -86,6 +87,11 @@ buys nothing: the guest cannot tell the difference except in throughput.
   relay as a rendezvous point for peers.
 
 ## What Spike E must produce
+
+The current [Spike E report](../spikes/spike-e-network.md) does **not** satisfy these
+requirements: its WebSocket and WebRTC endpoints differ, Direct Sockets was not
+available, no stack was compiled to Wasm, and no guest/apt workload ran. The following
+artefacts remain required:
 
 - Measured throughput and RTT for WebSocket vs WebRTC vs Direct Sockets (IWA),
   from the same host to the same endpoint.

@@ -1,8 +1,13 @@
 import { openOpfsBlockDevice } from '../src/storage/block.ts';
 import { openOpfsSnapshot, SnapshotStore } from '../src/storage/snapshot.ts';
+import { verifyOpfsJournalRecovery } from '../src/storage/opfs-recovery.ts';
 self.onmessage = async (event: MessageEvent<{ name: string; mode: string; value?: number }>) => {
   try {
     const { name, mode, value = 7 } = event.data;
+    if (mode === 'journal-recovery') {
+      self.postMessage(await verifyOpfsJournalRecovery());
+      return;
+    }
     if (mode === 'disk-write') {
       const disk = await openOpfsBlockDevice(name, 8);
       await disk.write(value, new Uint8Array(512).fill(value + 1));

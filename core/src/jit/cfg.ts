@@ -66,6 +66,8 @@ export interface CfgOptions {
    * or CLINT polling loop fast instead of ping-ponging into the interpreter.
    */
   slowPcs?: ReadonlySet<number>;
+  /** End blocks before every load/store/AMO so SMP reservations stay coherent. */
+  hostMemory?: boolean;
 }
 
 export const DEFAULT_MAX_BLOCK_INSNS = 512;
@@ -223,6 +225,7 @@ export function buildCfg(mem: GuestMemory, entry: number, opts: CfgOptions = {})
               start,
               maxBlockInsns,
               opts.slowPcs,
+              opts.hostMemory ?? false,
               blocks,
               cappedStarts,
               split.tail.words,
@@ -232,7 +235,15 @@ export function buildCfg(mem: GuestMemory, entry: number, opts: CfgOptions = {})
       }
     }
     if (!block) {
-      block = scanBlock(mem, start, maxBlockInsns, opts.slowPcs, blocks, cappedStarts);
+      block = scanBlock(
+        mem,
+        start,
+        maxBlockInsns,
+        opts.slowPcs,
+        opts.hostMemory ?? false,
+        blocks,
+        cappedStarts,
+      );
     }
     if (!block) continue;
     blocks.set(start, block);
@@ -260,7 +271,8 @@ function scanBlock(
   mem: GuestMemory,
   start: number,
   maxInsns: number,
-  slowPcs?: ReadonlySet<number>,
+  slowPcs: ReadonlySet<number> | undefined,
+  hostMemory: boolean,
   knownBlocks?: ReadonlyMap<number, BasicBlock>,
   cappedStarts?: Set<number>,
   seedWords?: number[],
@@ -287,6 +299,13 @@ function scanBlock(
     const d = decode(word, pc);
     if (d.illegal || ((d.mnemonic === 'jal' || d.isBranch) && (d.target & 3) !== 0)) {
       // Leave the illegal word out: the interpreter traps on it.
+      exit = { kind: 'host', pc };
+      stoppedEarly = true;
+      break;
+    }
+    // SMP generated stores cannot invalidate remote LR reservations. End the
+    // block before every memory access and let the coordinated interpreter own it.
+    if (hostMemory && d.touchesMemory) {
       exit = { kind: 'host', pc };
       stoppedEarly = true;
       break;

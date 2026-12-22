@@ -14,17 +14,12 @@
  */
 
 import { writeFileSync } from 'node:fs';
-import {
-  DEFAULT_MIN_SAMPLE_MS,
-  DEFAULT_REPS,
-  runSuites,
-  speedupsAgainstReference,
-  withHostInfo,
-} from './harness.ts';
+import { DEFAULT_MIN_SAMPLE_MS, DEFAULT_REPS, speedupsAgainstReference, withHostInfo } from './harness.ts';
+import { runAsyncSuites } from './async-harness.ts';
 import { formatEnv, formatGate, formatResults, toMarkdown } from './report.ts';
 import { gate as runGate, hostInfo, latestReport, readReport, writeBaselines, writeReport } from './store.ts';
 import { resolveSuites, SUITE_REGISTRY, suiteIds } from '../suites/index.ts';
-import type { BenchReport, Suite } from './types.ts';
+import type { AnySuite, BenchReport } from './types.ts';
 
 interface Args {
   command: string;
@@ -110,18 +105,15 @@ suites: ${suiteIds().join(', ')}
 `;
 
 /** Run suites, verifying correctness first, and return the report. */
-async function measure(args: Args, spike?: string): Promise<{ report: BenchReport; suites: Suite[] }> {
+async function measure(args: Args, spike?: string): Promise<{ report: BenchReport; suites: AnySuite[] }> {
   const ids = suiteSelection(args, spike);
   const selection = ids === 'all' || ids.length === 0 ? 'all' : ids;
   const suites = await resolveSuites(selection, { scale: num(args.flags, 'scale', 1) });
   if (suites.length === 0)
     throw new UsageError(`no suites matched (${ids === 'all' ? 'all' : ids.join(', ') || 'none given'})`);
-  for (const s of suites) {
-    // A suite whose variants disagree is measuring a bug; refuse to time it.
-    s.verify?.();
-  }
   const quick = args.flags.has('quick');
-  const report = runSuites(suites, {
+  // Async suites verify before their first timed variant inside the runner.
+  const report = await runAsyncSuites(suites, {
     reps: num(args.flags, 'reps', quick ? 2 : DEFAULT_REPS),
     // Short workloads are mostly noise on a shared runner; sample them longer
     // rather than widening the gate's tolerance. `--quick` opts out.

@@ -1,7 +1,8 @@
 # ADR-0007: GPU acceleration path
 
-- **Status:** Proposed (Phase 0) — **deliberately undecided**, resolved by Spike D in Phase 6
+- **Status:** Proposed — **deliberately undecided**; Spike D host scanout evidence is partial and the four-path comparison is unresolved
 - **Related:** ADR-0009, ADR-0010, ADR-0013
+- **Evidence:** [Spike D](../spikes/spike-d-display.md) covers host scanout/damage only; it provides no guest virgl/Venus/Mesa/llvmpipe conformance or speed evidence
 
 ## Context
 
@@ -74,6 +75,10 @@ one wins, so that the software baseline is not an afterthought.
   shares none of this and must not be conflated with it.
 
 ## What Spike D must produce
+
+The current [Spike D report](../spikes/spike-d-display.md) explicitly does **not**
+satisfy these requirements: it measures host scanout mechanisms only. The following
+artefacts are still required before this ADR can be accepted:
 
 - Conformance table per path: `glxinfo`, `vulkaninfo`, `vkcube`, `glmark2`,
   dEQP subset pass rates.

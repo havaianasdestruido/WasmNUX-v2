@@ -70,6 +70,8 @@ export const TIER_DOWN_INSNS_PER_EXIT = 32;
 export interface EngineOptions {
   /** Set false to run interpreter-only (the Spike A baseline). */
   jit?: boolean;
+  /** Coordinate all memory accesses through the SMP interpreter slow path. */
+  smp?: boolean;
   /** Tier-2 optimisations on by default once a region is recompiled. */
   optimize?: boolean;
   config?: Partial<Omit<JitConfig, 'ramBase' | 'ramSize' | 'controlOffset'>>;
@@ -250,6 +252,7 @@ export function configHash(cfg: JitConfig): string {
     cfg.chaining,
     cfg.optimize ? 'opt' : 'base',
     cfg.sharedAtomics ? 'atomic' : 'plain',
+    cfg.hostMemory ? 'smp-host-memory' : 'direct-memory',
     cfg.ramBase.toString(16),
     cfg.ramSize.toString(),
   ].join('|');
@@ -286,6 +289,7 @@ export class Engine {
   ) {
     this.opts = {
       jit: options.jit ?? true,
+      smp: options.smp ?? false,
       optimize: options.optimize ?? true,
       hotThreshold: options.hotThreshold ?? 32,
       optimizeThreshold: options.optimizeThreshold ?? 4096,
@@ -303,7 +307,8 @@ export class Engine {
       ramBase: mem.ramBase,
       ramSize: mem.ramSize,
       controlOffset: mem.hasControlPage ? mem.controlOffset : 0,
-      sharedAtomics: mem.shared,
+      sharedAtomics: mem.shared && !this.opts.smp,
+      hostMemory: this.opts.smp,
     };
     validateConfig(base);
     if (base.bounds === 'trap' && mem.hasControlPage) {
@@ -471,12 +476,11 @@ export class Engine {
         // compiled region on the first backward edge of a hot loop. Without this
         // the chunk boundary phase-locks inside a block and the JIT never runs.
         if (this.compiled.has(after)) break;
-      } else if (this.slowPcs.size !== 0 && this.compiled.has(after)) {
-        // A known-slow instruction (an MMIO access the interpreter just emulated)
-        // is usually followed by a compiled block: the rest of the polling loop.
-        // Joining here keeps such loops at JIT speed instead of drifting to the
-        // next chunk boundary. The `size` test keeps the common case - no slow
-        // pcs at all - down to one property read per instruction.
+      } else if ((this.slowPcs.size !== 0 || this.opts.smp) && this.compiled.has(after)) {
+        // A known-slow instruction (an MMIO access or an SMP memory operation
+        // the interpreter just emulated) is usually followed by a compiled block.
+        // Joining here keeps the rest of the loop at JIT speed. SMP pays one map
+        // lookup per instruction; uniprocessor code pays none until a slow pc exists.
         break;
       }
     }
@@ -710,7 +714,7 @@ export class Engine {
     const limits = { maxRegionBlocks: this.opts.maxRegionBlocks, maxRegionInsns: this.opts.maxRegionInsns };
     let entry = target;
     let region = formRegion(buildCfg(this.mem, entry, scan), entry, limits);
-    if ((!region || region.blocks.length === 0) && this.slowPcs.has(entry)) {
+    if ((!region || region.blocks.length === 0) && (this.slowPcs.has(entry) || this.isHostMemoryPc(entry))) {
       // The hot pc is itself an instruction the host has to own (the MMIO access
       // of a polling loop, typically). Compile from the next instruction and
       // record the redirect: the interpreter single-steps the slow instruction
@@ -860,8 +864,25 @@ export class Engine {
     return promoted;
   }
 
-  private cfgScanOptions(): { maxBlocks: number; maxBlockInsns: number; slowPcs: ReadonlySet<number> } {
-    return { maxBlocks: this.opts.maxRegionBlocks * 4, maxBlockInsns: 64, slowPcs: this.slowPcs };
+  private isHostMemoryPc(pc: number): boolean {
+    if (!this.opts.smp) return false;
+    const offset = this.mem.ramOffset(pc);
+    if (offset < 0 || offset + 4 > this.mem.ramSize) return false;
+    return decode(this.mem.view.getUint32(offset, true), pc).touchesMemory;
+  }
+
+  private cfgScanOptions(): {
+    maxBlocks: number;
+    maxBlockInsns: number;
+    slowPcs: ReadonlySet<number>;
+    hostMemory: boolean;
+  } {
+    return {
+      maxBlocks: this.opts.maxRegionBlocks * 4,
+      maxBlockInsns: 64,
+      slowPcs: this.slowPcs,
+      hostMemory: this.opts.smp,
+    };
   }
 
   /** Index of the block whose range contains `pc`, or -1. */
@@ -1014,7 +1035,7 @@ export class Engine {
 
   /** Exposed for tests that want to inspect block discovery without compiling. */
   planBlocks(pc: number): Map<number, BasicBlock> {
-    return buildCfg(this.mem, pc, { maxBlocks: 4096, maxBlockInsns: 64 });
+    return buildCfg(this.mem, pc, { ...this.cfgScanOptions(), maxBlocks: 4096, maxBlockInsns: 64 });
   }
 }
 

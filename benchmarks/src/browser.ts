@@ -34,6 +34,8 @@ export interface BrowserRunOptions {
 }
 
 const ENTRY = fileURLToPath(new URL('./browser-entry.ts', import.meta.url));
+const HART_ENTRY = fileURLToPath(new URL('../../host/src/workers/hart.ts', import.meta.url));
+const STORAGE_ENTRY = fileURLToPath(new URL('../../host/src/storage/worker.ts', import.meta.url));
 
 /** Bundle the browser entry point into a single ESM file. */
 export async function bundleEntry(): Promise<{ code: string; bytes: number }> {
@@ -52,6 +54,20 @@ export async function bundleEntry(): Promise<{ code: string; bytes: number }> {
   const code = result.outputFiles?.[0]?.text ?? '';
   if (!code) throw new Error('esbuild produced no output for the browser entry point');
   return { code, bytes: code.length };
+}
+
+async function bundleWorkerEntry(entry: string): Promise<string> {
+  const result = await build({
+    entryPoints: [entry],
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    write: false,
+  });
+  const code = result.outputFiles?.[0]?.text ?? '';
+  if (!code) throw new Error('esbuild produced no worker bundle');
+  return code;
 }
 
 const PAGE = `<!doctype html>
@@ -99,6 +115,8 @@ interface Served {
  */
 export async function serveBundle(opts: {
   code: string;
+  hartCode?: string;
+  storageCode?: string;
   port: number;
   query: string;
   timeoutMs: number;
@@ -133,6 +151,14 @@ export async function serveBundle(opts: {
     }
     if (req.method === 'GET' && path === '/bench.js') {
       send(200, opts.code, 'text/javascript; charset=utf-8');
+      return;
+    }
+    if (req.method === 'GET' && path === '/hart.js' && opts.hartCode) {
+      send(200, opts.hartCode, 'text/javascript; charset=utf-8');
+      return;
+    }
+    if (req.method === 'GET' && path === '/storage.js' && opts.storageCode) {
+      send(200, opts.storageCode, 'text/javascript; charset=utf-8');
       return;
     }
     const chunks: Buffer[] = [];
@@ -241,6 +267,8 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
   }
 
   const { code, bytes } = await bundleEntry();
+  const hartCode = await bundleWorkerEntry(HART_ENTRY);
+  const storageCode = opts.suites.includes('storage') ? await bundleWorkerEntry(STORAGE_ENTRY) : undefined;
   process.stdout.write(`bundled browser entry (${(bytes / 1024).toFixed(0)} KiB) with esbuild\n`);
 
   const query = new URLSearchParams({
@@ -250,6 +278,8 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
   }).toString();
   const served = await serveBundle({
     code,
+    hartCode,
+    storageCode,
     port: opts.port ?? 0,
     query,
     timeoutMs: opts.timeoutMs ?? 20 * 60_000,

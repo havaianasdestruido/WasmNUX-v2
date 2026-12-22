@@ -2,6 +2,7 @@
 
 - **Status:** Proposed (Phase 0) — Spike F confirms the renderer design
 - **Related:** ADR-0007, ADR-0010
+- **Evidence:** [Spike D](../spikes/spike-d-display.md) covers generic host scanout only; glyph rendering, Unicode/IME, terminal throughput, and keystroke→pixel latency remain unmeasured
 
 ## Context
 

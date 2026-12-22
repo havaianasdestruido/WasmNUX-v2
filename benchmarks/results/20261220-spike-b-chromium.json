@@ -1,0 +1,466 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-20T16:19:14.491Z",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platform": "browser",
+    "arch": "unknown",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": true,
+      "isWorker": false,
+      "isNode": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+    },
+    "git": {
+      "commit": "b1be0480bf1da2cbfa365c6b9f69696acb965c76",
+      "branch": "arena/f63f6c3e-wasmnux-v2",
+      "dirty": false,
+      "describe": "b1be048"
+    }
+  },
+  "results": [
+    {
+      "suite": "smp",
+      "case": "private-amo-scaling",
+      "variant": "1 hart interpreter",
+      "samples": [
+        {
+          "ms": 7.214999999967404,
+          "instructions": 12296
+        },
+        {
+          "ms": 7.6700000000419095,
+          "instructions": 12296
+        },
+        {
+          "ms": 6.4549999999580905,
+          "instructions": 12296
+        },
+        {
+          "ms": 7.5,
+          "instructions": 12296
+        },
+        {
+          "ms": 6.285000000032596,
+          "instructions": 12296
+        }
+      ],
+      "comparable": true,
+      "best": {
+        "ms": 6.285000000032596,
+        "instructions": 12296
+      },
+      "median": {
+        "ms": 7.214999999967404,
+        "instructions": 12296
+      },
+      "ips": 1956404.1368235843,
+      "stats": {
+        "controllerMs": 19.90500000002794,
+        "idleMs": 0,
+        "jitInstructions": 0
+      },
+      "meta": {
+        "harts": 1,
+        "workload": "private AMO",
+        "syntheticRv32ima": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "private-amo-scaling",
+      "variant": "2 harts interpreter",
+      "samples": [
+        {
+          "ms": 15.819999999948777,
+          "instructions": 24592
+        },
+        {
+          "ms": 13.210000000079162,
+          "instructions": 24592
+        },
+        {
+          "ms": 11.96999999997206,
+          "instructions": 24592
+        },
+        {
+          "ms": 12.494999999995343,
+          "instructions": 24592
+        },
+        {
+          "ms": 12.724999999976717,
+          "instructions": 24592
+        }
+      ],
+      "comparable": true,
+      "best": {
+        "ms": 11.96999999997206,
+        "instructions": 24592
+      },
+      "median": {
+        "ms": 12.724999999976717,
+        "instructions": 24592
+      },
+      "ips": 2054469.5071058813,
+      "stats": {
+        "controllerMs": 33.06999999994878,
+        "idleMs": 0,
+        "jitInstructions": 0
+      },
+      "meta": {
+        "harts": 2,
+        "workload": "private AMO",
+        "syntheticRv32ima": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "private-amo-scaling",
+      "variant": "4 harts interpreter",
+      "samples": [
+        {
+          "ms": 18.474999999976717,
+          "instructions": 49184
+        },
+        {
+          "ms": 24.525000000023283,
+          "instructions": 49184
+        },
+        {
+          "ms": 25.975000000093132,
+          "instructions": 49184
+        },
+        {
+          "ms": 21.54999999993015,
+          "instructions": 49184
+        },
+        {
+          "ms": 23.520000000018626,
+          "instructions": 49184
+        }
+      ],
+      "comparable": true,
+      "best": {
+        "ms": 18.474999999976717,
+        "instructions": 49184
+      },
+      "median": {
+        "ms": 23.520000000018626,
+        "instructions": 49184
+      },
+      "ips": 2662192.1515595117,
+      "stats": {
+        "controllerMs": 66.55500000005122,
+        "idleMs": 0,
+        "jitInstructions": 0
+      },
+      "meta": {
+        "harts": 4,
+        "workload": "private AMO",
+        "syntheticRv32ima": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "private-amo-scaling",
+      "variant": "8 harts interpreter",
+      "samples": [
+        {
+          "ms": 63.15999999991618,
+          "instructions": 98368
+        },
+        {
+          "ms": 65.4649999999674,
+          "instructions": 98368
+        },
+        {
+          "ms": 63.65500000002794,
+          "instructions": 98368
+        },
+        {
+          "ms": 62.45999999996275,
+          "instructions": 98368
+        },
+        {
+          "ms": 56.85000000009313,
+          "instructions": 98368
+        }
+      ],
+      "comparable": true,
+      "best": {
+        "ms": 56.85000000009313,
+        "instructions": 98368
+      },
+      "median": {
+        "ms": 63.15999999991618,
+        "instructions": 98368
+      },
+      "ips": 1730307.8276137,
+      "stats": {
+        "controllerMs": 171.65000000002328,
+        "idleMs": 0,
+        "jitInstructions": 0
+      },
+      "meta": {
+        "harts": 8,
+        "workload": "private AMO",
+        "syntheticRv32ima": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "contended-amo",
+      "variant": "1 hart",
+      "samples": [
+        {
+          "ms": 6.51500000001397,
+          "instructions": 12293
+        },
+        {
+          "ms": 6.75,
+          "instructions": 12293
+        },
+        {
+          "ms": 6.085000000079162,
+          "instructions": 12293
+        },
+        {
+          "ms": 6.48499999998603,
+          "instructions": 12293
+        },
+        {
+          "ms": 7.349999999976717,
+          "instructions": 12293
+        }
+      ],
+      "comparable": true,
+      "best": {
+        "ms": 6.085000000079162,
+        "instructions": 12293
+      },
+      "median": {
+        "ms": 6.51500000001397,
+        "instructions": 12293
+      },
+      "ips": 2020213.6400723213,
+      "stats": {
+        "controllerMs": 18.71999999997206,
+        "idleMs": 0,
+        "jitInstructions": 0
+      },
+      "meta": {
+        "harts": 1,
+        "workload": "contended AMO",
+        "syntheticRv32ima": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "contended-amo",
+      "variant": "4 harts",
+      "samples": [
+        {
+          "ms": 26.160000000032596,
+          "instructions": 49172
+        },
+        {
+          "ms": 26.334999999962747,
+          "instructions": 49172
+        },
+        {
+          "ms": 25.18999999994412,
+          "instructions": 49172
+        },
+        {
+          "ms": 24.864999999990687,
+          "instructions": 49172
+        },
+        {
+          "ms": 26.035000000032596,
+          "instructions": 49172
+        }
+      ],
+      "comparable": true,
+      "best": {
+        "ms": 24.864999999990687,
+        "instructions": 49172
+      },
+      "median": {
+        "ms": 26.035000000032596,
+        "instructions": 49172
+      },
+      "ips": 1977558.8176158625,
+      "stats": {
+        "controllerMs": 67.05500000005122,
+        "idleMs": 0,
+        "jitInstructions": 0
+      },
+      "meta": {
+        "harts": 4,
+        "workload": "contended AMO",
+        "syntheticRv32ima": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "jit-smp",
+      "variant": "2 harts interpreter",
+      "samples": [
+        {
+          "ms": 14.785000000032596,
+          "instructions": 24592
+        },
+        {
+          "ms": 11.849999999976717,
+          "instructions": 24592
+        },
+        {
+          "ms": 12.39000000001397,
+          "instructions": 24592
+        },
+        {
+          "ms": 12.755000000004657,
+          "instructions": 24592
+        },
+        {
+          "ms": 11.055000000051223,
+          "instructions": 24592
+        }
+      ],
+      "comparable": true,
+      "best": {
+        "ms": 11.055000000051223,
+        "instructions": 24592
+      },
+      "median": {
+        "ms": 12.39000000001397,
+        "instructions": 24592
+      },
+      "ips": 2224513.794652741,
+      "stats": {
+        "controllerMs": 31.055000000051223,
+        "idleMs": 0,
+        "jitInstructions": 0
+      },
+      "meta": {
+        "harts": 2,
+        "workload": "private AMO",
+        "syntheticRv32ima": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "jit-smp",
+      "variant": "2 harts JIT",
+      "samples": [
+        {
+          "ms": 20.14499999990221,
+          "instructions": 24592
+        },
+        {
+          "ms": 24.60999999998603,
+          "instructions": 24592
+        },
+        {
+          "ms": 20.665000000037253,
+          "instructions": 24592
+        },
+        {
+          "ms": 21.459999999962747,
+          "instructions": 24592
+        },
+        {
+          "ms": 21.684999999939464,
+          "instructions": 24592
+        }
+      ],
+      "comparable": true,
+      "best": {
+        "ms": 20.14499999990221,
+        "instructions": 24592
+      },
+      "median": {
+        "ms": 21.459999999962747,
+        "instructions": 24592
+      },
+      "ips": 1220749.5656549702,
+      "stats": {
+        "controllerMs": 48.60000000009313,
+        "idleMs": 0,
+        "jitInstructions": 128
+      },
+      "meta": {
+        "harts": 2,
+        "workload": "private AMO",
+        "syntheticRv32ima": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "wfi-ipi",
+      "variant": "shared CLINT + Atomics.wait",
+      "samples": [
+        {
+          "ms": 3.584999999962747,
+          "instructions": 4027
+        },
+        {
+          "ms": 3.6600000000325963,
+          "instructions": 4027
+        },
+        {
+          "ms": 3.8449999999720603,
+          "instructions": 4027
+        },
+        {
+          "ms": 3.7550000000046566,
+          "instructions": 4027
+        },
+        {
+          "ms": 4.2049999999580905,
+          "instructions": 4027
+        }
+      ],
+      "best": {
+        "ms": 3.584999999962747,
+        "instructions": 4027
+      },
+      "median": {
+        "ms": 3.7550000000046566,
+        "instructions": 4027
+      },
+      "ips": 1123291.4923408218,
+      "stats": {
+        "controllerMs": 25.625,
+        "idleMs": 2.5799999999580905,
+        "jitInstructions": 0
+      },
+      "meta": {
+        "harts": 2,
+        "workload": "WFI/IPI",
+        "syntheticRv32ima": true
+      },
+      "metric": {
+        "name": "ms (lower better)",
+        "value": 3.584999999962747,
+        "digits": 3,
+        "lowerIsBetter": true
+      }
+    }
+  ],
+  "durationMs": 2979.859999999986
+}

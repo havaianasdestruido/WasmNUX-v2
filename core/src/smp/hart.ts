@@ -14,6 +14,8 @@ export interface HartData {
   budget: number;
   ramBase: number;
   ramBytes: number;
+  clintState?: SharedArrayBuffer;
+  jit?: boolean;
 }
 
 export function runHart(d: HartData): SmpHartResult {
@@ -23,8 +25,9 @@ export function runHart(d: HartData): SmpHartResult {
     shared: true,
     hartId: d.hartId,
     harts: d.harts,
-    jit: false,
+    jit: d.jit ?? false,
     smp: channel,
+    clintState: d.clintState,
     ramBase: d.ramBase,
     ramBytes: d.ramBytes,
   });
@@ -38,6 +41,7 @@ export function runHart(d: HartData): SmpHartResult {
     if (count < d.harts) Atomics.wait(channel.i32, 3, count, 1000);
   }
   machine.run(d.budget);
+  const stats = machine.stats();
 
   return {
     hartId: d.hartId,
@@ -45,5 +49,8 @@ export function runHart(d: HartData): SmpHartResult {
     exitCode: machine.cpu.exitCode,
     instret: machine.cpu.instret,
     regs: Array.from(machine.cpu.regs),
+    wallMs: stats.wallMs,
+    idleMs: stats.idleMs,
+    jitInstructions: stats.jitInstructions,
   };
 }

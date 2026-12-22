@@ -75,6 +75,8 @@ export interface JitConfig {
   controlOffset: number;
   /** Emit Wasm atomics for the A extension (requires shared guest RAM). */
   sharedAtomics: boolean;
+  /** Keep all guest memory accesses on the coordinated SMP interpreter path. */
+  hostMemory: boolean;
 }
 
 export const DEFAULT_JIT_CONFIG: Omit<JitConfig, 'ramBase' | 'ramSize' | 'controlOffset'> = {
@@ -85,6 +87,7 @@ export const DEFAULT_JIT_CONFIG: Omit<JitConfig, 'ramBase' | 'ramSize' | 'contro
   chaining: 'host',
   optimize: false,
   sharedAtomics: false,
+  hostMemory: false,
 };
 
 /** A compiled region that another region can tail-call into. */
@@ -546,6 +549,9 @@ export class RegionCodegen {
   private emitInsn(d: Decoded, addr: number): void {
     const f = this.f;
     const cfg = this.ctx.cfg;
+    if (cfg.hostMemory && d.touchesMemory) {
+      throw new Error(`translator: SMP memory instruction escaped the host path at 0x${addr.toString(16)}`);
+    }
     if (cfg.pcTracking === 'instruction') this.setPc(addr);
 
     switch (d.mnemonic) {

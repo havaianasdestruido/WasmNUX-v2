@@ -35,7 +35,18 @@ export { PTE_FLAGS, sv32Leaf, sv32Pointer, sv39Leaf, sv39Pointer, writePte } fro
 
 // SMP shared-memory channel and guest stress programs.
 export { SmpChannel, CHANNEL_HEADER_INTS } from './smp/channel.ts';
-export { SMP_RAM_BASE, SMP_DATA, amoCounterProgram, lrscLockProgram, hartIdProgram } from './smp/programs.ts';
+export {
+  SMP_RAM_BASE,
+  SMP_PRIVATE_STRIDE,
+  SMP_DATA,
+  amoCounterProgram,
+  amoPrivateProgram,
+  lrscLockProgram,
+  hartIdProgram,
+  messagePassingProgram,
+  wfiIpiProgram,
+  wfiProgram,
+} from './smp/programs.ts';
 
 // JIT (Spike A).
 export {
@@ -102,6 +113,7 @@ export {
   type ClintOptions,
   type TestFinisherOptions,
 } from './devices/clint.ts';
+export { SharedClint, createSharedClint } from './devices/shared-clint.ts';
 
 // Machine.
 export {

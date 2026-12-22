@@ -14,8 +14,12 @@ import type { WasmFeatureReport } from '@wasmnux/core';
 export interface Sample {
   /** Wall-clock milliseconds for the whole run. */
   ms: number;
-  /** Guest instructions retired, as the engine counted them. */
+  /** Guest instructions retired; I/O suites count bytes and display probes count potential frame pixels. */
   instructions: number;
+  /** Optional per-repetition counters; the aggregate result still keeps the last one. */
+  stats?: Record<string, number>;
+  /** Optional per-repetition evidence such as p95 latency and backend identity. */
+  meta?: Record<string, string | number | boolean>;
 }
 
 /** What a variant reports besides its timing. */
@@ -82,6 +86,33 @@ export interface Suite {
    */
   verify?: () => void;
 }
+
+/** A worker-, OPFS-, network- or GPU-backed variant. */
+export interface AsyncVariant {
+  name: string;
+  comparable?: boolean;
+  /** Construct fresh state for every repetition, just like Variant.run(). */
+  run(): Promise<Outcome>;
+}
+
+export interface AsyncBenchCase {
+  name: string;
+  description?: string;
+  variants: Array<Variant | AsyncVariant>;
+  metric?: MetricSpec;
+  showMeta?: boolean;
+}
+
+/** Async counterpart used by the same CLI and JSON report as synchronous suites. */
+export interface AsyncSuite {
+  id: string;
+  title: string;
+  spike?: string;
+  cases: AsyncBenchCase[];
+  verify?: () => void | Promise<void>;
+}
+
+export type AnySuite = Suite | AsyncSuite;
 
 /** Aggregated statistics over the samples of one variant of one case. */
 export interface CaseResult {

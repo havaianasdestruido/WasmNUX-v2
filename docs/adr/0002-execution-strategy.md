@@ -2,7 +2,8 @@
 
 - **Status:** Accepted (Phase 0), on measured evidence
 - **Related:** ADR-0001, ADR-0003, ADR-0004, ADR-0013
-- **Evidence:** [`docs/spikes/spike-a-jit.md`](../spikes/spike-a-jit.md)
+- **Evidence:** [`docs/spikes/spike-a-jit.md`](../spikes/spike-a-jit.md);
+  [`docs/spikes/spike-b-smp.md`](../spikes/spike-b-smp.md) for the SMP memory boundary
 
 ## Context
 
@@ -102,3 +103,14 @@ minstret`). Spike A found three separate retire-accounting defects; this is
 - Return-address inline cache for `jalr`/`ret` — `calls` reaches only 6.8× and
   is exit-bound (149 980 host exits for ~2 M instructions).
 - Persistent code cache (Phase 3) so warm starts skip translation entirely.
+
+## 2026-12-20 SMP boundary
+
+[Spike B](../spikes/spike-b-smp.md) adds a correctness-first SMP tier: hot
+arithmetic and control flow may compile, but every guest memory access remains
+on the coordinated interpreter path because generated stores cannot invalidate
+remote LR reservations. This boundary is mandatory, not an optimization to
+bypass. The measured memory-heavy JIT variant was slower than interpretation
+(throughput ratios 0.76× Node and 0.58× Chromium), so direct SMP memory code is
+not accepted without a new reservation-invalidation design and differential
+proof.

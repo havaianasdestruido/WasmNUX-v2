@@ -2,7 +2,8 @@
 
 - **Status:** Accepted (Phase 0), on measured evidence
 - **Related:** ADR-0001, ADR-0002, ADR-0003
-- **Evidence:** [`docs/spikes/spike-a-jit.md`](../spikes/spike-a-jit.md) §3.3, §4.2, §4.3
+- **Evidence:** [`docs/spikes/spike-a-jit.md`](../spikes/spike-a-jit.md) §3.3, §4.2, §4.3;
+  [`docs/spikes/spike-b-smp.md`](../spikes/spike-b-smp.md) for SMP limits
 
 ## Context
 
@@ -65,9 +66,11 @@ RAM and no control page.
 
 **Positive**
 
-- Atomics and LR/SC map directly onto Wasm atomics with no host round trip:
-  `i32.atomic.rmw*` verified against the real 0xfe opcode layout. The atomics
-  workload reaches 14.9× the interpreter.
+- The Wasm atomic mechanism is available: `i32.atomic.rmw*` was verified
+  against the real 0xfe opcode layout and the uniprocessor atomics workload
+  reached 14.9× the interpreter. Spike B qualifies this for SMP: direct generated
+  stores do not invalidate remote LR reservations, so the first correct SMP JIT
+  keeps memory operations on the coordinated host path.
 - One memory, imported by every region module and every vCPU worker, so SMP
   (Spike B) needs no marshalling.
 - `sharedMemoryGrowable` is true, so ballooning (Phase 3) can `grow()` a live
@@ -142,3 +145,14 @@ The continuation adds an explicit coordinated host write API and routes syscall
 input through the same reservation lock. Raw memory views remain outside the
 contract; this is not complete DMA/device coherence or JIT SMP. SMP options now
 reject RAM bases not divisible by four before allocating memory or starting workers.
+
+## 2026-12-20 Spike B decision
+
+Shared CLINT state, MSIP/timer wakeup, `Atomics.wait` idle parking, targeted
+release/acquire litmus tests and a correctness-first SMP JIT now exist in Node
+and Chromium. The shared-memory mechanism is retained. The **global write-lock
+SMP design is rejected for the scaling KPI**: private-AMO per-core efficiency at
+two harts was 0.548 in Node and 0.567 in Chromium, falling to 0.122/0.114 at
+eight harts (target ≥0.8). See [Spike B](../spikes/spike-b-smp.md) and its clean
+JSON result files. A later design must remove the global serialization and prove
+remote LR invalidation before direct generated SMP memory access is accepted.

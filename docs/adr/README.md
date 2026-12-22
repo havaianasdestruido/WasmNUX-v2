@@ -19,7 +19,7 @@ ADR says what is still missing and what would settle it.
 | [0005](0005-disk-layout.md)             | Disk layout                         | Proposed — ext4 on virtio-blk, chunked base + OPFS COW overlay; awaits Spike C                       |
 | [0006](0006-kernel.md)                  | Kernel                              | Proposed — stock Debian default, tuned `wasmnux` kernel opt-in from a signed apt repo                |
 | [0007](0007-gpu-path.md)                | GPU acceleration path               | Proposed — deliberately undecided; software baseline mandatory, A/B/C spiked in Phase 6              |
-| [0008](0008-networking.md)              | Networking                          | Proposed — user-space TCP/IP in Wasm over a relay; Direct Sockets in the IWA build                   |
+| [0008](0008-networking.md)              | Networking                          | Proposed — local transport evidence only; Wasm stacks, Direct Sockets and guest apt remain           |
 | [0009](0009-terminal.md)                | Terminal                            | Proposed — custom WebGPU renderer; xterm.js as bootstrap only                                        |
 | [0010](0010-cross-origin-isolation.md)  | Hosting / headers                   | **Accepted** — COOP/COEP with a service-worker fallback                                              |
 | [0011](0011-licensing.md)               | License                             | **Accepted** — Apache-2.0 core, GPL components isolated as data                                      |
@@ -46,11 +46,11 @@ JIT, and which the measurements then justified.
 
 ## Spike → ADR map
 
-| Spike                                           | Phase | Settles                                                              | Status        |
-| ----------------------------------------------- | ----- | -------------------------------------------------------------------- | ------------- |
-| [A — JIT feasibility](../spikes/spike-a-jit.md) | 0     | 0001, 0002, 0003, 0004, 0013                                         | **done — GO** |
-| B — SMP                                         | 0     | 0004 (shared memory, `Atomics.wait` idle), 0002 (per-worker engines) | not started   |
-| C — Storage                                     | 0     | 0005                                                                 | not started   |
-| D — Display + GPU                               | 0/6   | 0007, 0009                                                           | not started   |
-| E — Network                                     | 0     | 0008                                                                 | not started   |
-| F — Terminal                                    | 0     | 0009                                                                 | not started   |
+| Spike                                             | Phase | Settles                                                              | Status                                       |
+| ------------------------------------------------- | ----- | -------------------------------------------------------------------- | -------------------------------------------- |
+| [A — JIT feasibility](../spikes/spike-a-jit.md)   | 0     | 0001, 0002, 0003, 0004, 0013                                         | **done — GO**                                |
+| [B — SMP](../spikes/spike-b-smp.md)               | 0     | 0004 (shared memory, `Atomics.wait` idle), 0002 (per-worker engines) | **done — scaling NO-GO**                     |
+| [C — Storage](../spikes/spike-c-storage.md)       | 0     | 0005                                                                 | **done — performance/durability NO-GO**      |
+| [D — Display + GPU](../spikes/spike-d-display.md) | 0/6   | 0007, 0009                                                           | **partial — host only; guest paths open**    |
+| [E — Network](../spikes/spike-e-network.md)       | 0     | 0008                                                                 | **partial — local only; stack/IWA/apt open** |
+| F — Terminal                                      | 0     | 0009                                                                 | not started                                  |

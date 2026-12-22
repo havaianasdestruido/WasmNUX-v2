@@ -92,6 +92,12 @@ export class SmpChannel {
   notify(hart: number, count = 1): number {
     return Atomics.notify(this.i32, this.gate(hart), count);
   }
+  /** Change the generation and wake sleepers without a read/modify/write race. */
+  ping(hart: number): number {
+    const gate = this.gate(hart);
+    Atomics.add(this.i32, gate, 1);
+    return Atomics.notify(this.i32, gate, 1);
+  }
   gateValue(hart: number): number {
     return Atomics.load(this.i32, this.gate(hart));
   }

@@ -7,9 +7,10 @@ Node `runSmp`. Build `host/src/workers/hart.ts` as a module worker; `npm run bui
 produces `dist/web/hart.js`. Supply its trusted same-origin URL explicitly.
 COOP `same-origin`, COEP `require-corp` and a secure context are required.
 
-Each worker runs the **same** `core/src/smp/hart.ts`, Machine, interpreter and
-SmpChannel as the Node transport. Shared Wasm RAM and the reservation/write lock
-coordinate guest AMOs and LR/SC; all harts finish loading before execution.
+Each worker runs the **same** `core/src/smp/hart.ts`, Machine, execution tiers,
+SmpChannel and SharedClint as the Node transport. Shared Wasm RAM and the
+reservation/write lock coordinate guest AMOs and LR/SC; all harts finish loading
+before execution.
 Only startup and final results use messages; instructions do not use RPC.
 The controller always terminates its workers on success, error or timeout.
 
@@ -19,15 +20,20 @@ entry/stack addresses, nonnegative safe-integer instruction budget, wall timeout
 The browser API deliberately rejects unaligned RAM sizes instead of rounding.
 The existing Node API and type imports remain compatible.
 
-**Not supported:** JIT SMP, shared CLINT/PLIC/UART, IPIs, coordinated WFI, general
-host/DMA integration, full RVWMO conformance, untrusted guest execution. Per-hart
-Machine devices are still separate. Returned RAM is only safe for host inspection
+**Supported by Spike B:** shared CLINT `mtime`/`mtimecmp`/`msip`, timer and MSIP
+wakeup, WFI in `Atomics.wait`, and arithmetic/control-flow JIT. Every guest
+memory operation remains on the coordinated interpreter path; direct generated
+SMP stores are rejected because they bypass remote LR invalidation. Shared
+PLIC/UART, general host/DMA integration, full RVWMO conformance and untrusted
+guest execution remain unsupported. Returned RAM is only safe for host inspection
 once the run completes; do not expose raw mutable RAM while harts are running.
+The measured global-lock design misses the scaling KPI; see Spike B for the NO-GO.
 
-Evidence: existing Node SMP tests plus real Chromium tests in
-`host/test/browser-checks.ts`: three repetitions of four harts doing 1000 AMOs
-or LR/SC-protected increments each, with exact counter/lock checks, loader-error
-propagation, invalid-input rejection and infinite-loop timeout cleanup.
+Evidence: Node SMP tests plus real Chromium tests in `host/test/browser-checks.ts`:
+four-hart AMO/LRSC stress, release/acquire message passing, JIT counter checks,
+shared-MSIP WFI handler wakeup, loader-error propagation, invalid-input rejection
+and infinite-loop timeout cleanup. Exact scaling samples are linked from
+`docs/spikes/spike-b-smp.md`.
 
 ## OPFS snapshots (not a disk)
 
@@ -108,6 +114,62 @@ a worker after staging an overwrite preserves the previously committed disk.
 sparse base, reclamation, virtio-blk frontend, queue integration, guest flush,
 or durable power-loss guarantee. It is a functioning bounded host sector backend,
 not yet a guest disk and not suitable for a Debian root filesystem.
+
+## Spike C synchronous COW prototype
+
+`host/src/storage/journal.ts` adds a separate fixed-geometry, checksummed
+commit-log overlay over a `BlockReader` base. `opfs-spike.ts` supplies real
+worker-only OPFS base and journal files; `node-spike.ts` is only a memory mock.
+Full-chunk writes avoid base reads, partial chunks use read-modify-write, and
+both raw and overlay writes become durable only on explicit `flush()`. An I/O
+error poisons the device until reopen. The log has no compaction, instance lock,
+space-reclaiming discard or guest/virtio integration.
+
+Real Chromium checks cover committed reopen, torn-tail recovery, append after
+recovery and base preservation. `storage-buckets.ts` separately probes named-
+bucket sync I/O, requested persistence, expiration eviction and deletion. See
+[Spike C](spikes/spike-c-storage.md) for clean five-repeat measurements and the
+performance/durability NO-GO; this prototype is not a qualified guest disk.
+
+## Spike D host display mechanisms (not guest GPU acceleration)
+
+`host/src/display/` contains a transferred-`OffscreenCanvas` module-worker probe
+with WebGPU full/four-row-damage, WebGL2 full, Canvas2D full/four-row-damage, and
+a CPU changed-row reference. It requires a secure, cross-origin-isolated context.
+The WebGPU path uses persistent source/target textures, scissored target updates,
+and a full canvas present pass even for damage; source-byte counters do not count
+internal GPU passes or physical scanout. WebGPU timing waits for
+`queue.onSubmittedWorkDone`, WebGL2 calls `finish()`, and Canvas2D timing covers
+synchronous `putImageData` without a compositor wait.
+
+Every variant checks final pixels. WebGPU verification replays the final frame
+outside the timed region and records target/presented-texture copies in the same
+command encoder; reading a swapchain texture in a later submission was not stable
+on the tested host. Presented RGB and target RGBA are checked, with raw presented
+alpha recorded. These are correctness checks, not physical display capture.
+
+The tested extracted Chromium runtime needed ANGLE/SwiftShader and its Vulkan ICD
+explicitly; adapter/device creation alone did not prove that canvas shared images
+worked. Reproduction commands and clean measurements are recorded in
+[Spike D](spikes/spike-d-display.md). Hidden 1-pixel canvases do not qualify visible
+desktop compositing, input-to-photon latency, or 60 FPS. SwiftShader is not a guest
+GPU and provides no virgl, Venus, Mesa, llvmpipe, or other ADR-0007 path conformance
+evidence.
+
+## Spike E local transport mechanisms (not guest networking)
+
+`relay/src/spike/` contains a local binary WebSocket echo client/server and a
+two-peer WebRTC data-channel probe. The shared workload verifies every echo byte,
+bounds in-flight requests, applies buffered-amount backpressure, and records drain
+behavior. WebSocket uses a local Node `ws` server without TLS; WebRTC uses two local
+peers, non-trickle host-candidate SDP, and no STUN/TURN. Their endpoints differ, so
+the clean [Spike E measurements](spikes/spike-e-network.md) are not a controlled
+same-endpoint ranking or an Internet/guest-network result.
+
+`navigator.directSockets` was undefined in the ordinary test page. No signed IWA,
+raw-socket operation, user-space stack Wasm build, virtio-net integration, hostile-
+relay test, application end-to-end encryption, or apt workload is claimed. The product
+relay API in `relay/src/index.ts` remains a placeholder.
 
 ## Coordinated host memory writes and syscall limits
 

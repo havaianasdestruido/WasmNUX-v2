@@ -25,6 +25,10 @@
     "bench:record": "tsx benchmarks/src/cli.ts record",
     "bench:gate": "tsx benchmarks/src/cli.ts gate",
     "bench:browser": "tsx benchmarks/src/cli.ts browser",
+    "bench:display": "tsx host/src/display/run-browser.ts",
+    "bench:display:summary": "tsx host/src/display/summarize.ts",
+    "bench:network": "tsx relay/src/spike/run-browser.ts",
+    "bench:network:summary": "tsx relay/src/spike/summarize.ts",
     "bench:all": "tsx benchmarks/src/cli.ts run --all",
     "report": "tsx benchmarks/src/cli.ts report",
     "spike": "tsx benchmarks/src/cli.ts spike",
@@ -34,6 +38,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.5",
+    "@webgpu/types": "^0.1.74",
     "esbuild": "^0.28.2",
     "playwright-core": "1.55.1",
     "prettier": "3.10.1",

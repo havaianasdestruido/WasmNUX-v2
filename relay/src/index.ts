@@ -1,8 +1,10 @@
 /**
  * `@wasmnux/relay` — `wnx-relay`: network egress, framing and signalling.
  *
- * Empty on purpose in Phase 0; Spike E and ADR-0008 decide what it is. The
- * decisions that are already fixed and constrain any implementation here:
+ * The product API remains a placeholder while Spike E and ADR-0008 are open.
+ * `src/spike/` contains the explicitly partial local transport measurements;
+ * it is not a guest TCP/IP stack or an Internet relay. Constraints for a future
+ * implementation here:
  *
  * - **The relay is untrusted** (ROADMAP §10, ADR-0008). Tunnels are
  *   end-to-end encrypted, no plaintext credential may traverse it, and a hostile

@@ -1,7 +1,13 @@
 import { openOpfsBlockDevice } from '../src/storage/block.ts';
 import { runBrowserSmp } from '../src/smp.ts';
 import { openOpfsSnapshot, SnapshotStore } from '../src/storage/snapshot.ts';
-import { amoCounterProgram, lrscLockProgram, SMP_DATA } from '../../core/src/smp/programs.ts';
+import {
+  amoCounterProgram,
+  lrscLockProgram,
+  messagePassingProgram,
+  SMP_DATA,
+  wfiIpiProgram,
+} from '../../core/src/smp/programs.ts';
 import { assemble } from '../../core/src/cpu/asm.ts';
 
 function check(ok: boolean, message: string): asserts ok {
@@ -10,7 +16,13 @@ function check(ok: boolean, message: string): asserts ok {
 async function storageWorker(name: string, mode: string, value?: number) {
   const worker = new Worker('/storage-worker.js', { type: 'module' });
   try {
-    return await new Promise<{ bytes?: number[]; staged?: boolean }>((resolve, reject) => {
+    return await new Promise<{
+      bytes?: number[];
+      staged?: boolean;
+      recoveryVerified?: boolean;
+      tornTailIgnored?: boolean;
+      baseUnchanged?: boolean;
+    }>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('storage worker timeout')), 10_000);
       worker.onmessage = (event) => {
         clearTimeout(timer);
@@ -104,6 +116,14 @@ export async function browserChecks() {
       if (error.name !== 'NotFoundError') throw error;
     });
   }
+  const recovery = await storageWorker(name, 'journal-recovery');
+  check(
+    recovery.recoveryVerified === true &&
+      recovery.tornTailIgnored === true &&
+      recovery.baseUnchanged === true,
+    'OPFS journal recovery, torn-tail cleanup or base preservation failed',
+  );
+
   const workerUrl = new URL('/hart.js', location.href);
   const opts = {
     harts: 4,
@@ -130,6 +150,32 @@ export async function browserChecks() {
       check(new Int32Array(run.memory.buffer)[(SMP_DATA.lock - opts.entry) / 4] === 0, 'lock left held');
     }
   }
+  const jit = await runBrowserSmp(
+    { ...opts, harts: 2, program: amoCounterProgram(100).bytes, budget: 2_000_000, jit: true },
+    workerUrl,
+  );
+  check(
+    new Int32Array(jit.memory.buffer)[(SMP_DATA.counter - opts.entry) / 4] === 200,
+    'JIT SMP lost an atomic increment',
+  );
+  check(
+    jit.harts.some((hart) => (hart.jitInstructions ?? 0) > 0),
+    'JIT SMP never left the interpreter',
+  );
+  const litmus = await runBrowserSmp(
+    { ...opts, harts: 2, program: messagePassingProgram().bytes, budget: 1_000_000 },
+    workerUrl,
+  );
+  check(
+    new Int32Array(litmus.memory.buffer)[(SMP_DATA.out - opts.entry) / 4] === 0x12345678,
+    'release/acquire litmus exposed stale data',
+  );
+  const ipi = await runBrowserSmp(
+    { ...opts, harts: 2, program: wfiIpiProgram().bytes, budget: 100_000 },
+    workerUrl,
+  );
+  check(ipi.harts[1]?.regs[10] === 0x42, 'shared MSIP did not wake WFI handler');
+
   for (const invalid of [
     { entry: 0x180000000 },
     { ramBase: 0x80000001, entry: 0x80000004 },
@@ -166,5 +212,5 @@ export async function browserChecks() {
     timedOut = String(error).includes('timed out');
   }
   check(timedOut, 'worker timeout');
-  return 'OPFS snapshots + sector device: reopen, abort, worker termination, concurrent writers; SMP 3x4 harts x1000 AMO/LRSC and timeout passed';
+  return 'OPFS snapshots + sectors + journaled recovery passed; SMP AMO/LRSC, release/acquire, JIT and shared-CLINT WFI/IPI passed in Chromium';
 }

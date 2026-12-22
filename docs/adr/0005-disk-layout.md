@@ -1,8 +1,9 @@
 # ADR-0005: Disk layout — ext4 on virtio-blk, chunked base image + OPFS COW overlay
 
-- **Status:** Proposed (Phase 0) — to be confirmed by Spike C
+- **Status:** Proposed — Spike C complete; current COW performance/durability is NO-GO
 - **Related:** ADR-0001, ADR-0012
-- **Open evidence:** Spike C (OPFS sync access handles, chunk-size sweep, Storage Buckets durability, eviction)
+- **Evidence:** [Spike C](../spikes/spike-c-storage.md) and its clean Chromium JSON
+- **Open evidence:** real ext4/virtio-blk/`fio`, other browsers, pressure eviction, and a batched/compacting COW design
 
 ## Context
 
@@ -112,3 +113,24 @@ snapshots. Every sector update is a locked read-modify-replace transaction. This
 is usable host storage, but is not the sparse COW virtio disk chosen by this ADR.
 Its O(capacity) writes are a deliberate bounded correctness step, not a performance
 claim or resolution of the original disk-layout decision.
+
+## 2026-12-20 Spike C decision
+
+Real worker-only sync access handles and a checksummed commit-record COW journal
+now exist, with short-I/O/fault tests and three real OPFS reopen cycles. Full-chunk
+writes avoid base reads, and raw/overlay writes share explicit-flush semantics.
+The mechanism is retained for another prototype.
+
+The current design is **not Accepted**. At clean commit `d7203c2`, best measured
+random-read throughput was 3884.1 IOPS (16 KiB COW) against 50,000; best COW
+sequential read/write+flush were 148.945/30.737 MB/s (64 KiB) against 300/100.
+Raw sequential write+flush was a noisy 107.989 MB/s median, not a stable gate.
+No chunk size won every case, and 64 KiB random writes amplified 524,288 payload
+bytes into 8,398,848 journal bytes. See [Spike C](../spikes/spike-c-storage.md)
+and `benchmarks/results/20261220-spike-c-chromium.json` for all samples.
+
+Default and named-bucket persistence requests were both denied. Named-bucket
+sync reopen, expiration eviction and explicit deletion passed; storage-pressure
+eviction and physical power loss were not tested. Acceptance still requires a
+batched/compacting design, real guest filesystem and `fsync` fault injection,
+pressure/quota tests, and Firefox/WebKit measurements.

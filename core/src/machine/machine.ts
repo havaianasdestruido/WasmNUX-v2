@@ -17,6 +17,7 @@ import { Engine, type EngineOptions, type EngineStats } from '../jit/engine.ts';
 import { DeviceBus, type Device } from '../devices/bus.ts';
 import { StringUartSink, Uart, UART_BASE, type UartSink } from '../devices/uart.ts';
 import { Clint, Plic, TestFinisher, TEST_FAIL, TEST_PASS } from '../devices/clint.ts';
+import { SharedClint } from '../devices/shared-clint.ts';
 import { DEFAULT_RAM_BASE, GuestMemory, MMIO } from './memory.ts';
 import { isElf, parseElf32 } from './elf.ts';
 import { Mmu, type AccessKind, type TranslateResult } from '../mmu/mmu.ts';
@@ -80,6 +81,8 @@ export interface MachineOptions {
   hartId?: number;
   /** Shared SMP channel; installs the write barrier and reservation table. */
   smp?: SmpChannel;
+  /** Shared CLINT registers created by the SMP controller. */
+  clintState?: SharedArrayBuffer;
 }
 
 export interface BenchmarkReport {
@@ -107,6 +110,8 @@ export interface MachineStats {
   /** Regions retired because they exited to the host too often to pay for themselves. */
   tierDowns: number;
   wallMs: number;
+  /** Time parked in WFI during the last run (included in wallMs). */
+  idleMs: number;
   /** Retired instructions per second over the last `run()` call. */
   ips: number;
 }
@@ -116,7 +121,7 @@ export class Machine implements MachinePort {
   readonly bus: DeviceBus;
   readonly cpu: CpuState;
   readonly uart: Uart;
-  readonly clint: Clint;
+  readonly clint: Clint | SharedClint;
   readonly plic: Plic;
   readonly finisher: TestFinisher;
   readonly engine: Engine;
@@ -133,6 +138,7 @@ export class Machine implements MachinePort {
   private startedAt = 0;
   private lastRunMs = 0;
   private lastRunInstructions = 0;
+  private lastIdleMs = 0;
   private mmioReads = 0;
   private mmioWrites = 0;
   private entry = 0;
@@ -160,7 +166,10 @@ export class Machine implements MachinePort {
       throw new Error('SMP requires shared memory and a valid hart id');
     const sink = opts.uartSink ?? new StringUartSink();
     this.uart = new Uart(sink, MMIO.uart);
-    this.clint = new Clint({ harts: opts.harts ?? 1, now: opts.now });
+    if (opts.clintState && !this.smp) throw new Error('shared CLINT requires an SMP channel');
+    this.clint = opts.clintState
+      ? new SharedClint(opts.clintState, opts.harts ?? 1, this.cpu.hartId, this.smp!)
+      : new Clint({ harts: opts.harts ?? 1, now: opts.now });
     this.plic = new Plic(opts.harts ?? 1);
     this.finisher = new TestFinisher({
       onFinish: (code, failed) => {
@@ -176,8 +185,12 @@ export class Machine implements MachinePort {
     this.bus = new DeviceBus().add(this.uart).add(this.clint).add(this.plic).add(this.finisher);
     this.mmu = new Mmu({ readPte: (pa, size) => this.readPte(pa, size) });
     this.interp = new Interpreter(this);
-    const engineOpts: EngineOptions =
-      typeof opts.jit === 'object' && opts.jit !== null ? opts.jit : { jit: opts.jit !== false };
+    const engineOpts: EngineOptions = {
+      ...(typeof opts.jit === 'object' && opts.jit !== null ? opts.jit : { jit: opts.jit !== false }),
+      // Generated stores cannot invalidate another hart's LR reservation. SMP
+      // keeps every memory access on the interpreter's coordinated slow path.
+      smp: this.smp !== null,
+    };
     this.engine = new Engine(this, this.mem, engineOpts);
   }
 
@@ -261,6 +274,7 @@ export class Machine implements MachinePort {
    */
   run(budget: number): StopReason {
     const t0 = performance.now();
+    this.lastIdleMs = 0;
     const before = this.cpu.instret;
     let left = budget;
     let retired = 0;
@@ -297,11 +311,16 @@ export class Machine implements MachinePort {
    * active MMU forces the interpreter; the semantics stay exact.
    */
   private runner(): { run(cpu: CpuState, budget: number): StopReason } {
-    return this.mmuActive || this.smp ? this.interp : this.engine;
+    return this.mmuActive ? this.interp : this.engine;
   }
 
   private nowNs(): bigint {
-    return BigInt(Math.round(performance.now() * 1e6));
+    // performance.now() has a different time origin in each browser worker.
+    // Date.now() is shared by the controller and workers and is good enough for
+    // the spike's millisecond-resolution idle deadlines.
+    return this.clint instanceof SharedClint
+      ? BigInt(Date.now()) * 1_000_000n
+      : BigInt(Math.round(performance.now() * 1e6));
   }
 
   /**
@@ -519,11 +538,33 @@ export class Machine implements MachinePort {
   }
 
   onIdle(cpu: CpuState): boolean {
-    // WFI: with a CLINT timer armed, advance to the deadline instead of burning
-    // host time. That is the "no spin" property the SMP spike measures.
     this.refreshInterruptState();
-    if (cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) return true;
-    return false;
+    if (!(this.smp && this.clint instanceof SharedClint)) {
+      return (cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) !== 0;
+    }
+
+    // A browser main thread must never call this path: Atomics.wait is only
+    // legal in a vCPU worker. The SMP runners construct Machine inside workers.
+    const started = performance.now();
+    this.clint.tick(this.nowNs());
+    this.refreshInterruptState();
+    if ((cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) === 0) {
+      const gate = this.smp.gateValue(cpu.hartId);
+      // Re-check after reading the generation so an IPI between the first check
+      // and wait cannot be lost. The bounded timeout also covers timer deadlines.
+      this.clint.tick(this.nowNs());
+      this.refreshInterruptState();
+      if ((cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) === 0) {
+        this.smp.wait(cpu.hartId, gate, Math.max(1, this.clint.nextWakeMs(cpu.hartId)));
+      }
+    }
+    this.lastIdleMs += performance.now() - started;
+    this.clint.tick(this.nowNs());
+    this.refreshInterruptState();
+    this.deliverInterrupts();
+    // WFI may resume spuriously. Returning true keeps the cpu running; a real
+    // pending interrupt has already redirected pc to its trap handler above.
+    return true;
   }
 
   private trap(cpu: CpuState, cause: number, tval: number): void {
@@ -575,6 +616,7 @@ export class Machine implements MachinePort {
       traps: jit.wasmTraps,
       tierDowns: jit.tierDowns,
       wallMs: this.lastRunMs,
+      idleMs: this.lastIdleMs,
       ips: this.lastRunMs > 0 ? (this.lastRunInstructions / this.lastRunMs) * 1000 : 0,
     };
   }

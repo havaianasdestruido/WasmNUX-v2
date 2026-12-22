@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   assemble,
+  Machine,
+  SharedClint,
   SmpChannel,
   SMP_DATA,
   amoCounterProgram,
+  createSharedClint,
   hartIdProgram,
   lrscLockProgram,
+  messagePassingProgram,
+  wfiIpiProgram,
+  wfiProgram,
 } from '../src/index.ts';
 import { runHart } from '../src/smp/hart.ts';
 import { runSmp } from '../src/smp/runtime.ts';
@@ -163,4 +169,78 @@ describe('shared hart entry point', () => {
     expect(result.regs[10]).toBe(budget === 0 ? 0 : 8);
     expect(new Uint8Array(memory.buffer, entry - ramBase, program.length)).toEqual(program);
   });
+});
+
+describe('Spike B shared devices, memory model and JIT', () => {
+  it('runs release/acquire message passing without exposing stale data', async () => {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const run = await runSmp({
+        harts: 2,
+        program: messagePassingProgram().bytes,
+        entry: 0x80000000,
+        stackTop: 0x81000000,
+        budget: 1_000_000,
+      });
+      const view = new Int32Array(run.memory.buffer);
+      expect(view[(SMP_DATA.out - 0x80000000) >> 2]).toBe(0x12345678);
+      expect(view[(SMP_DATA.flag - 0x80000000) >> 2]).toBe(1);
+    }
+  }, 30_000);
+
+  it('wakes a WFI hart with a shared MSIP and runs its handler', async () => {
+    const run = await runSmp({
+      harts: 2,
+      program: wfiIpiProgram().bytes,
+      entry: 0x80000000,
+      stackTop: 0x81000000,
+      budget: 100_000,
+      timeoutMs: 10_000,
+    });
+    expect(run.harts.map((hart) => hart.stop)).toEqual(['exit', 'exit']);
+    expect(run.harts[1]!.regs[10]).toBe(0x42);
+    expect(run.harts[1]!.idleMs).toBeGreaterThan(0);
+    const channel = new SmpChannel(SmpChannel.createShared(2), 2);
+    const clint = new SharedClint(run.clintState, 2, 0, channel);
+    expect(clint.softwareInterruptPending(1)).toBe(false);
+  }, 15_000);
+
+  it('parks for a shared CLINT timer deadline instead of spinning', () => {
+    const ramBase = 0x80000000;
+    const memory = new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true });
+    const channel = new SmpChannel(SmpChannel.createShared(1), 1);
+    const machine = new Machine({
+      memory,
+      shared: true,
+      harts: 1,
+      hartId: 0,
+      smp: channel,
+      clintState: createSharedClint(1),
+      ramBase,
+      ramBytes: 65536,
+      jit: false,
+    });
+    machine.load(wfiProgram().bytes, ramBase);
+    machine.reset(ramBase, ramBase + 65536);
+    const clint = machine.clint as SharedClint;
+    clint.tick(BigInt(Date.now()) * 1_000_000n);
+    clint.setCompare(0, clint.time + 200_000n); // 20 ms at 10 MHz
+    machine.run(100);
+    expect(machine.cpu.stop).toBe('exit');
+    expect(machine.stats().idleMs).toBeGreaterThan(0);
+    expect(machine.stats().wallMs).toBeGreaterThanOrEqual(machine.stats().idleMs);
+  });
+
+  it('executes hot arithmetic in the JIT while SMP memory stays coordinated', async () => {
+    const run = await runSmp({
+      harts: HARTS,
+      program: amoCounterProgram(ITERS).bytes,
+      entry: 0x80000000,
+      stackTop: 0x81000000,
+      budget: 5_000_000,
+      jit: true,
+    });
+    const view = new Int32Array(run.memory.buffer);
+    expect(view[(SMP_DATA.counter - 0x80000000) >> 2]).toBe(HARTS * ITERS);
+    expect(run.harts.some((hart) => (hart.jitInstructions ?? 0) > 0)).toBe(true);
+  }, 30_000);
 });

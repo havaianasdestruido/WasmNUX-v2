@@ -13,6 +13,7 @@ import { normalizeSmpOptions } from './options.ts';
 
 import { Worker } from 'node:worker_threads';
 import { SmpChannel } from './channel.ts';
+import { createSharedClint } from '../devices/shared-clint.ts';
 
 import type { SmpRunOptions, SmpHartResult, SmpRunResult } from './types.ts';
 export type { SmpRunOptions, SmpHartResult, SmpRunResult } from './types.ts';
@@ -25,10 +26,12 @@ function workerUrl(): URL {
  * order. Rejects if any worker errors or exits without a result.
  */
 export async function runSmp(opts: SmpRunOptions): Promise<SmpRunResult> {
+  const started = performance.now();
   const { timeoutMs, ramBytes, ramBase, harts } = normalizeSmpOptions(opts);
   const pages = ramBytes / 65536;
   const memory = new WebAssembly.Memory({ initial: pages, maximum: pages, shared: true });
   const channel = new SmpChannel(SmpChannel.createShared(harts), harts);
+  const clintState = createSharedClint(harts);
 
   const results = new Array<SmpHartResult | null>(harts).fill(null);
   const workers: Worker[] = [];
@@ -40,6 +43,8 @@ export async function runSmp(opts: SmpRunOptions): Promise<SmpRunResult> {
         workerData: {
           memory,
           channel: channel.i32.buffer as SharedArrayBuffer,
+          clintState,
+          jit: opts.jit ?? false,
           harts,
           hartId: h,
           program: opts.program,
@@ -79,7 +84,7 @@ export async function runSmp(opts: SmpRunOptions): Promise<SmpRunResult> {
   });
   try {
     await Promise.race([done, timeout]);
-    return { harts: results as SmpHartResult[], memory };
+    return { harts: results as SmpHartResult[], memory, clintState, wallMs: performance.now() - started };
   } finally {
     clearTimeout(timer);
     await Promise.all(workers.map((w) => w.terminate()));

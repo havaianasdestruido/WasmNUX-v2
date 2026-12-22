@@ -7,6 +7,8 @@ describe('browser benchmark server', () => {
   it('serves the benchmark page with query parameters and accepts its report', async () => {
     const served = await serveBundle({
       code: 'console.log(1)',
+      hartCode: 'console.log("hart")',
+      storageCode: 'console.log("storage")',
       port: 0,
       query: 'suites=wasm&reps=1',
       timeoutMs: 10000,
@@ -16,6 +18,8 @@ describe('browser benchmark server', () => {
       expect(page.status).toBe(200);
       expect(page.headers.get('cross-origin-opener-policy')).toBe('same-origin');
       expect(await page.text()).toContain('/bench.js');
+      expect(await (await fetch(new URL('/hart.js', served.url))).text()).toBe('console.log("hart")');
+      expect(await (await fetch(new URL('/storage.js', served.url))).text()).toBe('console.log("storage")');
       const response = await fetch(new URL('/report', served.url), {
         method: 'POST',
         body: JSON.stringify({ version: 1 }),

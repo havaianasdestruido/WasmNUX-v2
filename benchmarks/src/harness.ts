@@ -95,7 +95,7 @@ export function withHostInfo(
   };
 }
 
-function statsOf(samples: Sample[]): { best: Sample; median: Sample } {
+export function statsOf(samples: Sample[]): { best: Sample; median: Sample } {
   const sorted = [...samples].sort((a, b) => a.ms - b.ms);
   const best = sorted[0]!;
   const mid = sorted.length >> 1;
@@ -148,7 +148,10 @@ export function measureVariant(
 }
 
 /** Evaluate a case's declared metric on its best sample. */
-function metricOf(c: BenchCase, r: CaseResult): CaseResult['metric'] {
+export function metricOf(
+  c: BenchCase | import('./types.ts').AsyncBenchCase,
+  r: CaseResult,
+): CaseResult['metric'] {
   if (!c.metric) return undefined;
   return {
     name: c.metric.name,
