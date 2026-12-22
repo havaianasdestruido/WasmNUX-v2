@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-22T15:16:48.535Z",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platform": "browser",
+    "arch": "unknown",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": true,
+      "isWorker": false,
+      "isNode": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+    },
+    "git": {
+      "commit": "f07563dd274f725e4c97d9a82960c9bd2266f090",
+      "branch": "arena/c1b2613b-wasmnux-v2",
+      "dirty": true,
+      "describe": "f07563d-dirty"
+    }
+  },
+  "results": [
+    {
+      "suite": "gpu",
+      "case": "scanout-1080p",
+      "variant": "Canvas2D putImageData",
+      "samples": [
+        {
+          "ms": 0.9050000000279397,
+          "instructions": 29
+        },
+        {
+          "ms": 1.0149999998975545,
+          "instructions": 29
+        },
+        {
+          "ms": 1.0149999998975545,
+          "instructions": 29
+        },
+        {
+          "ms": 0.9000000001396984,
+          "instructions": 29
+        },
+        {
+          "ms": 0.9349999998230487,
+          "instructions": 29
+        }
+      ],
+      "best": {
+        "ms": 0.9000000001396984,
+        "instructions": 29
+      },
+      "median": {
+        "ms": 0.9349999998230487,
+        "instructions": 29
+      },
+      "ips": 32222.222217220675,
+      "stats": {
+        "submitMs": 0.935,
+        "meanSubmitMs": 0.963,
+        "rafFps": 62.004
+      },
+      "meta": {
+        "frames": 29,
+        "resolution": "1920x1080"
+      },
+      "metric": {
+        "name": "ms submit/frame",
+        "value": 0.9000000001396984,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "gpu",
+      "case": "scanout-1080p",
+      "variant": "WebGPU writeTexture+blit",
+      "samples": [
+        {
+          "ms": 0.05500000016763806,
+          "instructions": 29
+        },
+        {
+          "ms": 0.05000000004656613,
+          "instructions": 29
+        },
+        {
+          "ms": 0.044999999925494194,
+          "instructions": 29
+        },
+        {
+          "ms": 0.05499999993480742,
+          "instructions": 29
+        },
+        {
+          "ms": 0.05000000004656613,
+          "instructions": 29
+        }
+      ],
+      "best": {
+        "ms": 0.044999999925494194,
+        "instructions": 29
+      },
+      "median": {
+        "ms": 0.05000000004656613,
+        "instructions": 29
+      },
+      "ips": 644444.4455114411,
+      "stats": {
+        "submitMs": 0.05,
+        "meanSubmitMs": 0.327,
+        "rafFps": 62.041
+      },
+      "meta": {
+        "frames": 29,
+        "resolution": "1920x1080"
+      },
+      "metric": {
+        "name": "ms submit/frame",
+        "value": 0.044999999925494194,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "gpu",
+      "case": "input-to-photon",
+      "variant": "Canvas2D",
+      "samples": [
+        {
+          "ms": 16.695000000065193,
+          "instructions": 5
+        },
+        {
+          "ms": 16.334999999962747,
+          "instructions": 5
+        },
+        {
+          "ms": 16.53000000002794,
+          "instructions": 5
+        },
+        {
+          "ms": 15.899999999906868,
+          "instructions": 5
+        },
+        {
+          "ms": 16.665000000037253,
+          "instructions": 5
+        }
+      ],
+      "best": {
+        "ms": 15.899999999906868,
+        "instructions": 5
+      },
+      "median": {
+        "ms": 16.53000000002794,
+        "instructions": 5
+      },
+      "ips": 314.4654088068734,
+      "stats": {
+        "medianLatencyMs": 16.665,
+        "minMs": 15.915,
+        "maxMs": 16.775
+      },
+      "meta": {
+        "trials": 5
+      },
+      "metric": {
+        "name": "ms input→frame",
+        "value": 15.899999999906868,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "gpu",
+      "case": "input-to-photon",
+      "variant": "WebGPU",
+      "samples": [
+        {
+          "ms": 16.524999999906868,
+          "instructions": 5
+        },
+        {
+          "ms": 16.390000000130385,
+          "instructions": 5
+        },
+        {
+          "ms": 16.4749999998603,
+          "instructions": 5
+        },
+        {
+          "ms": 16.459999999962747,
+          "instructions": 5
+        },
+        {
+          "ms": 15.71999999997206,
+          "instructions": 5
+        }
+      ],
+      "best": {
+        "ms": 15.71999999997206,
+        "instructions": 5
+      },
+      "median": {
+        "ms": 16.459999999962747,
+        "instructions": 5
+      },
+      "ips": 318.0661577613796,
+      "stats": {
+        "medianLatencyMs": 15.72,
+        "minMs": 5.205,
+        "maxMs": 21.055
+      },
+      "meta": {
+        "trials": 5
+      },
+      "metric": {
+        "name": "ms input→frame",
+        "value": 15.71999999997206,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "gpu",
+      "case": "webgpu-capabilities",
+      "variant": "probe",
+      "samples": [
+        {
+          "ms": 3.220000000204891,
+          "instructions": 1
+        },
+        {
+          "ms": 2.7299999999813735,
+          "instructions": 1
+        },
+        {
+          "ms": 2.1749999998137355,
+          "instructions": 1
+        },
+        {
+          "ms": 1.75,
+          "instructions": 1
+        },
+        {
+          "ms": 1.555000000167638,
+          "instructions": 1
+        }
+      ],
+      "best": {
+        "ms": 1.555000000167638,
+        "instructions": 1
+      },
+      "median": {
+        "ms": 2.1749999998137355,
+        "instructions": 1
+      },
+      "ips": 643.0868166509287,
+      "meta": {
+        "adapter": true,
+        "vendor": "google",
+        "arch": "swiftshader",
+        "description": "",
+        "features": "bgra8unorm-storage,chromium-experimental-sampling-resource-table,chromium-experimental-timestamp-query-inside-passes,clip-distances,core-features-and-limits,depth-clip-control,depth32float-stencil8,float32-blendable,float32-filterable,indirect-first-instance,rg11b10ufloat-renderable,subgroup-size-control,subgroups,texture-component-swizzle,texture-compression-astc,texture-compression-astc-sliced-3d,texture-compression-bc,texture-compression-bc-sliced-3d,texture-compression-etc2,texture-compression-unaligned,timestamp-query",
+        "maxTexture2D": 8192,
+        "maxStorage": 1073741824,
+        "maxWorkgroups": 65535,
+        "maxColorAttachments": 8,
+        "device": true
+      },
+      "metric": {
+        "name": "probe ms",
+        "value": 1.555000000167638,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 13712.429999999935
+}

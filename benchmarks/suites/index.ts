@@ -14,6 +14,7 @@ import { jitSuite } from './jit.ts';
 import { wasmSuite } from './wasm.ts';
 import { smpSuite } from './smp.ts';
 import { storageSuite, storageAvailable } from './storage.ts';
+import { gpuSuite, gpuAvailable } from './gpu.ts';
 
 export interface SuiteOptions {
   /** Workload size multiplier: 1 is the default (~0.1 s interpreted per case). */
@@ -79,6 +80,14 @@ export const SUITE_REGISTRY: SuiteEntry[] = [
     spike: 'C',
     costSeconds: 45,
     factory: async () => (storageAvailable() ? storageSuite() : null),
+  },  {
+    // Browser-only: WebGPU does not exist in Node. Imported directly by the
+    // browser entry point, same as storage.
+    id: 'gpu',
+    title: 'Spike D: WebGPU scanout, input-to-photon, capabilities',
+    spike: 'D',
+    costSeconds: 30,
+    factory: async () => (gpuAvailable() ? gpuSuite() : null),
   },
 ];
 
