@@ -89,6 +89,18 @@ export class SmpChannel {
   wait(hart: number, expected: number, timeoutMs: number): 'ok' | 'timed-out' | 'not-equal' {
     return Atomics.wait(this.i32, this.gate(hart), expected, timeoutMs);
   }
+  /**
+   * Sleep the calling worker until `notify(hart)` or `timeoutMs`, whichever
+   * comes first - the host half of "WFI -> Atomics.wait". A notification that
+   * arrives between parks is not lost: it flips the gate, so the next park
+   * returns immediately and consumes it.
+   */
+  park(hart: number, timeoutMs: number): 'ok' | 'timed-out' | 'not-equal' {
+    const i = this.gate(hart);
+    const result = Atomics.wait(this.i32, i, 0, timeoutMs);
+    if (result !== 'timed-out') Atomics.store(this.i32, i, 0);
+    return result;
+  }
   notify(hart: number, count = 1): number {
     return Atomics.notify(this.i32, this.gate(hart), count);
   }

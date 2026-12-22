@@ -87,6 +87,22 @@ export class Clint implements Device {
     this.onTimerPending(hart, this.mtime >= normalized);
   }
 
+  /**
+   * Milliseconds until `hart`'s timer fires, from the clock's current position.
+   * `null` means no comparator is armed (the reset value, all-ones); `0` means
+   * the deadline has already passed. Callers that park a vCPU on this value
+   * sleep exactly as long as the guest asked for - the "WFI -> Atomics.wait,
+   * no spin" property Spike B measures.
+   */
+  timeToCompareMs(hart: number): number | null {
+    this.tick(this.now()); // refresh mtime: callers park from a stale clock otherwise
+    const cmp = this.mtimecmp[hart];
+    if (cmp === undefined || cmp === 0xffffffffffffffffn) return null;
+    if (this.mtime >= cmp) return 0;
+    // mtime ticks at FREQ_HZ, so one tick is 1e9/FREQ_HZ nanoseconds; ms = ns/1e6.
+    return Number((cmp - this.mtime) * BigInt(1_000_000_000 / Clint.FREQ_HZ)) / 1e6;
+  }
+
   softwareInterruptPending(hart: number): boolean {
     return (this.msip[hart] ?? 0) !== 0;
   }

@@ -15,6 +15,12 @@ export interface SmpHartResult {
   stop: string;
   exitCode: number;
   instret: number;
+  /**
+   * Milliseconds this hart spent between the start barrier and its final
+   * instruction, excluding worker spawn and image load - the parallel window
+   * scaling benchmarks divide aggregate instructions by.
+   */
+  wallMs?: number;
   regs: number[];
 }
 

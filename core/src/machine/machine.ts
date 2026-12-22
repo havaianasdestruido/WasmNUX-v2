@@ -519,11 +519,39 @@ export class Machine implements MachinePort {
   }
 
   onIdle(cpu: CpuState): boolean {
-    // WFI: with a CLINT timer armed, advance to the deadline instead of burning
-    // host time. That is the "no spin" property the SMP spike measures.
+    // WFI: with a CLINT timer armed, the vCPU parks until the deadline instead
+    // of burning host time. That is the "no spin" property the SMP spike
+    // measures; see idleWaitMs()/wake() for the host side of the handshake.
     this.refreshInterruptState();
     if (cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) return true;
     return false;
+  }
+
+  /**
+   * How long a vCPU worker may sleep in `Atomics.wait` after WFI, in
+   * milliseconds. The CLINT deadline when one is armed (clamped to `capMs` so a
+   * guest with a far-away timer still wakes to check budget and timeout), or
+   * `capMs` when no timer is armed at all. Always > 0 so a parked worker never
+   * becomes a spin loop.
+   */
+  idleWaitMs(capMs = 500): number {
+    const until = this.clint.timeToCompareMs(this.cpu.hartId);
+    if (until === null) return capMs;
+    return Math.min(Math.max(until, 0.1), capMs);
+  }
+
+  /**
+   * Resume from `stop === 'idle'` (a WFI park). Ticks the CLINT first so a
+   * timer that expired while parked is delivered *before the next guest
+   * instruction*, then unconditionally resumes: RISC-V treats WFI as a hint and
+   * the guest's pc already sits past it.
+   */
+  wake(): void {
+    if (this.cpu.stop !== 'idle') return;
+    this.clint.tick(this.nowNs());
+    this.refreshInterruptState();
+    this.deliverInterrupts(); // trap entry redirects pc when a timer is pending
+    this.cpu.stop = 'running';
   }
 
   private trap(cpu: CpuState, cause: number, tval: number): void {

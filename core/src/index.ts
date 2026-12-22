@@ -35,7 +35,21 @@ export { PTE_FLAGS, sv32Leaf, sv32Pointer, sv39Leaf, sv39Pointer, writePte } fro
 
 // SMP shared-memory channel and guest stress programs.
 export { SmpChannel, CHANNEL_HEADER_INTS } from './smp/channel.ts';
-export { SMP_RAM_BASE, SMP_DATA, amoCounterProgram, lrscLockProgram, hartIdProgram } from './smp/programs.ts';
+export {
+  SMP_RAM_BASE,
+  SMP_DATA,
+  LITMUS_DATA,
+  amoCounterProgram,
+  lrscLockProgram,
+  hartIdProgram,
+  wfiTimerProgram,
+  spinTimerProgram,
+  litmusMpProgram,
+  litmusAtomicMpProgram,
+  litmusSbProgram,
+  readHistogram,
+  parallelComputeProgram,
+} from './smp/programs.ts';
 
 // JIT (Spike A).
 export {

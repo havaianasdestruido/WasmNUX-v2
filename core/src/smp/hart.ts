@@ -37,13 +37,29 @@ export function runHart(d: HartData): SmpHartResult {
     const count = Atomics.load(channel.i32, 3);
     if (count < d.harts) Atomics.wait(channel.i32, 3, count, 1000);
   }
-  machine.run(d.budget);
+  // Run/park loop: WFI stops the machine with stop === 'idle', and instead of
+  // exiting (or spinning) the worker sleeps in Atomics.wait until the CLINT
+  // deadline or a channel notification, then resumes. Spike B measures both
+  // halves: wake latency against the deadline, and host CPU usage while parked.
+  const started = performance.now();
+  let stop = machine.cpu.stop;
+  for (;;) {
+    const left = d.budget - machine.cpu.instret;
+    if (left <= 0) break;
+    stop = machine.run(left);
+    if (stop !== 'idle') break;
+    channel.park(d.hartId, machine.idleWaitMs());
+    machine.wake();
+    stop = machine.cpu.stop;
+  }
+  const wallMs = performance.now() - started;
 
   return {
     hartId: d.hartId,
-    stop: machine.cpu.stop,
+    stop,
     exitCode: machine.cpu.exitCode,
     instret: machine.cpu.instret,
+    wallMs,
     regs: Array.from(machine.cpu.regs),
   };
 }
