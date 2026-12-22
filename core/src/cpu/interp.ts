@@ -77,6 +77,10 @@ export interface MachinePort {
   onSfenceVma?(address: number | null, asid: number | null): void;
   /** Instruction cache synchronization after guest self-modification. */
   onFenceI?(): void;
+  /** A real FENCE: must order this hart's memory accesses against others
+   * sharing the memory. The machine lowers it to a sequentially consistent
+   * RMW when (and only when) the memory is shared. */
+  onFence?(): void;
   // -- SMP barriers (absent on a single-hart machine) ------------------------
   /** Before a shared store/AMO writes. */
   onWriteBegin?(hart: number): void;
@@ -382,6 +386,7 @@ export class Interpreter {
       }
       case OP_MISC_MEM:
         if (f3 === 1) this.port.onFenceI?.();
+        else this.port.onFence?.();
         break;
       case OP_AMO: {
         if (f3 !== 0b010) {

@@ -351,6 +351,15 @@ function unescapeString(s: string): number[] {
  * relocation machinery to carry an expression instead of a displacement; real
  * toolchain output is consumed as ELF instead (see machine/elf.ts).
  */
+/** Parse a FENCE predecessor/successor set: any subset of `iorw`. */
+function fenceSet(tok: string, line: number): number {
+  const s = tok.trim().toLowerCase();
+  if (!/^[iorw]+$/.test(s)) throw new AsmError(`invalid fence set '${tok}'`, line);
+  let mask = 0;
+  for (const c of s) mask |= { i: 1, o: 2, r: 4, w: 8 }[c]!;
+  return mask;
+}
+
 function foldConst(src: string, line: number): number {
   const s = src.trim();
   let i = 0;
@@ -872,8 +881,18 @@ function buildInsn(mnemRaw: string, ops: string[], line: number): Build {
     );
   }
   if (mnem === 'fence' || mnem === 'fence.i') {
-    const word = iType(OP_MISC_MEM, mnem === 'fence' ? 0 : 1, 0, 0, 0);
-    return B([word], [null]);
+    if (mnem === 'fence.i') return B([iType(OP_MISC_MEM, 1, 0, 0, 0)], [null]);
+    // FENCE carries fm|pred|succ in imm[11:0]. Bare `fence` means iorw,iorw;
+    // the operand form takes the six common sets (rvwmo.tex recommends them).
+    let pred = 0xf;
+    let succ = 0xf;
+    if (ops.length > 0 && ops[0] !== '') {
+      pred = fenceSet(ops[0]!, line);
+      succ = ops.length > 1 ? fenceSet(ops[1]!, line) : pred;
+    }
+    const v = ((pred << 4) | succ) & 0xfff;
+    // iType takes a signed 12-bit immediate; the high half is negative.
+    return B([iType(OP_MISC_MEM, 0, 0, 0, v >= 0x800 ? v - 0x1000 : v)], [null]);
   }
   if (mnem === 'ecall') return B([systemType(0, 0, 0, F12_ECALL)], [null]);
   if (mnem === 'ebreak') return B([systemType(0, 0, 0, F12_EBREAK)], [null]);

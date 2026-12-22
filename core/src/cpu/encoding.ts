@@ -583,7 +583,10 @@ export function decode(instr: number, pc = 0): Decoded {
     case OP_MISC_MEM:
       d.format = 'I';
       d.mnemonic = f3 === 0 ? 'fence' : f3 === 1 ? 'fence.i' : 'illegal';
-      if (d.mnemonic === 'fence.i') d.isSlowPath = true;
+      // FENCE must reach a real fence instruction on the host: a no-op would
+      // let fenced outcomes (SB (0,0) etc.) through on TSO hosts. The block
+      // ends before it and the host single-steps it, like FENCE.I.
+      if (d.mnemonic === 'fence' || d.mnemonic === 'fence.i') d.isSlowPath = true;
       if (d.mnemonic === 'illegal') d.illegal = true;
       break;
     case OP_AMO: {
@@ -622,6 +625,13 @@ export function decode(instr: number, pc = 0): Decoded {
                                 ? 'amomaxu.w'
                                 : 'illegal';
         if (d.mnemonic === 'illegal') d.illegal = true;
+        // LR/SC stay in the interpreter: the JIT keeps reservations in
+        // per-hart control slots while the interpreter uses the SMP channel,
+        // and the two mechanisms do not invalidate each other - a pair split
+        // across tiers can commit a stale SC (measured: lost updates in the
+        // LR/SC stress at 1-2 runs in 60). One authoritative mechanism, the
+        // channel with its value check, is worth a host round-trip per pair.
+        if (d.mnemonic === 'lr.w' || d.mnemonic === 'sc.w') d.isSlowPath = true;
       }
       break;
     }

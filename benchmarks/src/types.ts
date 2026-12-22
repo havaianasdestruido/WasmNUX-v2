@@ -34,8 +34,13 @@ export interface Variant {
   /**
    * Run the workload once, from a freshly constructed machine. Implementations
    * must not reuse state between calls or the repetition count is meaningless.
+   *
+   * Async variants exist because some Phase 0 workloads are asynchronous by
+   * nature: SMP launches worker threads, and the browser storage probes use
+   * OPFS promises. The harness awaits them; timing still covers exactly one
+   * run.
    */
-  run(): Outcome;
+  run(): Outcome | Promise<Outcome>;
 }
 
 /**
@@ -80,7 +85,7 @@ export interface Suite {
    * variants disagree about the answer is measuring a bug, so the CLI refuses to
    * record numbers from a suite whose `verify` throws.
    */
-  verify?: () => void;
+  verify?: () => void | Promise<void>;
 }
 
 /** Aggregated statistics over the samples of one variant of one case. */

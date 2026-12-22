@@ -1,4 +1,5 @@
-import { normalizeSmpOptions } from '../../core/src/smp/options.ts';
+import { normalizeSmpOptions, smpMemoryRegalloc } from '../../core/src/smp/options.ts';
+import { clintSharedBytes } from '../../core/src/devices/clint.ts';
 import { SmpChannel } from '../../core/src/smp/channel.ts';
 import type { SmpRunOptions, SmpHartResult, SmpRunResult } from '../../core/src/smp/types.ts';
 
@@ -6,9 +7,11 @@ import type { SmpRunOptions, SmpHartResult, SmpRunResult } from '../../core/src/
 export async function runBrowserSmp(opts: SmpRunOptions, workerUrl: URL): Promise<SmpRunResult> {
   if (!globalThis.crossOriginIsolated) throw new Error('SMP requires cross-origin isolation');
   const { timeoutMs, ramBytes, ramBase } = normalizeSmpOptions(opts, true);
-  const pages = ramBytes / 65536;
+  const controlPages = smpMemoryRegalloc(opts.jit) ? opts.harts : 0;
+  const pages = ramBytes / 65536 + controlPages;
   const memory = new WebAssembly.Memory({ initial: pages, maximum: pages, shared: true });
   const channel = SmpChannel.createShared(opts.harts);
+  const clintState = opts.harts > 1 ? new SharedArrayBuffer(clintSharedBytes(opts.harts)) : undefined;
   const workers: Worker[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -31,7 +34,16 @@ export async function runBrowserSmp(opts: SmpRunOptions, workerUrl: URL): Promis
             else if (event.data.hartId !== hartId) reject(new Error('hart identity mismatch'));
             else resolve(event.data);
           };
-          worker.postMessage({ ...opts, memory, channel, hartId, ramBase, ramBytes });
+          worker.postMessage({
+            ...opts,
+            memory,
+            channel,
+            hartId,
+            ramBase,
+            ramBytes,
+            controlPages,
+            clintState,
+          });
         }),
     );
     return { harts: await Promise.race([Promise.all(runs), timeout]), memory };

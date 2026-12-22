@@ -1,5 +1,14 @@
 import type { SmpRunOptions } from './types.ts';
 
+/**
+ * True when the SMP JIT config keeps the register file in per-hart control
+ * pages (`regalloc: 'memory'`). The runtime must then allocate one page per
+ * hart in the shared memory, and each hart's Machine must attach to its own.
+ */
+export function smpMemoryRegalloc(jit: SmpRunOptions['jit']): boolean {
+  return typeof jit === 'object' && jit !== null && jit.config?.regalloc === 'memory';
+}
+
 /** Validate before memory allocation or worker startup. Node keeps its historical page rounding. */
 export function normalizeSmpOptions(opts: SmpRunOptions, browser = false) {
   const maxHarts = browser ? 16 : 64;

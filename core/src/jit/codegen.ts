@@ -778,7 +778,9 @@ export class RegionCodegen {
       case 'bgeu':
         return; // emitted by emitExit via emitBranch
       case 'fence':
-        return; // JS has nothing to order; cross-worker ordering uses atomics
+        // Unreachable: cfg ends the block before FENCE so the host can run a
+        // real fence (see Machine.onFence). Kept as a defensive no-op.
+        return;
       case 'ecall':
       case 'ebreak':
       case 'wfi':

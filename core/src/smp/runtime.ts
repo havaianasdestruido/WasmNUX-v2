@@ -1,4 +1,4 @@
-import { normalizeSmpOptions } from './options.ts';
+import { normalizeSmpOptions, smpMemoryRegalloc } from './options.ts';
 /**
  * Real multi-hart execution on `worker_threads`.
  *
@@ -12,6 +12,7 @@ import { normalizeSmpOptions } from './options.ts';
  */
 
 import { Worker } from 'node:worker_threads';
+import { clintSharedBytes } from '../devices/clint.ts';
 import { SmpChannel } from './channel.ts';
 
 import type { SmpRunOptions, SmpHartResult, SmpRunResult } from './types.ts';
@@ -26,9 +27,15 @@ function workerUrl(): URL {
  */
 export async function runSmp(opts: SmpRunOptions): Promise<SmpRunResult> {
   const { timeoutMs, ramBytes, ramBase, harts } = normalizeSmpOptions(opts);
-  const pages = ramBytes / 65536;
+  // One control page per hart when the JIT keeps registers in guest memory;
+  // the globals layout needs none (its register file is per module instance).
+  const controlPages = smpMemoryRegalloc(opts.jit) ? harts : 0;
+  const pages = ramBytes / 65536 + controlPages;
   const memory = new WebAssembly.Memory({ initial: pages, maximum: pages, shared: true });
   const channel = new SmpChannel(SmpChannel.createShared(harts), harts);
+  // Shared msip/mtimecmp so one hart's IPI or timer program wakes another
+  // hart parked in Atomics.wait (single-hart runs need none).
+  const clintState = harts > 1 ? new SharedArrayBuffer(clintSharedBytes(harts)) : undefined;
 
   const results = new Array<SmpHartResult | null>(harts).fill(null);
   const workers: Worker[] = [];
@@ -47,7 +54,10 @@ export async function runSmp(opts: SmpRunOptions): Promise<SmpRunResult> {
           stackTop: opts.stackTop,
           budget: opts.budget,
           ramBase,
-          ramBytes: pages * 65536,
+          ramBytes: (pages - controlPages) * 65536,
+          jit: opts.jit,
+          controlPages,
+          clintState,
         },
       });
       workers.push(worker);

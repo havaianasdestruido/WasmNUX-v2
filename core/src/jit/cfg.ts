@@ -291,9 +291,10 @@ function scanBlock(
       stoppedEarly = true;
       break;
     }
-    // CSR and FENCE.I stay in the interpreter. The block ends *before* them so
-    // the host can single-step the instruction with exact semantics (including
-    // flushing the code cache for self-modifying code).
+    // CSR, FENCE and FENCE.I stay in the interpreter. The block ends *before*
+    // them so the host can single-step the instruction with exact semantics
+    // (flushing the code cache for self-modifying code; running a real fence
+    // for FENCE).
     if (d.isSlowPath && d.mnemonic !== 'ecall' && d.mnemonic !== 'ebreak' && d.mnemonic !== 'wfi') {
       exit = { kind: 'host', pc };
       stoppedEarly = true;
