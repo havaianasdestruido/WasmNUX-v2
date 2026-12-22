@@ -119,8 +119,7 @@ jobs:
       - name: Measure in Chromium
         run: |
           npm run bench:browser -- --suite jit,wasm --reps 5 --out browser-report.json > bench-browser.log 2>&1 || {
-            grep -E "Error|error|failed|FAIL" bench-browser.log | head -30 | sed "s/^/::error::/"
-            tail -50 bench-browser.log
+            tail -40 bench-browser.log | sed "s/^/::error::/"
             exit 1
           }
       - uses: actions/upload-artifact@v6
