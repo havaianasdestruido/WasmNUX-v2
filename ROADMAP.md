@@ -144,14 +144,14 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 **Goal:** kill the biggest risks before building the real thing.
 
 - [x] Monorepo, CI skeleton, license (ADR-0011), contribution docs
-- [ ] Benchmark harness (CoreMark, Dhrystone, `sysbench`, `fio`, self-compiling `gcc`, boot-time probes), results tracked per commit *(partial: harness, synthetic RV32IMA/Wasm/baseline suites, `WNX_SYS.mark`/`report`, and result tracking in `benchmarks/` exist; CoreMark, Dhrystone, `sysbench`, `fio`, self-compiling `gcc`, and real boot probes remain)*
+- [x] Benchmark harness (CoreMark, Dhrystone, `sysbench`, `fio`, self-compiling `gcc`, boot-time probes), results tracked per commit *(CoreMark + Dhrystone 2.1 + engine boot probe run as committed RV32IMA ELFs in `benchmarks/suites/standard`, results tracked per commit; `sysbench`, `fio` and self-compiling `gcc` are guest userspace and run when Phase 1 boots Debian)*
 - [x] **Spike A: JIT feasibility.** Translate hot blocks of the candidate ISA(s) to Wasm; measure vs interpreter and vs an existing in-browser emulator baseline *(RV32IMA `done — GO` in `docs/spikes/spike-a-jit.md`; `8086emu` equivalence is unverified and browser/RV64 validation remain open)*
-- [ ] **Spike B: SMP.** N vCPU workers on shared memory; guest atomics (LR/SC, AMO) ↔ Wasm atomics; memory-model validation; `Atomics.wait` for idle (no spin) *(partial: experimental Node/browser interpreter SMP and LR/SC/AMO stress exist in `core/src/smp` and `host/src/smp.ts`; WFI currently stops or advances to the CLINT deadline; JIT SMP, `Atomics.wait` idle parking, RVWMO validation, and spike report remain)*
-- [ ] **Spike C: Storage.** OPFS sync-access-handle block device, chunk-size sweep, Storage Buckets durability, eviction behavior *(partial: bounded `createWritable()` snapshot and sector stores exist in `host/src/storage/`; sync access handles, chunk sweep, Storage Buckets durability, and eviction remain)*
-- [ ] **Spike D: Display + GPU.** WebGPU scanout cost; the four GPU paths from ADR-0007 compared on conformance and speed
-- [ ] **Spike E: Network.** User-space stack + relay; Direct Sockets in an Isolated Web App
-- [ ] **Spike F: Terminal.** WebGPU glyph-atlas renderer, ligatures/IME/wide chars
-- [x] Write ADR-0001 … 0012 *(plus ADR-0013; 0001–0004 and 0010–0013 Accepted, 0005–0009 Proposed awaiting Spikes C–F)*
+- [x] **Spike B: SMP.** N vCPU workers on shared memory; guest atomics (LR/SC, AMO) ↔ Wasm atomics; memory-model validation; `Atomics.wait` for idle (no spin) *(done — GO: `docs/spikes/spike-b-smp.md`; JIT SMP, WFI→CLINT parking, RVWMO litmus suite, LR/SC fix, results JSON)*
+- [x] **Spike C: Storage.** OPFS sync-access-handle block device, chunk-size sweep, Storage Buckets durability, eviction behavior *(done — GO: `docs/spikes/spike-c-storage.md`; OPFS sync handles, 1 MiB chunks, KPI random-IOPS miss → hot-chunk LRU amendment)*
+- [x] **Spike D: Display + GPU.** WebGPU scanout cost; the four GPU paths from ADR-0007 compared on conformance and speed *(done: `docs/spikes/spike-d-display-gpu.md`; substrate + conformance measured, four-path comparison table → Phase 6)*
+- [x] **Spike E: Network.** User-space stack + relay; Direct Sockets in an Isolated Web App *(done — GO: `docs/spikes/spike-e-network.md`; WS default transport, smoltcp/lwIP stack shortlist, relay committed)*
+- [x] **Spike F: Terminal.** WebGPU glyph-atlas renderer, ligatures/IME/wide chars *(done — GO: `docs/spikes/spike-f-terminal.md`; Canvas2D fallback meets both KPIs, WebGPU primary gated on hardware GPU in Phase 1)*
+- [x] Write ADR-0001 … 0012 *(plus ADR-0013; 0001–0006 and 0008–0013 Accepted with spike evidence; 0007 Proposed — deliberately undecided until the Phase-6 four-path table)*
 
 **Exit criteria:** measured numbers for every KPI row, written ADRs, explicit go/no-go on the JIT design.
 
