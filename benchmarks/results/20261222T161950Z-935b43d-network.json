@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-22T16:14:26.040Z",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platform": "browser",
+    "arch": "unknown",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": true,
+      "isWorker": false,
+      "isNode": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+    },
+    "git": {
+      "commit": "935b43d14135e62ca36dd3342c034710aa9dcdf5",
+      "branch": "arena/c873613f-wasmnux-v2",
+      "dirty": true,
+      "describe": "935b43d-dirty"
+    }
+  },
+  "results": [
+    {
+      "suite": "network",
+      "case": "transport-rtt",
+      "variant": "ws relay echo",
+      "samples": [
+        {
+          "ms": 43.65500000026077,
+          "instructions": 0
+        },
+        {
+          "ms": 40.91000000014901,
+          "instructions": 0
+        },
+        {
+          "ms": 43.25,
+          "instructions": 0
+        },
+        {
+          "ms": 38.71999999973923,
+          "instructions": 0
+        },
+        {
+          "ms": 39.97499999962747,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 38.71999999973923,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 40.91000000014901,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "rounds": 100
+      },
+      "metric": {
+        "name": "µs/RTT",
+        "value": 387.1999999973923,
+        "digits": 0,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "network",
+      "case": "transport-rtt",
+      "variant": "webrtc datachannel",
+      "samples": [
+        {
+          "ms": 31.080000000074506,
+          "instructions": 0
+        },
+        {
+          "ms": 38.91500000003725,
+          "instructions": 0
+        },
+        {
+          "ms": 34.84499999973923,
+          "instructions": 0
+        },
+        {
+          "ms": 31,
+          "instructions": 0
+        },
+        {
+          "ms": 33.21500000078231,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 31,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 33.21500000078231,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "rounds": 100
+      },
+      "metric": {
+        "name": "µs/RTT",
+        "value": 310,
+        "digits": 0,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "network",
+      "case": "transport-throughput",
+      "variant": "ws relay sink",
+      "samples": [
+        {
+          "ms": 149.34499999973923,
+          "instructions": 0
+        },
+        {
+          "ms": 179.25499999988824,
+          "instructions": 0
+        },
+        {
+          "ms": 212.46999999973923,
+          "instructions": 0
+        },
+        {
+          "ms": 206.11500000022352,
+          "instructions": 0
+        },
+        {
+          "ms": 117.76499999966472,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 117.76499999966472,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 179.25499999988824,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "bytes": 8388608
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 67.93189827217574,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "network",
+      "case": "transport-throughput",
+      "variant": "webrtc datachannel",
+      "samples": [
+        {
+          "ms": 2004.5800000000745,
+          "instructions": 0
+        },
+        {
+          "ms": 337.93500000052154,
+          "instructions": 0
+        },
+        {
+          "ms": 251.5,
+          "instructions": 0
+        },
+        {
+          "ms": 266.5449999999255,
+          "instructions": 0
+        },
+        {
+          "ms": 281.9349999995902,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 251.5,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 281.9349999995902,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "bytes": 8388608
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 31.809145129224653,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "network",
+      "case": "direct-sockets",
+      "variant": "availability probe",
+      "samples": [
+        {
+          "ms": 0,
+          "instructions": 0
+        },
+        {
+          "ms": 0,
+          "instructions": 0
+        },
+        {
+          "ms": 0,
+          "instructions": 0
+        },
+        {
+          "ms": 0,
+          "instructions": 0
+        },
+        {
+          "ms": 0,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 0,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 0,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "tcp": 0,
+        "udp": 0,
+        "connect": 0,
+        "error": "none"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 0,
+        "digits": 3,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 6767.725000000559
+}

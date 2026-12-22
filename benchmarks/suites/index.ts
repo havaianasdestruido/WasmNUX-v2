@@ -10,7 +10,11 @@
 
 import type { Suite } from '../src/types.ts';
 import { baselineSuite } from './baseline.ts';
+import { displaySuite } from './display.ts';
 import { jitSuite } from './jit.ts';
+import { networkSuite } from './network.ts';
+import { smpSuite } from './smp.ts';
+import { storageSuite } from './storage.ts';
 import { wasmSuite } from './wasm.ts';
 
 export interface SuiteOptions {
@@ -50,6 +54,39 @@ export const SUITE_REGISTRY: SuiteEntry[] = [
     costSeconds: 10,
     factory: (o) => baselineSuite(o.scale ?? 1),
   },
+  {
+    id: 'smp',
+    title: 'Spike B: SMP scaling, WFI parking, fences and RVWMO',
+    spike: 'B',
+    costSeconds: 90,
+    factory: (o) => smpSuite(o.scale ?? 1),
+  },
+  {
+    id: 'storage',
+    title: 'Spike C: OPFS sync-access-handle block device',
+    spike: 'C',
+    // Browser-only: the factory returns null in Node (no OPFS), so `--all`
+    // stays green there and the suite runs under `bench:browser`.
+    costSeconds: 120,
+    factory: async () => storageSuite(),
+  },
+  {
+    id: 'display',
+    title: 'Spike D: WebGPU scanout cost and display paths',
+    spike: 'D',
+    // Browser-only: WebGPU does not exist in Node.
+    costSeconds: 60,
+    factory: async () => displaySuite(),
+  },
+  {
+    id: 'network',
+    title: 'Spike E: relay WebSocket vs WebRTC vs Direct Sockets',
+    spike: 'E',
+    // Browser-only: needs WebSocket + WebRTC + the relay URL the browser
+    // runner injects; the factory returns null in Node.
+    costSeconds: 60,
+    factory: async () => networkSuite(),
+  },
 ];
 
 export function suiteIds(): string[] {
@@ -70,4 +107,4 @@ export async function resolveSuites(ids: string[] | 'all', opts: SuiteOptions = 
   return out;
 }
 
-export { baselineSuite, jitSuite, wasmSuite };
+export { baselineSuite, displaySuite, jitSuite, networkSuite, smpSuite, storageSuite, wasmSuite };
