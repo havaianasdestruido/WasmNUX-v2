@@ -423,6 +423,14 @@ export class Interpreter {
               return;
             case F12_MRET: {
               const mepc = cpu.readCsr(CSR.mepc) >>> 0;
+              // MRET: MIE <- MPIE, MPIE <- 1 (privileged spec). Without this the
+              // first trap permanently clears MIE - `deliverInterrupts` requires
+              // it - so every later timer interrupt is masked and a guest that
+              // WFIs again spins instead of parking. Exposed by Spike B's
+              // multi-interrupt WFI test; single-trap tests never noticed.
+              const mstatus = cpu.readCsr(CSR.mstatus) | 0;
+              const mpie = (mstatus >>> 7) & 1;
+              cpu.writeCsr(CSR.mstatus, (mstatus & ~((1 << 3) | (1 << 7))) | (mpie << 3) | (1 << 7));
               cpu.pc = mepc;
               cpu.instret++;
               return;
