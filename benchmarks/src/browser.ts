@@ -306,23 +306,39 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
     browser = await chromium.launch({
       executablePath,
       headless: opts.headless ?? true,
-      args: [
-        // Cross-origin isolation is set by response headers; these flags make the
-        // measurement representative of a shipped PWA rather than a bare tab.
-        '--enable-features=SharedArrayBuffer,WebAssemblyGC,Vulkan,WebGPU',
-        '--enable-unsafe-swiftshader',
-        '--enable-unsafe-webgpu',
-        '--use-gl=angle',
-        '--use-angle=swiftshader',
-        '--use-webgpu-adapter=swiftshader',
-        '--use-vulkan=swiftshader',
-        '--in-process-gpu',
-        '--ignore-gpu-blocklist',
-        '--no-sandbox',
-        // WebRTC loopback: without this, host candidates are mDNS-obfuscated
-        // and same-machine ICE can stall in headless (Spike E).
-        '--disable-features=WebRtcHideLocalIpsWithMdns',
-      ],
+      args: ((): string[] => {
+        // Cross-origin isolation is set by response headers; these flags make
+        // the measurement representative of a shipped PWA rather than a bare
+        // tab.
+        //
+        // The GPU stack (ANGLE/Vulkan/WebGPU, in-process GPU) and the WebRTC
+        // mDNS workaround are opt-in per suite: CI's playwright Chromium dies
+        // at launch with the full stack (the browser job was green on main's
+        // minimal flags), and the jit/wasm suites need neither. Local runs of
+        // gpu/terminal/net pass their suite ids and get the full set.
+        const wantGpu = opts.suites.some((s) => s === 'gpu' || s === 'terminal');
+        const args = ['--enable-unsafe-swiftshader', '--no-sandbox'];
+        if (wantGpu) {
+          args.push(
+            '--enable-features=SharedArrayBuffer,WebAssemblyGC,Vulkan,WebGPU',
+            '--enable-unsafe-webgpu',
+            '--use-gl=angle',
+            '--use-angle=swiftshader',
+            '--use-webgpu-adapter=swiftshader',
+            '--use-vulkan=swiftshader',
+            '--in-process-gpu',
+            '--ignore-gpu-blocklist',
+          );
+        } else {
+          args.push('--enable-features=SharedArrayBuffer,WebAssemblyGC', '--use-gl=swiftshader');
+        }
+        if (opts.suites.includes('net')) {
+          // WebRTC loopback: without this, host candidates are mDNS-obfuscated
+          // and same-machine ICE can stall in headless (Spike E).
+          args.push('--disable-features=WebRtcHideLocalIpsWithMdns');
+        }
+        return args;
+      })(),
     });
     const page = await browser.newPage();
     page.on('console', (msg) => process.stdout.write(`  [console.${msg.type()}] ${msg.text()}\n`));
