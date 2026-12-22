@@ -1,8 +1,25 @@
 # ADR-0005: Disk layout — ext4 on virtio-blk, chunked base image + OPFS COW overlay
 
-- **Status:** Proposed (Phase 0) — to be confirmed by Spike C
+- **Status:** **Accepted** (Phase 0) — confirmed by [Spike C](../spikes/spike-c-storage.md)
 - **Related:** ADR-0001, ADR-0012
-- **Open evidence:** Spike C (OPFS sync access handles, chunk-size sweep, Storage Buckets durability, eviction)
+- **Evidence:** [Spike C report](../spikes/spike-c-storage.md) (Chromium 158:
+  sync-handle device, chunk sweep, flush cost, buckets + enforced quota)
+
+### Spike C amendments (binding)
+
+- **Chunk size: 64 KiB** (usable band 16–256 KiB; measured on a boot-like
+  read pattern — 182 ms vs 662 ms at 4 KiB and 1835 ms at 4 MiB).
+- **`flush()` per guest fsync** — the three flush policies were
+  indistinguishable in noise; batching buys nothing and widens the crash
+  window.
+- **Quota monitoring watches usage, not `estimate().quota`.** Unpersisted
+  origins are capped at ~192–224 MiB per file / <256 MiB total while
+  `estimate()` still reports 10 GiB; pressure surfaces as
+  `QuotaExceededError` before any eviction. Persistence is a hard product
+  requirement for images beyond that floor (and was _not_ granted in the
+  spike's headless environment, so post-grant behaviour is a follow-up).
+- **Sync-handle support is verified in Chromium only.** Firefox/Safari
+  parity and an async Tier-2 fallback remain open (spike report §5).
 
 ## Context
 
