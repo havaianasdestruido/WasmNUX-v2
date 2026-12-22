@@ -1,0 +1,795 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-20T17:36:11.824Z",
+    "runtime": "node 22.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": null,
+      "isWorker": false,
+      "isNode": true,
+      "userAgent": "Node.js/22"
+    },
+    "git": {
+      "commit": "56a9515f3a0023828607d952530a1becc0c2f674",
+      "branch": "arena/c1b2613b-wasmnux-v2",
+      "dirty": true,
+      "describe": "56a9515-dirty"
+    }
+  },
+  "results": [
+    {
+      "suite": "smp",
+      "case": "parallel-compute",
+      "variant": "1 hart",
+      "samples": [
+        {
+          "ms": 199.51950799999997,
+          "instructions": 7000008
+        },
+        {
+          "ms": 177.66735499999982,
+          "instructions": 7000008
+        },
+        {
+          "ms": 226.3248779999999,
+          "instructions": 7000008
+        },
+        {
+          "ms": 192.29461300000025,
+          "instructions": 7000008
+        },
+        {
+          "ms": 192.425248,
+          "instructions": 7000008
+        }
+      ],
+      "best": {
+        "ms": 177.66735499999982,
+        "instructions": 7000008
+      },
+      "median": {
+        "ms": 192.425248,
+        "instructions": 7000008
+      },
+      "ips": 39399517.14821222,
+      "stats": {
+        "wallMs": 192.425,
+        "spawnMs": 131.12,
+        "cpuMs": 380.87
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "7000008"
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "parallel-compute",
+      "variant": "2 harts",
+      "samples": [
+        {
+          "ms": 182.5400599999998,
+          "instructions": 14000016
+        },
+        {
+          "ms": 187.75937399999975,
+          "instructions": 14000016
+        },
+        {
+          "ms": 228.15262600000005,
+          "instructions": 14000016
+        },
+        {
+          "ms": 169.42220199999974,
+          "instructions": 14000016
+        },
+        {
+          "ms": 197.8504550000007,
+          "instructions": 14000016
+        }
+      ],
+      "best": {
+        "ms": 169.42220199999974,
+        "instructions": 14000016
+      },
+      "median": {
+        "ms": 187.75937399999975,
+        "instructions": 14000016
+      },
+      "ips": 82633892.33956492,
+      "stats": {
+        "wallMs": 197.85,
+        "spawnMs": 168.43,
+        "cpuMs": 713.61
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "7000008+7000008"
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "parallel-compute",
+      "variant": "4 harts",
+      "samples": [
+        {
+          "ms": 386.44460100000015,
+          "instructions": 28000032
+        },
+        {
+          "ms": 387.83472900000015,
+          "instructions": 28000032
+        },
+        {
+          "ms": 386.84089200000017,
+          "instructions": 28000032
+        },
+        {
+          "ms": 363.16688599999907,
+          "instructions": 28000032
+        },
+        {
+          "ms": 390.56580199999917,
+          "instructions": 28000032
+        }
+      ],
+      "best": {
+        "ms": 363.16688599999907,
+        "instructions": 28000032
+      },
+      "median": {
+        "ms": 386.84089200000017,
+        "instructions": 28000032
+      },
+      "ips": 77099628.51624107,
+      "stats": {
+        "wallMs": 390.566,
+        "spawnMs": 364.81,
+        "cpuMs": 1483.69
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "7000008+7000008+7000008+7000008"
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "shared-counter",
+      "variant": "1 hart",
+      "samples": [
+        {
+          "ms": 184.62832900000103,
+          "instructions": 3000006
+        },
+        {
+          "ms": 203.6835889999984,
+          "instructions": 3000006
+        },
+        {
+          "ms": 174.03163399999903,
+          "instructions": 3000006
+        },
+        {
+          "ms": 173.04099700000006,
+          "instructions": 3000006
+        },
+        {
+          "ms": 182.71006900000066,
+          "instructions": 3000006
+        }
+      ],
+      "best": {
+        "ms": 173.04099700000006,
+        "instructions": 3000006
+      },
+      "median": {
+        "ms": 182.71006900000066,
+        "instructions": 3000006
+      },
+      "ips": 17336966.684259217,
+      "stats": {
+        "wallMs": 182.71,
+        "spawnMs": 124.42,
+        "cpuMs": 361.22
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "3000006"
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "shared-counter",
+      "variant": "2 harts",
+      "samples": [
+        {
+          "ms": 651.2498479999995,
+          "instructions": 6000012
+        },
+        {
+          "ms": 683.2905969999993,
+          "instructions": 6000012
+        },
+        {
+          "ms": 553.4142879999999,
+          "instructions": 6000012
+        },
+        {
+          "ms": 648.526042999998,
+          "instructions": 6000012
+        },
+        {
+          "ms": 674.3964419999975,
+          "instructions": 6000012
+        }
+      ],
+      "best": {
+        "ms": 553.4142879999999,
+        "instructions": 6000012
+      },
+      "median": {
+        "ms": 651.2498479999995,
+        "instructions": 6000012
+      },
+      "ips": 10841808.984881144,
+      "stats": {
+        "wallMs": 674.396,
+        "spawnMs": 163.02,
+        "cpuMs": 1472.4
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "3000006+3000006"
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "shared-counter",
+      "variant": "4 harts",
+      "samples": [
+        {
+          "ms": 1646.8038960000013,
+          "instructions": 12000024
+        },
+        {
+          "ms": 1762.5871819999993,
+          "instructions": 12000024
+        },
+        {
+          "ms": 1550.9468760000018,
+          "instructions": 12000024
+        },
+        {
+          "ms": 1444.012784999999,
+          "instructions": 12000024
+        },
+        {
+          "ms": 1673.1972659999992,
+          "instructions": 12000024
+        }
+      ],
+      "best": {
+        "ms": 1444.012784999999,
+        "instructions": 12000024
+      },
+      "median": {
+        "ms": 1646.8038960000013,
+        "instructions": 12000024
+      },
+      "ips": 8310192.35054765,
+      "stats": {
+        "wallMs": 1673.197,
+        "spawnMs": 332.08,
+        "cpuMs": 3895.07
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "3000006+3000006+3000006+3000006"
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-contention",
+      "variant": "1 hart",
+      "samples": [
+        {
+          "ms": 28.839908999998443,
+          "instructions": 110008
+        },
+        {
+          "ms": 30.18374799999947,
+          "instructions": 110008
+        },
+        {
+          "ms": 33.89946200000122,
+          "instructions": 110008
+        },
+        {
+          "ms": 28.70749899999646,
+          "instructions": 110008
+        },
+        {
+          "ms": 36.58481500000198,
+          "instructions": 110008
+        }
+      ],
+      "best": {
+        "ms": 28.70749899999646,
+        "instructions": 110008
+      },
+      "median": {
+        "ms": 30.18374799999947,
+        "instructions": 110008
+      },
+      "ips": 3832030.090814026,
+      "stats": {
+        "wallMs": 36.585,
+        "spawnMs": 118.15,
+        "cpuMs": 227.65,
+        "sectionsPerMs": 273.34
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "110008"
+      },
+      "metric": {
+        "name": "sections/ms",
+        "value": 273.34,
+        "digits": 2,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-contention",
+      "variant": "2 harts",
+      "samples": [
+        {
+          "ms": 67.79026899999735,
+          "instructions": 243964
+        },
+        {
+          "ms": 75.59145300000091,
+          "instructions": 270604
+        },
+        {
+          "ms": 83.78238299999794,
+          "instructions": 393254
+        },
+        {
+          "ms": 92.99905299999955,
+          "instructions": 385865
+        },
+        {
+          "ms": 91.58824699999968,
+          "instructions": 314735
+        }
+      ],
+      "best": {
+        "ms": 67.79026899999735,
+        "instructions": 243964
+      },
+      "median": {
+        "ms": 83.78238299999794,
+        "instructions": 393254
+      },
+      "ips": 3598805.604385631,
+      "stats": {
+        "wallMs": 91.588,
+        "spawnMs": 174.41,
+        "cpuMs": 492.33,
+        "sectionsPerMs": 218.37
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "131884+182851"
+      },
+      "metric": {
+        "name": "sections/ms",
+        "value": 218.37,
+        "digits": 2,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-contention",
+      "variant": "4 harts",
+      "samples": [
+        {
+          "ms": 320.2348940000011,
+          "instructions": 1948568
+        },
+        {
+          "ms": 226.92076299999462,
+          "instructions": 1114471
+        },
+        {
+          "ms": 259.21439100000134,
+          "instructions": 1372006
+        },
+        {
+          "ms": 238.54299300000275,
+          "instructions": 1362243
+        },
+        {
+          "ms": 201.68226399999548,
+          "instructions": 1034410
+        }
+      ],
+      "best": {
+        "ms": 201.68226399999548,
+        "instructions": 1034410
+      },
+      "median": {
+        "ms": 238.54299300000275,
+        "instructions": 1362243
+      },
+      "ips": 5128909.104273161,
+      "stats": {
+        "wallMs": 201.682,
+        "spawnMs": 324.24,
+        "cpuMs": 1007.49,
+        "sectionsPerMs": 198.33
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "292109+226984+271905+243412"
+      },
+      "metric": {
+        "name": "sections/ms",
+        "value": 198.33,
+        "digits": 2,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "idle-park",
+      "variant": "parked (WFI -> Atomics.wait)",
+      "samples": [
+        {
+          "ms": 1500.1879640000043,
+          "instructions": 46
+        },
+        {
+          "ms": 1499.8441470000034,
+          "instructions": 46
+        },
+        {
+          "ms": 1500.2299400000047,
+          "instructions": 46
+        },
+        {
+          "ms": 1500.0652150000024,
+          "instructions": 46
+        },
+        {
+          "ms": 1500.2571810000009,
+          "instructions": 46
+        }
+      ],
+      "best": {
+        "ms": 1499.8441470000034,
+        "instructions": 46
+      },
+      "median": {
+        "ms": 1500.1879640000043,
+        "instructions": 46
+      },
+      "ips": 30.66985332576685,
+      "stats": {
+        "wallMs": 1500.257,
+        "spawnMs": 125.95,
+        "cpuMs": 173.67
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "46"
+      },
+      "metric": {
+        "name": "host CPU ms",
+        "value": 173.67,
+        "digits": 0,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "idle-park",
+      "variant": "busy-wait control",
+      "samples": [
+        {
+          "ms": 1501.7449960000013,
+          "instructions": 26345477
+        },
+        {
+          "ms": 1501.3808919999938,
+          "instructions": 26476549
+        },
+        {
+          "ms": 1501.5259780000051,
+          "instructions": 30015493
+        },
+        {
+          "ms": 1503.0894049999988,
+          "instructions": 29360133
+        },
+        {
+          "ms": 1500.106022,
+          "instructions": 27000837
+        }
+      ],
+      "best": {
+        "ms": 1500.106022,
+        "instructions": 27000837
+      },
+      "median": {
+        "ms": 1501.5259780000051,
+        "instructions": 30015493
+      },
+      "ips": 17999285.786481563,
+      "stats": {
+        "wallMs": 1500.106,
+        "spawnMs": 117.91,
+        "cpuMs": 1694.39
+      },
+      "meta": {
+        "stops": "exit",
+        "instrets": "27000837"
+      },
+      "metric": {
+        "name": "host CPU ms",
+        "value": 1694.39,
+        "digits": 0,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "store-hooks",
+      "variant": "plain i32.store",
+      "samples": [
+        {
+          "ms": 3.1156950000004144,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1530669999992824,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.0829290000037872,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1072580000036396,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.181203000000096,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.124176000004809,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1256610000054934,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.0887860000002547,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.099957999998878,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1247960000036983,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.124460999999428,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.131145999999717,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1137019999951008,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.104884000000311,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.102488999997149,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1014890000005835,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.0884080000032554,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1052249999993364,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1351959999956307,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.122036000000662,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.170795000005455,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.0942250000007334,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.113658000002033,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1119269999981043,
+          "instructions": 10000000
+        },
+        {
+          "ms": 3.1390319999991334,
+          "instructions": 10000000
+        }
+      ],
+      "best": {
+        "ms": 3.0829290000037872,
+        "instructions": 10000000
+      },
+      "median": {
+        "ms": 3.1137019999951008,
+        "instructions": 10000000
+      },
+      "ips": 3243668602.1597366,
+      "stats": {
+        "nsPerStore": 0.314
+      },
+      "metric": {
+        "name": "ns/store",
+        "value": 0.314,
+        "digits": 1,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "store-hooks",
+      "variant": "i32.atomic.rmw.add",
+      "samples": [
+        {
+          "ms": 93.5683629999985,
+          "instructions": 10000000
+        },
+        {
+          "ms": 93.58559900000546,
+          "instructions": 10000000
+        },
+        {
+          "ms": 99.39504599999782,
+          "instructions": 10000000
+        },
+        {
+          "ms": 96.29129300000204,
+          "instructions": 10000000
+        },
+        {
+          "ms": 96.18616900000052,
+          "instructions": 10000000
+        }
+      ],
+      "best": {
+        "ms": 93.5683629999985,
+        "instructions": 10000000
+      },
+      "median": {
+        "ms": 96.18616900000052,
+        "instructions": 10000000
+      },
+      "ips": 106873730.38684197,
+      "stats": {
+        "nsPerStore": 9.619
+      },
+      "metric": {
+        "name": "ns/store",
+        "value": 9.619,
+        "digits": 1,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "store-hooks",
+      "variant": "host import call",
+      "samples": [
+        {
+          "ms": 42.75486699999601,
+          "instructions": 10000000
+        },
+        {
+          "ms": 45.334483999999065,
+          "instructions": 10000000
+        },
+        {
+          "ms": 43.75592699999834,
+          "instructions": 10000000
+        },
+        {
+          "ms": 43.34864899999957,
+          "instructions": 10000000
+        },
+        {
+          "ms": 43.07810900000186,
+          "instructions": 10000000
+        }
+      ],
+      "best": {
+        "ms": 42.75486699999601,
+        "instructions": 10000000
+      },
+      "median": {
+        "ms": 43.34864899999957,
+        "instructions": 10000000
+      },
+      "ips": 233891500.58637613,
+      "stats": {
+        "nsPerStore": 4.308
+      },
+      "metric": {
+        "name": "ns/store",
+        "value": 4.308,
+        "digits": 1,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 62065.23403299999
+}

@@ -16,6 +16,7 @@ import { runSuites } from './harness.ts';
 import type { BenchReport, Suite } from './types.ts';
 import { jitSuite } from '../suites/jit.ts';
 import { wasmSuite } from '../suites/wasm.ts';
+import { storageSuite, storageAvailable } from '../suites/storage.ts';
 
 declare global {
   interface Window {
@@ -34,6 +35,7 @@ function availableSuites(scale: number): Suite[] {
   const out: Suite[] = [];
   if (ids.includes('jit')) out.push(jitSuite(scale));
   if (ids.includes('wasm')) out.push(wasmSuite(1_000_000));
+  if (ids.includes('storage') && storageAvailable()) out.push(storageSuite());
   return out;
 }
 
@@ -55,7 +57,7 @@ async function main(): Promise<void> {
       await log(`verifying ${s.id}`);
       s.verify?.();
     }
-    const report = runSuites(suites, { reps });
+    const report = await runSuites(suites, { reps });
     await fetch('/report', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

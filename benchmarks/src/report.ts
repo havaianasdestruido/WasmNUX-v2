@@ -130,9 +130,12 @@ export function formatResults(results: CaseResult[]): string {
     const refValue = ref ? headline(ref).value : 0;
     for (const r of list) {
       const hv = headline(r);
+      // Same semantics as throughput: x2 always means "twice as good", so a
+      // lower-is-better metric inverts the ratio (a parked hart at 187 CPU ms
+      // against a 1706 ms spin is x9.11 good, not x9.11 bad).
       const ratio =
         ref && isComparable(ref) && isComparable(r) && refValue > 0 && hv.value > 0
-          ? `x${(hv.value / refValue).toFixed(2)}`
+          ? `x${(hv.lowerIsBetter ? refValue / hv.value : hv.value / refValue).toFixed(2)}`
           : '-';
       const line = `${left(r.variant, nameWidth)}  ${left(r.best.ms.toFixed(r.best.ms < 1 ? 3 : 1), 9)} ${left(r.median.ms.toFixed(r.median.ms < 1 ? 3 : 1), 10)} ${left(sampleRangePercent(r), 10)} ${left(isComparable(r) ? hv.value.toFixed(hv.digits) : '-', 18)} ${left(ratio, 8)} ${left(isComparable(r) ? String(r.median.instructions) : '-', 11)}`;
       out.push(
@@ -205,7 +208,7 @@ export function toMarkdown(report: BenchReport, title = 'WasmNUX benchmark repor
         const hv = headline(r);
         const ratio =
           ref && isComparable(ref) && isComparable(r) && refValue > 0 && hv.value > 0
-            ? `x${(hv.value / refValue).toFixed(2)}`
+            ? `x${(hv.lowerIsBetter ? refValue / hv.value : hv.value / refValue).toFixed(2)}`
             : '-';
         const label = hv.lowerIsBetter ? `${hv.label} (lower better)` : hv.label;
         lines.push(

@@ -34,8 +34,10 @@ export interface Variant {
   /**
    * Run the workload once, from a freshly constructed machine. Implementations
    * must not reuse state between calls or the repetition count is meaningless.
+   * May be async: storage, network and GPU suites await worker round-trips
+   * (and a browser main thread cannot block on `Atomics.wait` at all).
    */
-  run(): Outcome;
+  run(): Outcome | Promise<Outcome>;
 }
 
 /**

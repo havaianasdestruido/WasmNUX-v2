@@ -52,8 +52,8 @@ describe('statistics', () => {
     expect(ipsOf({ ms: 0, instructions: 1000 })).toBe(0);
   });
 
-  it('reports the fastest sample as best, ignoring jitter', () => {
-    const r = measureVariant('fake', 'case', fake('v', 10, 1000, 5), { reps: 6, warmup: 0 });
+  it('reports the fastest sample as best, ignoring jitter', async () => {
+    const r = await measureVariant('fake', 'case', fake('v', 10, 1000, 5), { reps: 6, warmup: 0 });
     expect(r.best.ms).toBe(10);
     expect(r.samples.length).toBe(6);
     expect(r.ips).toBe(100_000);
@@ -92,14 +92,14 @@ describe('statistics', () => {
     expect(formatResults([ref, jit])).toContain('x2.00');
   });
 
-  it('runs warmup repetitions without recording them', () => {
-    const r = measureVariant('fake', 'case', fake('v', 4, 4000), { reps: 3, warmup: 2 });
+  it('runs warmup repetitions without recording them', async () => {
+    const r = await measureVariant('fake', 'case', fake('v', 4, 4000), { reps: 3, warmup: 2 });
     expect(r.samples.length).toBe(3);
     expect(r.stats?.['calls']).toBe(6); // 2 warmup + 1 probe + 3 timed
   });
 
-  it('keeps sampling until the best sample is long enough', () => {
-    const r = measureVariant('fake', 'case', fake('v', 2, 100), {
+  it('keeps sampling until the best sample is long enough', async () => {
+    const r = await measureVariant('fake', 'case', fake('v', 2, 100), {
       reps: 2,
       warmup: 0,
       minSampleMs: 7,
@@ -109,8 +109,8 @@ describe('statistics', () => {
     expect(r.samples.length).toBe(9);
   });
 
-  it('stops early once a sample is long enough', () => {
-    const r = measureVariant('fake', 'case', fake('v', 50, 100), {
+  it('stops early once a sample is long enough', async () => {
+    const r = await measureVariant('fake', 'case', fake('v', 50, 100), {
       reps: 1,
       warmup: 0,
       minSampleMs: 20,
@@ -119,8 +119,8 @@ describe('statistics', () => {
     expect(r.samples.length).toBe(1);
   });
 
-  it('computes speedups against the first variant of each case', () => {
-    const report = runSuites(
+  it('computes speedups against the first variant of each case', async () => {
+    const report = await runSuites(
       [suiteOf([{ name: 'c', variants: [fake('interp', 100, 1000), fake('jit', 10, 1000)] }])],
       {
         reps: 1,

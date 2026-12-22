@@ -112,7 +112,16 @@ suites: ${suiteIds().join(', ')}
 /** Run suites, verifying correctness first, and return the report. */
 async function measure(args: Args, spike?: string): Promise<{ report: BenchReport; suites: Suite[] }> {
   const ids = suiteSelection(args, spike);
-  const selection = ids === 'all' || ids.length === 0 ? 'all' : ids;
+  // No `--suite`/positional means "everything", but an explicit spike filter
+  // that matches nothing must fail: silently measuring `--all` under a spike
+  // label records the wrong evidence (this is how `spike b` ran suite A).
+  let selection: string[] | 'all';
+  if (ids === 'all') selection = 'all';
+  else if (ids.length === 0 && spike)
+    throw new UsageError(
+      `no suites registered for spike '${spike.toUpperCase()}' (registry: ${SUITE_REGISTRY.map((s) => `${s.id}:${s.spike}`).join(', ')})`,
+    );
+  else selection = ids.length === 0 ? 'all' : ids;
   const suites = await resolveSuites(selection, { scale: num(args.flags, 'scale', 1) });
   if (suites.length === 0)
     throw new UsageError(`no suites matched (${ids === 'all' ? 'all' : ids.join(', ') || 'none given'})`);
@@ -121,7 +130,7 @@ async function measure(args: Args, spike?: string): Promise<{ report: BenchRepor
     s.verify?.();
   }
   const quick = args.flags.has('quick');
-  const report = runSuites(suites, {
+  const report = await runSuites(suites, {
     reps: num(args.flags, 'reps', quick ? 2 : DEFAULT_REPS),
     // Short workloads are mostly noise on a shared runner; sample them longer
     // rather than widening the gate's tolerance. `--quick` opts out.
