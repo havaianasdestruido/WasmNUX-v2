@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-22T16:30:27.099Z",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platform": "browser",
+    "arch": "unknown",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": true,
+      "isWorker": false,
+      "isNode": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+    },
+    "git": {
+      "commit": "c8673f97c3cea7812235caff5c2411ab4c26f339",
+      "branch": "arena/c1b2613b-wasmnux-v2",
+      "dirty": false,
+      "describe": "c8673f9"
+    }
+  },
+  "results": [
+    {
+      "suite": "terminal",
+      "case": "cat-throughput",
+      "variant": "WebGPU glyph atlas",
+      "samples": [
+        {
+          "ms": 32.75,
+          "instructions": 40
+        },
+        {
+          "ms": 33.22000000067055,
+          "instructions": 40
+        },
+        {
+          "ms": 33.11500000022352,
+          "instructions": 40
+        },
+        {
+          "ms": 33.10499999951571,
+          "instructions": 40
+        },
+        {
+          "ms": 33.18999999947846,
+          "instructions": 40
+        }
+      ],
+      "best": {
+        "ms": 32.75,
+        "instructions": 40
+      },
+      "median": {
+        "ms": 33.11500000022352,
+        "instructions": 40
+      },
+      "ips": 1221.3740458015268,
+      "stats": {
+        "totalMs": 33.19,
+        "kcells": 4338.656,
+        "perFrameMs": 0.83
+      },
+      "meta": {
+        "iters": 40,
+        "grid": "120x30"
+      },
+      "metric": {
+        "name": "kcells/s",
+        "value": 4338.656,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "cat-throughput",
+      "variant": "Canvas2D atlas fallback",
+      "samples": [
+        {
+          "ms": 583.2249999996275,
+          "instructions": 40
+        },
+        {
+          "ms": 702.4199999999255,
+          "instructions": 40
+        },
+        {
+          "ms": 613.5449999999255,
+          "instructions": 40
+        },
+        {
+          "ms": 547.644999999553,
+          "instructions": 40
+        },
+        {
+          "ms": 2951.875,
+          "instructions": 40
+        }
+      ],
+      "best": {
+        "ms": 547.644999999553,
+        "instructions": 40
+      },
+      "median": {
+        "ms": 613.5449999999255,
+        "instructions": 40
+      },
+      "ips": 73.04001679926348,
+      "stats": {
+        "totalMs": 2951.875,
+        "kcells": 48.783,
+        "perFrameMs": 73.797
+      },
+      "meta": {
+        "iters": 40,
+        "grid": "120x30"
+      },
+      "metric": {
+        "name": "kcells/s",
+        "value": 48.783,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "cat-throughput",
+      "variant": "xterm.js (write+parse)",
+      "samples": [
+        {
+          "ms": 237.6599999992177,
+          "instructions": 40
+        },
+        {
+          "ms": 194.964999999851,
+          "instructions": 40
+        },
+        {
+          "ms": 195.1350000007078,
+          "instructions": 40
+        },
+        {
+          "ms": 211.4899999992922,
+          "instructions": 40
+        },
+        {
+          "ms": 212.18999999947846,
+          "instructions": 40
+        }
+      ],
+      "best": {
+        "ms": 194.964999999851,
+        "instructions": 40
+      },
+      "median": {
+        "ms": 211.4899999992922,
+        "instructions": 40
+      },
+      "ips": 205.16502962085795,
+      "stats": {
+        "totalMs": 212.19,
+        "kcells": 678.637,
+        "perFrameMs": 5.305
+      },
+      "meta": {
+        "iters": 40,
+        "grid": "120x30",
+        "note": "write+parse rate, renderer async"
+      },
+      "metric": {
+        "name": "kcells/s",
+        "value": 678.637,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "keystroke-latency",
+      "variant": "WebGPU glyph atlas",
+      "samples": [
+        {
+          "ms": 16.81499999947846,
+          "instructions": 40
+        },
+        {
+          "ms": 16.804999999701977,
+          "instructions": 40
+        },
+        {
+          "ms": 16.794999999925494,
+          "instructions": 40
+        },
+        {
+          "ms": 16.820000000298023,
+          "instructions": 40
+        },
+        {
+          "ms": 16.809999999590218,
+          "instructions": 40
+        }
+      ],
+      "best": {
+        "ms": 16.794999999925494,
+        "instructions": 40
+      },
+      "median": {
+        "ms": 16.809999999590218,
+        "instructions": 40
+      },
+      "ips": 2381.6612087036287,
+      "stats": {
+        "e2eMedianMs": 16.81,
+        "redrawMedianMs": 0.12,
+        "e2eMaxMs": 17.425
+      },
+      "meta": {
+        "trials": 40
+      },
+      "metric": {
+        "name": "ms e2e",
+        "value": 16.794999999925494,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "keystroke-latency",
+      "variant": "Canvas2D atlas fallback",
+      "samples": [
+        {
+          "ms": 10.139999999664724,
+          "instructions": 40
+        },
+        {
+          "ms": 9.725000000558794,
+          "instructions": 40
+        },
+        {
+          "ms": 9.829999999143183,
+          "instructions": 40
+        },
+        {
+          "ms": 9.729999999515712,
+          "instructions": 40
+        },
+        {
+          "ms": 10.884999999776483,
+          "instructions": 40
+        }
+      ],
+      "best": {
+        "ms": 9.725000000558794,
+        "instructions": 40
+      },
+      "median": {
+        "ms": 9.829999999143183,
+        "instructions": 40
+      },
+      "ips": 4113.110539609421,
+      "stats": {
+        "e2eMedianMs": 10.885,
+        "redrawMedianMs": 3.17,
+        "e2eMaxMs": 521.06
+      },
+      "meta": {
+        "trials": 40
+      },
+      "metric": {
+        "name": "ms e2e",
+        "value": 9.725000000558794,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "keystroke-latency",
+      "variant": "xterm.js",
+      "samples": [
+        {
+          "ms": 16.669999999925494,
+          "instructions": 40
+        },
+        {
+          "ms": 16.674999999813735,
+          "instructions": 40
+        },
+        {
+          "ms": 16.66000000014901,
+          "instructions": 40
+        },
+        {
+          "ms": 16.674999999813735,
+          "instructions": 40
+        },
+        {
+          "ms": 16.669999999925494,
+          "instructions": 40
+        }
+      ],
+      "best": {
+        "ms": 16.66000000014901,
+        "instructions": 40
+      },
+      "median": {
+        "ms": 16.669999999925494,
+        "instructions": 40
+      },
+      "ips": 2400.9603841321864,
+      "stats": {
+        "e2eMedianMs": 16.67,
+        "e2eMaxMs": 18.315
+      },
+      "meta": {
+        "trials": 40
+      },
+      "metric": {
+        "name": "ms e2e",
+        "value": 16.66000000014901,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "atlas-memory",
+      "variant": "probe",
+      "samples": [
+        {
+          "ms": 4,
+          "instructions": 1
+        },
+        {
+          "ms": 4,
+          "instructions": 1
+        },
+        {
+          "ms": 4,
+          "instructions": 1
+        },
+        {
+          "ms": 4,
+          "instructions": 1
+        },
+        {
+          "ms": 4,
+          "instructions": 1
+        }
+      ],
+      "best": {
+        "ms": 4,
+        "instructions": 1
+      },
+      "median": {
+        "ms": 4,
+        "instructions": 1
+      },
+      "ips": 250,
+      "stats": {
+        "allocatedKiB": 4096,
+        "packedKiB": 370.5,
+        "glyphCount": 247,
+        "cellCapacity": 2688,
+        "coveragePct": 9.189,
+        "rasterMs": 10.69
+      },
+      "meta": {
+        "atlas": "1024x1024 rgba8",
+        "font": "DejaVu Sans Mono 16px",
+        "set": "ASCII+CJK64+emoji24+Cyrillic"
+      },
+      "metric": {
+        "name": "MiB allocated",
+        "value": 4,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 70588.65500000026
+}

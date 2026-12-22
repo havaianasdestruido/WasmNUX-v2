@@ -13,7 +13,7 @@ is `core/src/jit`, not a throwaway — and is deleted where it does not.
 | [**C — Storage**](spike-c-storage.md)     | Is OPFS fast and durable enough to be a block device?                                     | ADR-0005                     | **done — GO** (Chromium-only; persistence + Tier-2 browsers are follow-ups)                                               |
 | [**D — Display + GPU**](spike-d-gpu.md)   | Which GPU path, and what does scanout cost?                                               | ADR-0007, ADR-0009           | **done — GO** (scanout + gap matrix; A/B/C/D conformance table is Phase 6, §3.4)                                          |
 | [**E — Network**](spike-e-network.md)     | Which transport, and which user-space stack?                                              | ADR-0008                     | **done — GO** (WS/DC/HTTPS measured, Direct Sockets absent-measured, smoltcp shortlist; relay + IWA + apt are follow-ups) |
-| F — Terminal                              | Can a WebGPU renderer hit the frame budget and Unicode?                                   | ADR-0009                     | not started                                                                                                               |
+| [**F — Terminal**](spike-f-terminal.md)   | Can a WebGPU renderer hit the frame budget and Unicode?                                   | ADR-0009                     | **done — GO** (0.12 ms/keystroke, 4339 kcells/s, 15 Unicode tests; bidi + shaping asserted as gaps)                       |
 
 ## What a spike report must contain
 

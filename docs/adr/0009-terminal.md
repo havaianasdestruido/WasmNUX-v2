@@ -1,6 +1,6 @@
 # ADR-0009: Terminal — custom WebGPU renderer, xterm.js as bootstrap only
 
-- **Status:** Proposed (Phase 0) — Spike F confirms the renderer design
+- **Status:** **Accepted** (Phase 0) — confirmed by [Spike F](../spikes/spike-f-terminal.md)
 - **Related:** ADR-0007, ADR-0010
 
 ## Context
@@ -78,6 +78,24 @@ some newer configurations where WebGPU does.
   xterm.js renders it.
 - WebGPU is unavailable in some Tier-2/3 contexts, so the fallback is not a
   corner case — it is Firefox/Safari today.
+
+### Spike F evidence
+
+[spike-f-terminal.md](../spikes/spike-f-terminal.md) answers the three
+obligations; the binding outcomes:
+
+- **Frame budget**: WebGPU atlas redraw = **0.12 ms CPU per keystroke**,
+  **0.83 ms per full 120×30 screen** (4339 kcells/s submission); Canvas2D
+  fallback 3.17 ms/keystroke and ≥216 kcells/s even in its worst run;
+  xterm.js 678 kcells/s write+parse with an async renderer. All three
+  keystroke→next-frame medians ≈1 frame (KPI ≤2 met).
+- **Unicode pass**: 15/15 tests — wide chars, combining marks, emoji ZWJ,
+  flags, grapheme-safe cutting, IME state machine. **Bidi reordering and
+  shaping/ligatures are asserted as gaps in the tests**, becoming Phase
+  1/2 work items with a regression net already in place.
+- **Atlas memory**: 4 MiB allocated / 370 KiB packed / 247 glyphs /
+  9.19 % coverage of a 1024² texture; ligature costs unmeasured (no
+  shaping engine — §5 of the report).
 
 ## What Spike F must produce
 
