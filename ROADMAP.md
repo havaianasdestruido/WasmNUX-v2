@@ -153,7 +153,7 @@ Effort sizing: **S** ≈ weeks, **M** ≈ 1-2 months, **L** ≈ 3+ months (singl
 - [x] **Spike F: Terminal.** WebGPU glyph-atlas renderer, ligatures/IME/wide chars *(done — GO: `docs/spikes/spike-f-terminal.md`; Canvas2D fallback meets both KPIs, WebGPU primary gated on hardware GPU in Phase 1)*
 - [x] Write ADR-0001 … 0012 *(plus ADR-0013; 0001–0006 and 0008–0013 Accepted with spike evidence; 0007 Proposed — deliberately undecided until the Phase-6 four-path table)*
 
-**Exit criteria:** measured numbers for every KPI row, written ADRs, explicit go/no-go on the JIT design.
+**Exit criteria:** measured numbers for every KPI row, written ADRs, explicit go/no-go on the JIT design. *(delivered: `docs/kpi/phase0-status.md` maps every KPI row to a number or its owning phase; `docs/kpi/latest.md` holds the generated tables; ADR-0001–0006 and 0008–0013 Accepted; JIT verdict **GO** — spike A + ADR-0002/0003)*
 
 ---
 
