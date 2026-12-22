@@ -44,9 +44,16 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # 288 tests, including the JIT differential corpus run under eight engine
+      # 503 tests, including the JIT differential corpus run under eight engine
       # configurations. A failure here is a correctness failure, not a flake.
-      - run: npm test
+      # Failures are echoed as ::error:: annotations so they are readable via
+      # the API even when the raw log CDN is unreachable.
+      - run: |
+          npm test > test.log 2>&1 || {
+            grep -E "FAIL|AssertionError|Error:" test.log | head -40 | sed "s/^/::error::/"
+            tail -60 test.log
+            exit 1
+          }
       - name: Report engine capabilities
         run: npx tsx benchmarks/src/cli.ts run --suite wasm --reps 1 --quick
 
