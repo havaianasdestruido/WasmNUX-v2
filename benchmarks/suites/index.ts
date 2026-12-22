@@ -54,7 +54,7 @@ export const SUITE_REGISTRY: SuiteEntry[] = [
     id: 'smp',
     title: 'Spike B: SMP workers, idle parking, atomics',
     spike: 'B',
-    costSeconds: 55,
+    costSeconds: 70,
     // Worker-thread SMP is a Node capability. The browser harness has no
     // workers to schedule, so the suite declares itself unavailable there
     // (factory may return null) instead of failing the run; the import stays

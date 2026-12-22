@@ -16,6 +16,8 @@ export interface HartData {
   ramBytes: number;
   /** Shared CLINT backing (msip/mtimecmp/epoch) so every hart sees one CLINT. */
   clintShared?: SharedArrayBuffer;
+  /** Region JIT instead of the interpreter (stores/AMOs stay host steps). */
+  jit?: boolean;
 }
 
 export function runHart(d: HartData): SmpHartResult {
@@ -25,11 +27,11 @@ export function runHart(d: HartData): SmpHartResult {
     shared: true,
     hartId: d.hartId,
     harts: d.harts,
-    jit: false,
     smp: channel,
     ramBase: d.ramBase,
     ramBytes: d.ramBytes,
     clintShared: d.clintShared,
+    jit: d.jit ?? false,
   });
   const entry = machine.load(d.program, d.entry);
   machine.reset(entry, d.stackTop);
@@ -62,5 +64,6 @@ export function runHart(d: HartData): SmpHartResult {
     exitCode: machine.cpu.exitCode,
     instret: machine.cpu.instret,
     regs: Array.from(machine.cpu.regs),
+    stats: { ...machine.stats() },
   };
 }

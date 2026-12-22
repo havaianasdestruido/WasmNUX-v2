@@ -60,6 +60,9 @@ interface RunOutcome {
   exitCodes: number[];
   /** Final shared counter, for the contention case. */
   counter?: number;
+  /** Engine counters summed over the harts (JIT scaling variants). */
+  regionsCompiled?: number;
+  jitInstructions?: number;
 }
 
 /** One end-to-end `runSmp`, timed (and CPU-accounted) from before the
@@ -69,22 +72,34 @@ async function runHarts(
   program: Uint8Array,
   budget: number,
   timeoutMs: number,
+  jit = false,
 ): Promise<RunOutcome> {
   const cpu0 = process.cpuUsage();
   const t0 = performance.now();
-  const run = await runSmp({ harts, program, entry: RAM_BASE, stackTop: STACK_TOP, budget, timeoutMs });
+  const run = await runSmp({
+    harts,
+    program,
+    entry: RAM_BASE,
+    stackTop: STACK_TOP,
+    budget,
+    timeoutMs,
+    jit,
+  });
   const ms = performance.now() - t0;
   const cpu = process.cpuUsage(cpu0);
   const stops = run.harts.map((h) => h.stop);
   if (stops.some((s) => s !== 'exit'))
     throw new Error(`smp run stopped with ${stops.join(',')} instead of exit (timeout ${timeoutMs} ms)`);
   const view = new Int32Array(run.memory.buffer);
+  const sumStat = (key: string): number => run.harts.reduce((sum, h) => sum + (h.stats?.[key] ?? 0), 0);
   return {
     ms,
     instructions: run.harts.reduce((sum, h) => sum + h.instret, 0),
     cpuMs: Math.round((cpu.user + cpu.system) / 1000),
     exitCodes: run.harts.map((h) => h.exitCode),
     counter: view[(SMP_DATA.counter - RAM_BASE) >> 2],
+    regionsCompiled: sumStat('regionsCompiled'),
+    jitInstructions: sumStat('jitInstructions'),
   };
 }
 
@@ -179,16 +194,39 @@ function contentionProgram(amoPerHart: number): Uint8Array {
 
 function scalingCase(iterations: number, expected: number): BenchCase {
   const program = computeProgram(iterations);
+  // Interp curve first (the reference), then the same work with the region
+  // JIT on: the ALU loop has no stores, so under SMP it is fully compilable
+  // and this pair is the JIT-SMP speedup the spike report quotes.
+  const configs: Array<{ harts: number; jit: boolean }> = [
+    { harts: 1, jit: false },
+    { harts: 2, jit: false },
+    { harts: 4, jit: false },
+    { harts: 8, jit: false },
+    { harts: 1, jit: true },
+    { harts: 2, jit: true },
+    { harts: 4, jit: true },
+  ];
   return {
     name: 'scaling',
     description: `weak scaling: every hart runs the same ${iterations}-instruction ALU loop; wall time includes worker spawn`,
-    variants: [1, 2, 4, 8].map((harts) => ({
-      name: `${harts} hart${harts > 1 ? 's' : ''}`,
+    variants: configs.map(({ harts, jit }) => ({
+      name: `${harts} hart${harts > 1 ? 's' : ''}${jit ? ' jit' : ''}`,
       run: async (): Promise<Outcome> => {
-        const o = await runHarts(harts, program, iterations * 8 + 10_000, 30_000);
+        const o = await runHarts(harts, program, iterations * 8 + 10_000, 30_000, jit);
         if (o.exitCodes.some((c) => c !== expected))
           throw new Error(`checksum ${o.exitCodes.join(',')} != expected ${expected}`);
-        return toOutcome(o, { harts, iterations, checksum: expected });
+        if ((o.regionsCompiled ?? 0) > 0 !== jit)
+          throw new Error(
+            `jit=${jit} but regionsCompiled=${o.regionsCompiled} (the tier did not engage as configured)`,
+          );
+        return toOutcome(o, {
+          harts,
+          jit,
+          iterations,
+          checksum: expected,
+          regionsCompiled: o.regionsCompiled ?? 0,
+          jitInstructions: o.jitInstructions ?? 0,
+        });
       },
     })),
   };

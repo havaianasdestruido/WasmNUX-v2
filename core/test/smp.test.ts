@@ -136,6 +136,85 @@ describe('SMP stress', () => {
   }, 30_000);
 });
 
+describe('SMP with the region JIT', () => {
+  // Spike B commit 4: the engine runs under SMP with `smpStores` — stores
+  // and AMOs are host single-steps (channel write lock + reservation
+  // invalidation), loads and ALU compile. These tests pin both halves: the
+  // tier must actually engage, and the host-stepped atomics must stay correct.
+  const loopProgram = assemble(
+    [
+      '  .text',
+      '  li sp, 0x81000000',
+      '  li t0, 1000',
+      'loop:',
+      '  addi t0, t0, -1',
+      '  bnez t0, loop',
+      '  li a0, 7',
+      '  li a7, 93',
+      '  ecall',
+    ].join('\n'),
+    { base: 0x80000000 },
+  ).bytes;
+
+  it('compiles regions under SMP when jit is enabled', async () => {
+    const run = await runSmp({
+      harts: 2,
+      program: loopProgram,
+      entry: 0x80000000,
+      stackTop: 0x81000000,
+      budget: 1_000_000,
+      timeoutMs: 10_000,
+      jit: true,
+    });
+    expect(run.harts.map((r) => r.stop)).toEqual(['exit', 'exit']);
+    expect(run.harts.map((r) => r.exitCode)).toEqual([7, 7]);
+    for (const r of run.harts) expect(r.stats!.regionsCompiled!).toBeGreaterThan(0);
+  }, 20_000);
+
+  it('stays interpreter-only when jit is off', async () => {
+    const run = await runSmp({
+      harts: 2,
+      program: loopProgram,
+      entry: 0x80000000,
+      stackTop: 0x81000000,
+      budget: 1_000_000,
+      timeoutMs: 10_000,
+    });
+    expect(run.harts.map((r) => r.exitCode)).toEqual([7, 7]);
+    for (const r of run.harts) expect(r.stats!.regionsCompiled!).toBe(0);
+  }, 20_000);
+
+  it('guest atomics stay correct with the JIT on', async () => {
+    const iters = 64;
+    const amo = await runSmp({
+      harts: HARTS,
+      program: amoCounterProgram(iters).bytes,
+      entry: 0x80000000,
+      stackTop: 0x81000000,
+      budget: 10_000_000,
+      timeoutMs: 30_000,
+      jit: true,
+    });
+    expect(amo.harts.map((r) => r.stop)).toEqual(Array(HARTS).fill('exit'));
+    const amoView = new Int32Array(amo.memory.buffer);
+    expect(amoView[(SMP_DATA.counter - 0x80000000) >> 2]).toBe(HARTS * iters);
+
+    const lock = await runSmp({
+      harts: HARTS,
+      program: lrscLockProgram(iters).bytes,
+      entry: 0x80000000,
+      stackTop: 0x81000000,
+      budget: 50_000_000,
+      timeoutMs: 30_000,
+      jit: true,
+    });
+    expect(lock.harts.map((r) => r.stop)).toEqual(Array(HARTS).fill('exit'));
+    const lockView = new Int32Array(lock.memory.buffer);
+    expect(lockView[(SMP_DATA.cell - 0x80000000) >> 2]).toBe(HARTS * iters);
+    expect(lockView[(SMP_DATA.lock - 0x80000000) >> 2]).toBe(0);
+  }, 60_000);
+});
+
 describe('shared hart entry point', () => {
   it.each([0, 2])('loads at the requested entry and retires at most %i instructions', (budget) => {
     const ramBase = 0x10000;

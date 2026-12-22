@@ -84,6 +84,9 @@ export interface EngineOptions {
   /** Maximum number of compiled regions (bounds memory and compile time). */
   maxRegions?: number;
   codeCache?: JitCodeCache;
+  /** Under SMP, plain stores and AMOs are host single-steps (channel write
+   * lock + LR/SC reservation invalidation); loads and ALU stay compiled. */
+  smpStores?: boolean;
 }
 
 export interface EngineStats {
@@ -294,6 +297,7 @@ export class Engine {
       interpChunk: options.interpChunk ?? 64,
       maxRegions: options.maxRegions ?? 512,
       codeCache: options.codeCache,
+      smpStores: options.smpStores ?? false,
     };
     this.interp = new Interpreter(port);
     const base: JitConfig = {
@@ -860,8 +864,18 @@ export class Engine {
     return promoted;
   }
 
-  private cfgScanOptions(): { maxBlocks: number; maxBlockInsns: number; slowPcs: ReadonlySet<number> } {
-    return { maxBlocks: this.opts.maxRegionBlocks * 4, maxBlockInsns: 64, slowPcs: this.slowPcs };
+  private cfgScanOptions(): {
+    maxBlocks: number;
+    maxBlockInsns: number;
+    slowPcs: ReadonlySet<number>;
+    hostStores: boolean;
+  } {
+    return {
+      maxBlocks: this.opts.maxRegionBlocks * 4,
+      maxBlockInsns: 64,
+      slowPcs: this.slowPcs,
+      hostStores: this.opts.smpStores === true,
+    };
   }
 
   /** Index of the block whose range contains `pc`, or -1. */

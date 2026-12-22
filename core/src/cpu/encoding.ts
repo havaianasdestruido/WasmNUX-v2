@@ -583,7 +583,10 @@ export function decode(instr: number, pc = 0): Decoded {
     case OP_MISC_MEM:
       d.format = 'I';
       d.mnemonic = f3 === 0 ? 'fence' : f3 === 1 ? 'fence.i' : 'illegal';
-      if (d.mnemonic === 'fence.i') d.isSlowPath = true;
+      // Both fences are host single-steps: fence.i flushes the code cache and
+      // plain fence runs the machine's onFence barrier (guest-visible ordering
+      // across harts under SMP).
+      if (d.mnemonic === 'fence.i' || d.mnemonic === 'fence') d.isSlowPath = true;
       if (d.mnemonic === 'illegal') d.illegal = true;
       break;
     case OP_AMO: {

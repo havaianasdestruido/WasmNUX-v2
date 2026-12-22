@@ -8,6 +8,8 @@ export interface SmpRunOptions {
   ramBase?: number;
   /** Maximum wall-clock time including worker startup, in milliseconds (default 60 seconds). */
   timeoutMs?: number;
+  /** Run the region JIT in each hart instead of the interpreter. */
+  jit?: boolean;
 }
 
 export interface SmpHartResult {
@@ -16,6 +18,9 @@ export interface SmpHartResult {
   exitCode: number;
   instret: number;
   regs: number[];
+  /** Engine counters (regionsCompiled, jitInstructions, ...) for tests and
+   * benchmarks that need to know how much actually ran compiled. */
+  stats?: Record<string, number>;
 }
 
 export interface SmpRunResult {

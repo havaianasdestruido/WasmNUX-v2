@@ -204,15 +204,22 @@ function mpProgram(fenced: boolean, iterations: number): Uint8Array {
 }
 
 /** Run one litmus test and return its four histogram buckets, asserting the
- * protocol recorded exactly one outcome per iteration. */
-async function runLitmus(program: Uint8Array, iterations: number): Promise<number[]> {
+ * protocol recorded exactly one outcome per iteration. `jit` re-runs the
+ * same program through the region JIT (stores and fences are host steps
+ * under SMP, so the ordering claims must hold for both tiers). */
+async function runLitmus(program: Uint8Array, iterations: number, jit = false): Promise<number[]> {
   const run = await runSmp({
     harts: 2,
     program,
     entry: ENTRY,
     stackTop: STACK_TOP,
-    budget: 100_000_000,
+    // A compiled wait loop spins at JIT speed against the other hart's
+    // host-stepped stores, so a JIT iteration retires far more instructions
+    // than the same interpreted iteration (wall time stays ~0.5 ms). The
+    // budget covers that; the handshake keeps both harts in lockstep.
+    budget: jit ? 500_000_000 : 100_000_000,
     timeoutMs: 15_000,
+    jit,
   });
   expect(run.harts.map((h) => h.stop)).toEqual(['exit', 'exit']);
   const view = new Int32Array(run.memory.buffer);
@@ -243,6 +250,19 @@ describe('RVWMO litmus', () => {
 
   it('MP + fences: (1,0) is forbidden and never observed', async () => {
     const hist = await runLitmus(mpProgram(true, 50_000), 50_000);
+    expect(hist[2]).toBe(0);
+  }, 30_000);
+
+  // Fewer iterations than the interpreted runs: the JIT-budget note in
+  // runLitmus explains the instruction cost, and2000 samples still cover
+  // the window the handshake opens every iteration.
+  it('SB + fences under the JIT: (0,0) stays forbidden', async () => {
+    const hist = await runLitmus(sbProgram(true, 2_000), 2_000, true);
+    expect(hist[0]).toBe(0);
+  }, 30_000);
+
+  it('MP + fences under the JIT: (1,0) stays forbidden', async () => {
+    const hist = await runLitmus(mpProgram(true, 2_000), 2_000, true);
     expect(hist[2]).toBe(0);
   }, 30_000);
 });

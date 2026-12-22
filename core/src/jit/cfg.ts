@@ -66,6 +66,13 @@ export interface CfgOptions {
    * or CLINT polling loop fast instead of ping-ponging into the interpreter.
    */
   slowPcs?: ReadonlySet<number>;
+  /**
+   * End blocks before plain stores and AMOs (SMP). Compiled memory writes
+   * would bypass the interpreter's channel discipline — the write lock and
+   * the cross-hart LR/SC reservation invalidation — so under SMP the host
+   * single-steps them; loads and ALU code stay compiled.
+   */
+  hostStores?: boolean;
 }
 
 export const DEFAULT_MAX_BLOCK_INSNS = 512;
@@ -222,7 +229,7 @@ export function buildCfg(mem: GuestMemory, entry: number, opts: CfgOptions = {})
               mem,
               start,
               maxBlockInsns,
-              opts.slowPcs,
+              opts,
               blocks,
               cappedStarts,
               split.tail.words,
@@ -232,7 +239,7 @@ export function buildCfg(mem: GuestMemory, entry: number, opts: CfgOptions = {})
       }
     }
     if (!block) {
-      block = scanBlock(mem, start, maxBlockInsns, opts.slowPcs, blocks, cappedStarts);
+      block = scanBlock(mem, start, maxBlockInsns, opts, blocks, cappedStarts);
     }
     if (!block) continue;
     blocks.set(start, block);
@@ -260,7 +267,7 @@ function scanBlock(
   mem: GuestMemory,
   start: number,
   maxInsns: number,
-  slowPcs?: ReadonlySet<number>,
+  cfg: CfgOptions = {},
   knownBlocks?: ReadonlyMap<number, BasicBlock>,
   cappedStarts?: Set<number>,
   seedWords?: number[],
@@ -293,14 +300,17 @@ function scanBlock(
     }
     // CSR and FENCE.I stay in the interpreter. The block ends *before* them so
     // the host can single-step the instruction with exact semantics (including
-    // flushing the code cache for self-modifying code).
-    if (d.isSlowPath && d.mnemonic !== 'ecall' && d.mnemonic !== 'ebreak' && d.mnemonic !== 'wfi') {
+    // flushing the code cache for self-modifying code). Under SMP plain stores
+    // and AMOs join them: the host has to take the channel's write lock and
+    // invalidate other harts' reservations (see CfgOptions.hostStores).
+    const hostOwned = d.isSlowPath || (cfg.hostStores === true && (d.isStore || d.isAmo));
+    if (hostOwned && d.mnemonic !== 'ecall' && d.mnemonic !== 'ebreak' && d.mnemonic !== 'wfi') {
       exit = { kind: 'host', pc };
       stoppedEarly = true;
       break;
     }
     // A pc the runtime learned to keep out of compiled code (see CfgOptions).
-    if (slowPcs && slowPcs.has(pc)) {
+    if (cfg.slowPcs?.has(pc)) {
       exit = { kind: 'host', pc };
       stoppedEarly = true;
       break;

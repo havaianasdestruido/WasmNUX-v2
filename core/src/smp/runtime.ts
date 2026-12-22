@@ -51,6 +51,7 @@ export async function runSmp(opts: SmpRunOptions): Promise<SmpRunResult> {
           ramBase,
           ramBytes: pages * 65536,
           clintShared,
+          jit: opts.jit ?? false,
         },
       });
       workers.push(worker);

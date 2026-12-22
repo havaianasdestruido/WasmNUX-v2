@@ -189,7 +189,9 @@ export class Machine implements MachinePort {
     this.mmu = new Mmu({ readPte: (pa, size) => this.readPte(pa, size) });
     this.interp = new Interpreter(this);
     const engineOpts: EngineOptions =
-      typeof opts.jit === 'object' && opts.jit !== null ? opts.jit : { jit: opts.jit !== false };
+      typeof opts.jit === 'object' && opts.jit !== null
+        ? { ...opts.jit, smpStores: opts.smp != null }
+        : { jit: opts.jit !== false, smpStores: opts.smp != null };
     this.engine = new Engine(this, this.mem, engineOpts);
   }
 
@@ -306,10 +308,13 @@ export class Machine implements MachinePort {
 
   /**
    * The execution tier. Compiled code addresses guest RAM physically, so an
-   * active MMU forces the interpreter; the semantics stay exact.
+   * active MMU forces the interpreter; the semantics stay exact. SMP does
+   * not: with `smpStores` the CFG ends blocks before stores/AMOs, so the
+   * channel discipline still runs on every shared write while ALU and loads
+   * execute compiled.
    */
   private runner(): { run(cpu: CpuState, budget: number): StopReason } {
-    return this.mmuActive || this.smp ? this.interp : this.engine;
+    return this.mmuActive ? this.interp : this.engine;
   }
 
   private nowNs(): bigint {

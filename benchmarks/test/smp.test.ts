@@ -19,15 +19,20 @@ describe('smp suite', () => {
     const iterations = Math.round(2_000_000 * scale);
     const amoPerHart = Math.round(300_000 * scale);
     const results = await runSuite(smpSuite(scale), { reps: 1, warmup: 0, minSampleMs: 0 });
-    expect(results).toHaveLength(9); // 4 scaling + 2 idle + 3 contention
+    expect(results).toHaveLength(12); // 7 scaling + 2 idle + 3 contention
 
     const scaling = results.filter((r) => r.case === 'scaling');
-    expect(scaling).toHaveLength(4);
+    expect(scaling).toHaveLength(7);
     const checksums = new Set(scaling.map((r) => r.meta?.checksum));
     expect(checksums).toEqual(new Set([arithChecksum(iterations)]));
     for (const r of scaling) {
       expect(r.best.ms).toBeGreaterThan(0);
       expect(r.best.instructions).toBeGreaterThan(0);
+      // The tier has to engage exactly as the variant asks: jit variants
+      // compile regions, interp variants never do.
+      const jit = r.meta?.jit === true;
+      const regions = Number(r.meta?.regionsCompiled ?? -1);
+      expect(regions > 0, `${r.variant}: regionsCompiled=${regions}`).toBe(jit);
     }
 
     const idle = results.filter((r) => r.case === 'idle');
