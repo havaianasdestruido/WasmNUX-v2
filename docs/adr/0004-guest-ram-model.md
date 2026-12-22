@@ -142,3 +142,27 @@ The continuation adds an explicit coordinated host write API and routes syscall
 input through the same reservation lock. Raw memory views remain outside the
 contract; this is not complete DMA/device coherence or JIT SMP. SMP options now
 reject RAM bases not divisible by four before allocating memory or starting workers.
+
+## 2026-12-22 spike B checkpoint
+
+Spike B ([report](../spikes/spike-b-smp.md)) exercised this model end to end:
+one shared CLINT (absolute-epoch wall clock), the SmpChannel lock for every
+store and AMO, LR/SC reservations with invalidation on every other write, and
+cross-hart IPI/timer wake-ups. Results:
+
+- **Exactness confirmed** — AMO counters and the LR/SC lock land exactly at
+  1–4 harts under both tiers; fenced SB/MP litmus show zero forbidden
+  outcomes (interp 50 K, JIT 2 K iterations each). This is evidence for
+  "fenced behaviour refines RVWMO", not conformance.
+- **Cost confirmed and measured** — the channel serializes writes: AMO
+  throughput goes x1.34 at 2 harts and x1.22 at 4 (the §Evidence 33× RMW
+  tax, now visible as a flat curve). Plain `fence` became a host single-step
+  (`onFence`, seqcst RMW) so the barrier also fires under compiled code.
+- **JIT SMP** — with `smpStores`, the engine ends CFG blocks before stores
+  and AMOs so they retire through the channel while loads/ALU compile; ALU
+  loops keep 2.3× JIT wins under SMP.
+- **Follow-up promoted**: the **control-page channel** (reservations and
+  ideally the write lock in the control page after guest RAM, reachable by
+  compiled code with atomic RMWs) — the path to compiled stores and to
+  scaling write-heavy SMP. Until then this ADR's "lock every store" design
+  stands, with its measured cost attached.

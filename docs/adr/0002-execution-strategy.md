@@ -102,3 +102,23 @@ minstret`). Spike A found three separate retire-accounting defects; this is
 - Return-address inline cache for `jalr`/`ret` — `calls` reaches only 6.8× and
   is exit-bound (149 980 host exits for ~2 M instructions).
 - Persistent code cache (Phase 3) so warm starts skip translation entirely.
+
+## 2026-12-22 spike B checkpoint
+
+The region JIT now runs **under SMP** ([report](../spikes/spike-b-smp.md)):
+
+- `EngineOptions.smpStores` ends CFG blocks before plain stores and AMOs, so
+  under SMP the interpreter retires them through the channel (write lock,
+  reservation invalidation) while loads, branches and ALU execute compiled.
+  Plain `fence` joined the host single-step list. Single-hart JIT wins hold
+  (2.3× on the ALU loop) and 2/4-hart JIT points reach x3.20/x3.27 against
+  the interpreted 1-hart baseline.
+- Tiering did not disturb the memory model: the fenced SB/MP litmus
+  forbidden-outcome counts stay zero with `jit: true`, and atomics/LR-SC
+  stress is exact under both tiers.
+- The negative case is explicit: store-bound guest code under SMP is
+  exit-bound by design (§2.4 of the report). When a real workload shows
+  that matters, the fix is structural — control-page channel state the
+  JIT can touch (ADR-0004) — not a tuned `TIER_DOWN` constant.
+- Standing obligation unchanged: the interpreter remains authoritative and
+  owns every write under SMP; differential tests must keep proving it.

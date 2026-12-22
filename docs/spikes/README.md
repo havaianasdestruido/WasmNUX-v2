@@ -6,14 +6,14 @@ in a go/no-go, a set of numbers, and amendments to one or more ADRs. Code writte
 for a spike is production code where it survives — the JIT that Spike A produced
 is `core/src/jit`, not a throwaway — and is deleted where it does not.
 
-| Spike                                     | Question                                                                                  | Settles                      | Status        |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
-| [**A — JIT feasibility**](spike-a-jit.md) | Can hot guest code be translated to Wasm fast enough, and correctly?                      | ADR-0001/0002/0003/0004/0013 | **done — GO** |
-| B — SMP                                   | Do N vCPU workers on one shared memory scale, and do guest atomics map onto Wasm atomics? | ADR-0004, ADR-0002           | not started   |
-| C — Storage                               | Is OPFS fast and durable enough to be a block device?                                     | ADR-0005                     | not started   |
-| D — Display + GPU                         | Which GPU path, and what does scanout cost?                                               | ADR-0007, ADR-0009           | not started   |
-| E — Network                               | Which transport, and which user-space stack?                                              | ADR-0008                     | not started   |
-| F — Terminal                              | Can a WebGPU renderer hit the frame budget and Unicode?                                   | ADR-0009                     | not started   |
+| Spike                                     | Question                                                                                  | Settles                      | Status                     |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------- | -------------------------- |
+| [**A — JIT feasibility**](spike-a-jit.md) | Can hot guest code be translated to Wasm fast enough, and correctly?                      | ADR-0001/0002/0003/0004/0013 | **done — GO**              |
+| [**B — SMP**](spike-b-smp.md)             | Do N vCPU workers on one shared memory scale, and do guest atomics map onto Wasm atomics? | ADR-0004, ADR-0002           | **done — GO (conditions)** |
+| C — Storage                               | Is OPFS fast and durable enough to be a block device?                                     | ADR-0005                     | not started                |
+| D — Display + GPU                         | Which GPU path, and what does scanout cost?                                               | ADR-0007, ADR-0009           | not started                |
+| E — Network                               | Which transport, and which user-space stack?                                              | ADR-0008                     | not started                |
+| F — Terminal                              | Can a WebGPU renderer hit the frame budget and Unicode?                                   | ADR-0009                     | not started                |
 
 ## What a spike report must contain
 
@@ -42,8 +42,9 @@ reproduced by a committed command does not go in the report.
 
 ```sh
 npm install
-npm test                                  # 255 tests: 242 core + 13 harness
+npm test                                  # the full suite (506 tests, 30 files)
 npm run spike -- a                        # the benchmark suites tagged for Spike A
+npm run spike -- b                        # the benchmark suites tagged for Spike B
 npm run bench -- --all                    # every suite
 npm run bench:record -- --all --baseline  # write results/ and refresh baselines/
 npm run bench:gate -- --suite jit         # CI regression gate

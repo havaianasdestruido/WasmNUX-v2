@@ -1,0 +1,604 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-22T18:43:58.580Z",
+    "runtime": "node 22.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": null,
+      "isWorker": false,
+      "isNode": true,
+      "userAgent": "Node.js/22"
+    },
+    "git": {
+      "commit": "d2fe094ac828f655082ef7d49702b604eef5140c",
+      "branch": "arena/09a5d5a1-wasmnux-v2",
+      "dirty": false,
+      "describe": "d2fe094"
+    }
+  },
+  "results": [
+    {
+      "suite": "smp",
+      "case": "scaling",
+      "variant": "1 hart",
+      "samples": [
+        {
+          "ms": 395.4674200000002,
+          "instructions": 8000007
+        },
+        {
+          "ms": 422.7794799999999,
+          "instructions": 8000007
+        },
+        {
+          "ms": 447.1593949999999,
+          "instructions": 8000007
+        },
+        {
+          "ms": 429.35466399999996,
+          "instructions": 8000007
+        },
+        {
+          "ms": 409.342482,
+          "instructions": 8000007
+        }
+      ],
+      "best": {
+        "ms": 395.4674200000002,
+        "instructions": 8000007
+      },
+      "median": {
+        "ms": 422.7794799999999,
+        "instructions": 8000007
+      },
+      "ips": 20229244.16883696,
+      "stats": {
+        "cpuMs": 478
+      },
+      "meta": {
+        "harts": 1,
+        "jit": false,
+        "iterations": 2000000,
+        "checksum": -1188726464,
+        "regionsCompiled": 0,
+        "jitInstructions": 0
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "scaling",
+      "variant": "2 harts",
+      "samples": [
+        {
+          "ms": 586.2401950000003,
+          "instructions": 16000014
+        },
+        {
+          "ms": 537.4914579999995,
+          "instructions": 16000014
+        },
+        {
+          "ms": 596.723027,
+          "instructions": 16000014
+        },
+        {
+          "ms": 565.0471690000004,
+          "instructions": 16000014
+        },
+        {
+          "ms": 547.7410150000005,
+          "instructions": 16000014
+        }
+      ],
+      "best": {
+        "ms": 537.4914579999995,
+        "instructions": 16000014
+      },
+      "median": {
+        "ms": 565.0471690000004,
+        "instructions": 16000014
+      },
+      "ips": 29767940.981863964,
+      "stats": {
+        "cpuMs": 1061
+      },
+      "meta": {
+        "harts": 2,
+        "jit": false,
+        "iterations": 2000000,
+        "checksum": -1188726464,
+        "regionsCompiled": 0,
+        "jitInstructions": 0
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "scaling",
+      "variant": "4 harts",
+      "samples": [
+        {
+          "ms": 1153.8909539999986,
+          "instructions": 32000028
+        },
+        {
+          "ms": 1085.856253,
+          "instructions": 32000028
+        },
+        {
+          "ms": 999.9386589999995,
+          "instructions": 32000028
+        },
+        {
+          "ms": 1020.3703089999999,
+          "instructions": 32000028
+        },
+        {
+          "ms": 1001.9304200000006,
+          "instructions": 32000028
+        }
+      ],
+      "best": {
+        "ms": 999.9386589999995,
+        "instructions": 32000028
+      },
+      "median": {
+        "ms": 1020.3703089999999,
+        "instructions": 32000028
+      },
+      "ips": 32001991.03413204,
+      "stats": {
+        "cpuMs": 1954
+      },
+      "meta": {
+        "harts": 4,
+        "jit": false,
+        "iterations": 2000000,
+        "checksum": -1188726464,
+        "regionsCompiled": 0,
+        "jitInstructions": 0
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "scaling",
+      "variant": "8 harts",
+      "samples": [
+        {
+          "ms": 2135.6460000000006,
+          "instructions": 64000056
+        },
+        {
+          "ms": 2151.365853000003,
+          "instructions": 64000056
+        },
+        {
+          "ms": 2244.226309999998,
+          "instructions": 64000056
+        },
+        {
+          "ms": 2121.8937979999973,
+          "instructions": 64000056
+        },
+        {
+          "ms": 2136.122124999998,
+          "instructions": 64000056
+        }
+      ],
+      "best": {
+        "ms": 2121.8937979999973,
+        "instructions": 64000056
+      },
+      "median": {
+        "ms": 2136.122124999998,
+        "instructions": 64000056
+      },
+      "ips": 30161762.12981234,
+      "stats": {
+        "cpuMs": 4197
+      },
+      "meta": {
+        "harts": 8,
+        "jit": false,
+        "iterations": 2000000,
+        "checksum": -1188726464,
+        "regionsCompiled": 0,
+        "jitInstructions": 0
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "scaling",
+      "variant": "1 hart jit",
+      "samples": [
+        {
+          "ms": 187.10675000000265,
+          "instructions": 8000007
+        },
+        {
+          "ms": 176.82264600000053,
+          "instructions": 8000007
+        },
+        {
+          "ms": 186.8550209999994,
+          "instructions": 8000007
+        },
+        {
+          "ms": 187.54802199999904,
+          "instructions": 8000007
+        },
+        {
+          "ms": 190.87549999999828,
+          "instructions": 8000007
+        }
+      ],
+      "best": {
+        "ms": 176.82264600000053,
+        "instructions": 8000007
+      },
+      "median": {
+        "ms": 187.10675000000265,
+        "instructions": 8000007
+      },
+      "ips": 45243113.260503836,
+      "stats": {
+        "cpuMs": 247
+      },
+      "meta": {
+        "harts": 1,
+        "jit": true,
+        "iterations": 2000000,
+        "checksum": -1188726464,
+        "regionsCompiled": 1,
+        "jitInstructions": 7999327
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "scaling",
+      "variant": "2 harts jit",
+      "samples": [
+        {
+          "ms": 264.3488219999999,
+          "instructions": 16000014
+        },
+        {
+          "ms": 258.66623900000195,
+          "instructions": 16000014
+        },
+        {
+          "ms": 244.48323199999868,
+          "instructions": 16000014
+        },
+        {
+          "ms": 269.0299240000022,
+          "instructions": 16000014
+        },
+        {
+          "ms": 279.15552399999797,
+          "instructions": 16000014
+        }
+      ],
+      "best": {
+        "ms": 244.48323199999868,
+        "instructions": 16000014
+      },
+      "median": {
+        "ms": 264.3488219999999,
+        "instructions": 16000014
+      },
+      "ips": 65444218.27669591,
+      "stats": {
+        "cpuMs": 519
+      },
+      "meta": {
+        "harts": 2,
+        "jit": true,
+        "iterations": 2000000,
+        "checksum": -1188726464,
+        "regionsCompiled": 2,
+        "jitInstructions": 15998654
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "scaling",
+      "variant": "4 harts jit",
+      "samples": [
+        {
+          "ms": 526.1208390000029,
+          "instructions": 32000028
+        },
+        {
+          "ms": 533.6553649999987,
+          "instructions": 32000028
+        },
+        {
+          "ms": 517.2919920000058,
+          "instructions": 32000028
+        },
+        {
+          "ms": 509.1435270000002,
+          "instructions": 32000028
+        },
+        {
+          "ms": 501.99390100000164,
+          "instructions": 32000028
+        }
+      ],
+      "best": {
+        "ms": 501.99390100000164,
+        "instructions": 32000028
+      },
+      "median": {
+        "ms": 517.2919920000058,
+        "instructions": 32000028
+      },
+      "ips": 63745850.171195395,
+      "stats": {
+        "cpuMs": 971
+      },
+      "meta": {
+        "harts": 4,
+        "jit": true,
+        "iterations": 2000000,
+        "checksum": -1188726464,
+        "regionsCompiled": 4,
+        "jitInstructions": 31997308
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "idle",
+      "variant": "4 harts wfi-park",
+      "samples": [
+        {
+          "ms": 1060.5533080000023,
+          "instructions": 76
+        },
+        {
+          "ms": 1076.0139259999996,
+          "instructions": 76
+        },
+        {
+          "ms": 1066.008722999999,
+          "instructions": 76
+        },
+        {
+          "ms": 1063.5769809999983,
+          "instructions": 76
+        },
+        {
+          "ms": 1066.7544400000043,
+          "instructions": 76
+        }
+      ],
+      "best": {
+        "ms": 1060.5533080000023,
+        "instructions": 76
+      },
+      "median": {
+        "ms": 1066.008722999999,
+        "instructions": 76
+      },
+      "ips": 71.6607071296786,
+      "stats": {
+        "cpuMs": 955
+      },
+      "meta": {
+        "harts": 4,
+        "deadlineMs": 1000,
+        "cpuMs": 955
+      },
+      "metric": {
+        "name": "cpu ms",
+        "value": 955,
+        "digits": 0,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "idle",
+      "variant": "4 harts spin-wait",
+      "samples": [
+        {
+          "ms": 1061.2896529999998,
+          "instructions": 12124184
+        },
+        {
+          "ms": 1060.2036119999975,
+          "instructions": 9699352
+        },
+        {
+          "ms": 1063.0363169999982,
+          "instructions": 11468824
+        },
+        {
+          "ms": 1059.8389850000021,
+          "instructions": 13565976
+        },
+        {
+          "ms": 1055.911466000005,
+          "instructions": 13172760
+        }
+      ],
+      "best": {
+        "ms": 1055.911466000005,
+        "instructions": 13172760
+      },
+      "median": {
+        "ms": 1060.2036119999975,
+        "instructions": 9699352
+      },
+      "ips": 12475250.458166666,
+      "stats": {
+        "cpuMs": 2068
+      },
+      "meta": {
+        "harts": 4,
+        "deadlineMs": 1000,
+        "cpuMs": 2068
+      },
+      "metric": {
+        "name": "cpu ms",
+        "value": 2068,
+        "digits": 0,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "amo-contention",
+      "variant": "1 hart",
+      "samples": [
+        {
+          "ms": 317.6153109999941,
+          "instructions": 1200007
+        },
+        {
+          "ms": 309.95073299999785,
+          "instructions": 1200007
+        },
+        {
+          "ms": 302.79306599999836,
+          "instructions": 1200007
+        },
+        {
+          "ms": 311.9765800000023,
+          "instructions": 1200007
+        },
+        {
+          "ms": 264.3032380000004,
+          "instructions": 1200007
+        }
+      ],
+      "best": {
+        "ms": 264.3032380000004,
+        "instructions": 1200007
+      },
+      "median": {
+        "ms": 309.95073299999785,
+        "instructions": 1200007
+      },
+      "ips": 4540265.980396343,
+      "stats": {
+        "cpuMs": 337
+      },
+      "meta": {
+        "harts": 1,
+        "amoPerHart": 300000,
+        "counter": 300000
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "amo-contention",
+      "variant": "2 harts",
+      "samples": [
+        {
+          "ms": 476.8070560000051,
+          "instructions": 2400014
+        },
+        {
+          "ms": 502.3183179999978,
+          "instructions": 2400014
+        },
+        {
+          "ms": 420.8164270000052,
+          "instructions": 2400014
+        },
+        {
+          "ms": 427.8089889999974,
+          "instructions": 2400014
+        },
+        {
+          "ms": 461.84780700000556,
+          "instructions": 2400014
+        }
+      ],
+      "best": {
+        "ms": 420.8164270000052,
+        "instructions": 2400014
+      },
+      "median": {
+        "ms": 461.84780700000556,
+        "instructions": 2400014
+      },
+      "ips": 5703232.682976918,
+      "stats": {
+        "cpuMs": 870
+      },
+      "meta": {
+        "harts": 2,
+        "amoPerHart": 300000,
+        "counter": 600000
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "smp",
+      "case": "amo-contention",
+      "variant": "4 harts",
+      "samples": [
+        {
+          "ms": 1212.4761429999999,
+          "instructions": 4800028
+        },
+        {
+          "ms": 993.0871069999994,
+          "instructions": 4800028
+        },
+        {
+          "ms": 1015.7230049999998,
+          "instructions": 4800028
+        },
+        {
+          "ms": 975.7899220000036,
+          "instructions": 4800028
+        },
+        {
+          "ms": 1074.4458200000008,
+          "instructions": 4800028
+        }
+      ],
+      "best": {
+        "ms": 975.7899220000036,
+        "instructions": 4800028
+      },
+      "median": {
+        "ms": 1015.7230049999998,
+        "instructions": 4800028
+      },
+      "ips": 4919120.285810845,
+      "stats": {
+        "cpuMs": 2090
+      },
+      "meta": {
+        "harts": 4,
+        "amoPerHart": 300000,
+        "counter": 1200000
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 64171.59615
+}
