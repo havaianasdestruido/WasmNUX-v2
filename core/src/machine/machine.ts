@@ -418,6 +418,15 @@ export class Machine implements MachinePort {
     this.engine.invalidateAll('fence.i');
   }
 
+  /** Guest `fence`. Stores already serialize through the SMP channel lock,
+   * but the seqcst RMW adds a host-wide full barrier so the ordering claim
+   * holds even if that discipline loosens — and it is the flush point the
+   * JIT SMP work will compile fences down to. Single-hart machines are
+   * trivially ordered by the host thread. */
+  onFence(): void {
+    this.smp?.fence();
+  }
+
   onSfenceVma(address: number | null, asid: number | null): void {
     void asid; // The TLB is flushed on every satp write; ASID-specific flushes may over-flush.
     if (address === null) this.mmu.invalidateAll();

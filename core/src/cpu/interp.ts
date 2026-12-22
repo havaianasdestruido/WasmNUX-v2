@@ -77,6 +77,9 @@ export interface MachinePort {
   onSfenceVma?(address: number | null, asid: number | null): void;
   /** Instruction cache synchronization after guest self-modification. */
   onFenceI?(): void;
+  /** Guest `fence`: prior stores must be globally visible before any
+   * subsequent access from this hart. */
+  onFence?(): void;
   // -- SMP barriers (absent on a single-hart machine) ------------------------
   /** Before a shared store/AMO writes. */
   onWriteBegin?(hart: number): void;
@@ -382,6 +385,7 @@ export class Interpreter {
       }
       case OP_MISC_MEM:
         if (f3 === 1) this.port.onFenceI?.();
+        else if (f3 === 0) this.port.onFence?.();
         break;
       case OP_AMO: {
         if (f3 !== 0b010) {

@@ -26,6 +26,13 @@ export class SmpChannel {
   beginWrite(): void {
     while (Atomics.compareExchange(this.i32, 0, 0, 1) !== 0) Atomics.wait(this.i32, 0, 1, 1);
   }
+  /** Full host memory fence behind guest `fence`. Any seqcst read-modify-
+   * write is a full barrier on every V8 target (LOCK-prefixed on x86, an
+   * atomic RMW on arm64); i32[1] is reserved header scratch, so adding zero
+   * changes no state. */
+  fence(): void {
+    Atomics.add(this.i32, 1, 0);
+  }
   private unlock(): void {
     Atomics.store(this.i32, 0, 0);
     Atomics.notify(this.i32, 0, 1);
