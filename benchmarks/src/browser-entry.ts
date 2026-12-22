@@ -55,7 +55,7 @@ async function main(): Promise<void> {
       await log(`verifying ${s.id}`);
       s.verify?.();
     }
-    const report = runSuites(suites, { reps });
+    const report = await runSuites(suites, { reps });
     await fetch('/report', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

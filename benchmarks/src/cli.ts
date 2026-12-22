@@ -121,7 +121,7 @@ async function measure(args: Args, spike?: string): Promise<{ report: BenchRepor
     s.verify?.();
   }
   const quick = args.flags.has('quick');
-  const report = runSuites(suites, {
+  const report = await runSuites(suites, {
     reps: num(args.flags, 'reps', quick ? 2 : DEFAULT_REPS),
     // Short workloads are mostly noise on a shared runner; sample them longer
     // rather than widening the gate's tolerance. `--quick` opts out.

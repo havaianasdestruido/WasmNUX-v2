@@ -34,8 +34,12 @@ export interface Variant {
   /**
    * Run the workload once, from a freshly constructed machine. Implementations
    * must not reuse state between calls or the repetition count is meaningless.
+   *
+   * May return a promise: browser-only suites have to talk to a worker or wait
+   * for a frame, and forcing them through a synchronous facade would either
+   * block the page or mis-measure. The harness awaits it either way.
    */
-  run(): Outcome;
+  run(): Outcome | Promise<Outcome>;
 }
 
 /**

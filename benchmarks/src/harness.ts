@@ -112,23 +112,23 @@ export function ipsOf(s: Sample): number {
 }
 
 /** Run one variant `reps` times (or more, if the samples are too short) and summarise. */
-export function measureVariant(
+export async function measureVariant(
   suiteId: string,
   caseName: string,
   variant: Variant,
   opts: MeasureOptions = {},
-): CaseResult {
+): Promise<CaseResult> {
   const reps = opts.reps ?? DEFAULT_REPS;
   const warmup = opts.warmup ?? DEFAULT_WARMUP;
   const minSampleMs = opts.minSampleMs ?? 0;
   const maxReps = opts.maxReps ?? Math.max(reps, reps * 5);
-  for (let i = 0; i < warmup; i++) variant.run();
+  for (let i = 0; i < warmup; i++) await variant.run();
 
   const samples: Sample[] = [];
-  let last = variant.run();
+  let last = await variant.run();
   let fastest = Infinity;
   for (let i = 0; i < maxReps && (i < reps || fastest < minSampleMs); i++) {
-    last = variant.run();
+    last = await variant.run();
     samples.push({ ms: last.ms, instructions: last.instructions });
     if (last.ms < fastest) fastest = last.ms;
   }
@@ -159,27 +159,33 @@ function metricOf(c: BenchCase, r: CaseResult): CaseResult['metric'] {
 }
 
 /** Measure every variant of one case. */
-export function measureCase(suite: Suite, c: BenchCase, opts: MeasureOptions = {}): CaseResult[] {
-  return c.variants.map((v) => {
-    const r = measureVariant(suite.id, c.name, v, opts);
+export async function measureCase(
+  suite: Suite,
+  c: BenchCase,
+  opts: MeasureOptions = {},
+): Promise<CaseResult[]> {
+  const out: CaseResult[] = [];
+  for (const v of c.variants) {
+    const r = await measureVariant(suite.id, c.name, v, opts);
     r.metric = metricOf(c, r);
     r.showMeta = c.showMeta;
-    return r;
-  });
+    out.push(r);
+  }
+  return out;
 }
 
 /** Run every case of a suite. */
-export function runSuite(suite: Suite, opts: MeasureOptions = {}): CaseResult[] {
+export async function runSuite(suite: Suite, opts: MeasureOptions = {}): Promise<CaseResult[]> {
   const out: CaseResult[] = [];
-  for (const c of suite.cases) out.push(...measureCase(suite, c, opts));
+  for (const c of suite.cases) out.push(...(await measureCase(suite, c, opts)));
   return out;
 }
 
 /** Run a set of suites into one report. */
-export function runSuites(suites: Suite[], opts: MeasureOptions = {}): BenchReport {
+export async function runSuites(suites: Suite[], opts: MeasureOptions = {}): Promise<BenchReport> {
   const started = performance.now();
   const results: CaseResult[] = [];
-  for (const s of suites) results.push(...runSuite(s, opts));
+  for (const s of suites) results.push(...(await runSuite(s, opts)));
   return { version: 1, env: captureEnv(), results, durationMs: performance.now() - started };
 }
 
