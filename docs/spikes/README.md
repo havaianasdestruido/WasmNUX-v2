@@ -42,7 +42,7 @@ reproduced by a committed command does not go in the report.
 
 ```sh
 npm install
-npm test                                  # 255 tests: 242 core + 13 harness
+npm test                                  # 503 tests (core, harness, host, storage, SMP, Unicode)
 npm run spike -- a                        # the benchmark suites tagged for Spike A
 npm run bench -- --all                    # every suite
 npm run bench:record -- --all --baseline  # write results/ and refresh baselines/
@@ -55,12 +55,17 @@ npm run bench:browser -- --suite jit,wasm # same suites in a real browser (needs
 
 ### Environment caveats that apply to every number in this directory
 
-- All Phase 0 numbers so far are **Node/V8 on a 2-vCPU shared Linux box**.
-  Browser engines compile Wasm differently; Spike A's §4.2 finding in particular
-  (control-page register file beats imported globals) must be re-measured in
-  Chromium, Firefox and WebKit before it is treated as settled.
-- **No Chromium in the sandbox**, so the browser path is built and unit-tested
-  but unexercised end to end. CI runs it.
+- Phase 0 numbers come from two environments: **Node/V8** and **headless
+  Chromium 158 / SwiftShader** (SMP storage, GPU, network and terminal
+  suites), both on a 2-vCPU shared Linux box. Firefox and WebKit are not
+  available in this sandbox, so every cross-browser note in these reports
+  (sync handles, WebGPU, transports) is a Chromium measurement with the
+  gap named. Spike A's §4.2 finding (control-page register file beats
+  imported globals) still needs its browser re-measure.
+- **Chromium 158 is available** in the sandbox via `@sparticuz/chromium`
+  (see [spike-c-storage.md](spike-c-storage.md) §Reproduction for the
+  extraction recipe); `WNX_BROWSER=/path/to/chromium npm run test:browser`
+  and `bench:browser` run end to end here.
 - **No RISC-V toolchain, no QEMU**, so `riscv-tests`, `riscv-arch-test` and the
   QEMU-TCG differential oracle are CI-only. Local correctness is differential
   against our own interpreter plus an independent model of each workload.

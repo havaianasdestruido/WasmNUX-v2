@@ -1,6 +1,10 @@
 # ADR-0007: GPU acceleration path
 
-- **Status:** Proposed (Phase 0) — **deliberately undecided**, resolved by Spike D in Phase 6
+- **Status:** **Accepted** (Phase 0) — decisions §1–§6 are binding, with the
+  A/B/C/D path **pick explicitly deferred to Phase 6** (§Decision 2); the
+  Phase-0 evidence is [Spike D](../spikes/spike-d-gpu.md) (scanout measured,
+  gap matrix published, conformance table recorded unmeasured until a guest
+  toolchain exists)
 - **Related:** ADR-0009, ADR-0010, ADR-0013
 
 ## Context

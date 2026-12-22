@@ -1,6 +1,8 @@
 # ADR-0006: Kernel — stock Debian kernel by default, tuned `wasmnux` kernel as an opt-in
 
-- **Status:** Proposed (Phase 0)
+- **Status:** **Accepted** (Phase 0) — no spike dependency (policy ADR);
+  the stock-kernel default is validated by the Phase 1 boot criterion, and
+  each tuned-kernel delta ships with its benchmark per §Decision
 - **Related:** ADR-0001, ADR-0005, ADR-0011, ADR-0012
 
 ## Context
