@@ -50,6 +50,21 @@ export const SUITE_REGISTRY: SuiteEntry[] = [
     costSeconds: 10,
     factory: (o) => baselineSuite(o.scale ?? 1),
   },
+  {
+    id: 'smp',
+    title: 'Spike B: SMP workers, idle parking, atomics',
+    spike: 'B',
+    costSeconds: 55,
+    // Worker-thread SMP is a Node capability. The browser harness has no
+    // workers to schedule, so the suite declares itself unavailable there
+    // (factory may return null) instead of failing the run; the import stays
+    // dynamic so bundlers never see `node:worker_threads`.
+    factory: async (o) => {
+      if (typeof process === 'undefined' || !process.versions?.node) return null;
+      const { smpSuite } = await import('./smp.ts');
+      return smpSuite(o.scale ?? 1);
+    },
+  },
 ];
 
 export function suiteIds(): string[] {
