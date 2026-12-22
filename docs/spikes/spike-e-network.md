@@ -21,7 +21,7 @@ guest OS and is Phase 1.
   `benchmarks/suites/network.ts`, `benchmarks/src/browser.ts` (relay
   lifecycle, ICE flags)
 - Tests: full suite 518 passed / 32 files (incl. 5 relay tests)
-- Benchmarks: `benchmarks/results/20261220T160500Z-935b43d-network.json`
+- Benchmarks: `benchmarks/results/20261222T161950Z-935b43d-network.json`
   (every number below comes from that file)
 
 ---
