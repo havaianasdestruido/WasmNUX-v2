@@ -12,7 +12,7 @@ is `core/src/jit`, not a throwaway — and is deleted where it does not.
 | [**B — SMP**](spike-b-smp.md)                   | Do N vCPU workers on one shared memory scale, and do guest atomics map onto Wasm atomics? | ADR-0004, ADR-0002           | **done — GO**                                   |
 | [**C — Storage**](spike-c-storage.md)           | Is OPFS fast and durable enough to be a block device?                                     | ADR-0005                     | **done — GO**                                   |
 | [**D — Display + GPU**](spike-d-display-gpu.md) | WebGPU scanout cost; the four GPU paths from ADR-0007 compared on conformance and speed   | ADR-0007, ADR-0009           | **done (substrate); four-path table → Phase 6** |
-| E — Network                                     | Which transport, and which user-space stack?                                              | ADR-0008                     | not started                                     |
+| [**E — Network**](spike-e-network.md)           | Which transport, and which user-space stack?                                              | ADR-0008                     | **done — GO**                                   |
 | F — Terminal                                    | Can a WebGPU renderer hit the frame budget and Unicode?                                   | ADR-0009                     | not started                                     |
 
 ## What a spike report must contain
