@@ -1,6 +1,6 @@
 # ADR-0006: Kernel — stock Debian kernel by default, tuned `wasmnux` kernel as an opt-in
 
-- **Status:** Proposed (Phase 0)
+- **Status:** Accepted (Phase 0) — the decision needs no spike; the open questions below are Phase-1 measurements
 - **Related:** ADR-0001, ADR-0005, ADR-0011, ADR-0012
 
 ## Context

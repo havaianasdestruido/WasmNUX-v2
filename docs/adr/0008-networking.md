@@ -1,6 +1,6 @@
 # ADR-0008: Networking — user-space TCP/IP over a relay
 
-- **Status:** Proposed (Phase 0) — Spike E confirms the transport choice
+- **Status:** Accepted (Phase 0) — confirmed by Spike E (2026-12-22, evidence below)
 - **Related:** ADR-0005, ADR-0010, ADR-0013
 
 ## Context
@@ -85,7 +85,21 @@ buys nothing: the guest cannot tell the difference except in throughput.
 - **WebRTC needs signalling**, which the relay provides, which reintroduces the
   relay as a rendezvous point for peers.
 
-## What Spike E must produce
+## Spike E answers (2026-12-22, `benchmarks/results/20261222T161950Z-935b43d-network.json`)
+
+- **Transport:** WebSocket-over-relay **387 µs RTT / 67.9 MB/s**; WebRTC
+  loopback **310 µs (×0.80) / 31.8 MB/s (×0.47, 622 % spread — SCTP
+  backpressure)**; Direct Sockets `tcp=0 udp=0` (IWA-only — the `wnx doctor`
+  negative case). WS stays the default transport; relay language (Rust vs TS)
+  is not a performance question and stays open.
+- **Stack shortlist (licence, API fit):** **smoltcp primary**
+  (0BSD/MIT/Apache-2.0, no-alloc, poll model), **lwIP fallback** (BSD,
+  WebVM/Wasm precedent), **gVisor netstack escape hatch** (Apache-2.0,
+  Go→wasm, ~16 MB). Rejected: picoTCP (GPL-3), uIP (no modern TCP).
+- **`apt` end-to-end timing:** not measurable before Phase 1 boots Debian;
+  remains the Phase-1 deliverable of this ADR.
+
+## What Spike E must produce _(answers above)_
 
 - Measured throughput and RTT for WebSocket vs WebRTC vs Direct Sockets (IWA),
   from the same host to the same endpoint.

@@ -1,6 +1,6 @@
 # ADR-0009: Terminal — custom WebGPU renderer, xterm.js as bootstrap only
 
-- **Status:** Proposed (Phase 0) — Spike F confirms the renderer design
+- **Status:** Accepted (Phase 0) — confirmed by Spike F (2026-12-22); WebGPU as _primary_ renderer is gated on a hardware-GPU re-measurement in Phase 1
 - **Related:** ADR-0007, ADR-0010
 
 ## Context
@@ -79,7 +79,23 @@ some newer configurations where WebGPU does.
 - WebGPU is unavailable in some Tier-2/3 contexts, so the fallback is not a
   corner case — it is Firefox/Safari today.
 
-## What Spike F must produce
+## Spike F answers (2026-12-22, `benchmarks/results/20261222T164621Z-935b43d-terminal.json`)
+
+- **Keystroke→pixel / `cat`:** Canvas2D fallback **0.009 ms keystroke,
+  3.148 ms full 80×24 frame, 3 574 lines/s `cat`** — both KPIs met with
+  margin. WebGPU atlas renderer **82.010 / 81.597 ms, 11 lines/s** under
+  headless SwiftShader: a software-rasteriser floor, so hardware-GPU numbers
+  (the Phase-1 gate) decide whether WebGPU becomes the primary path.
+- **Unicode conformance:** 14/14 unit tests — widths (CJK/emoji/combining),
+  ZWJ families, flags, bidi base direction + pure-run reorder, IME
+  composition, damage sets (`host/test/terminal-unicode.test.ts`).
+- **Atlas memory:** 2048² RGBA = 16 MiB holds 13 578 glyph slots; ASCII +
+  common CJK + emoji sample packs 123 glyphs (pack 8.9 ms).
+- **Ligatures:** need a HarfBuzz-class shaper (neither Canvas2D nor our
+  WebGPU path exposes OpenType features) — Phase-1 follow-up, not delivered.
+- **xterm.js baseline:** not measured (bootstrap lands in Phase 1).
+
+## What Spike F must produce _(answers above)_
 
 - Keystroke→pixel latency and `cat large-file` throughput for the WebGPU
   renderer vs the Canvas2D fallback vs xterm.js, on the same host.

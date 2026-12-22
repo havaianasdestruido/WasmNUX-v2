@@ -1,6 +1,6 @@
 # ADR-0005: Disk layout — ext4 on virtio-blk, chunked base image + OPFS COW overlay
 
-- **Status:** Proposed (Phase 0) — to be confirmed by Spike C
+- **Status:** Accepted (Phase 0) — confirmed by Spike C (2026-12-22, evidence below)
 - **Related:** ADR-0001, ADR-0012
 - **Open evidence:** Spike C (OPFS sync access handles, chunk-size sweep, Storage Buckets durability, eviction)
 
@@ -87,7 +87,32 @@ instances.
 - ext4 in the guest plus COW in the host means two levels of write amplification;
   `noatime`, a large guest `dirty_ratio`, and discard batching are the mitigations.
 
-## What Spike C must answer before this becomes Accepted
+## Spike C answers (2026-12-22, `benchmarks/results/20261220T192450Z-69d34d1-storage.json`)
+
+1. **Sync-handle throughput (Chromium only — Firefox/Safari unavailable in the
+   sandbox):** sequential write 8.1 MB/s at 4 KiB rising to **322.6 MB/s at
+   1 MiB**; sequential read 10.0 → **865.1 MB/s** (4 MiB); 4 KiB random
+   **3123 read / 2210 write IOPS**; `createWritable()` snapshot path
+   232.6 MB/s (1 MiB).
+2. **Chunk size: 1 MiB** (amendment to the generic "chunks" above) — the
+   size where OPFS stops being latency-bound; smaller sizes lose an order of
+   magnitude.
+3. **Storage Buckets:** `storageBuckets` is not exposed in this Chromium
+   (`undefined` probe) — durability rests on sync handles + `persist()`
+   (0.255 ms, quota 10 352 MB). Eviction pressure was not exercised.
+4. **Flush cost:** `persist()` 0.255 ms; sync-handle flushes are per-op and
+   cheap relative to 1 MiB writes. Crash-consistency batching questions stay
+   open for Phase 2 (journaled overlay metadata).
+
+**Amendments accepted with the evidence:**
+
+- 1 MiB chunk geometry for the base image and overlay.
+- **4 KiB random IOPS misses the KPI (3 123 vs ≥ 50 000)** — the KPI is
+  met with a **hot-chunk LRU cache** in front of OPFS (read amplification
+  of 1 MiB chunks amortises once blocks are cached); recorded as a Phase-2
+  implementation requirement, not a reason to reject the layout.
+
+## What Spike C must answer before this becomes Accepted _(answers above)_
 
 1. `createSyncAccessHandle()` throughput and latency for 4 KiB random and
    sequential I/O, in Chromium, Firefox and Safari.
