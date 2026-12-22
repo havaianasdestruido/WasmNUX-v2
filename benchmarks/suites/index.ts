@@ -15,6 +15,7 @@ import { wasmSuite } from './wasm.ts';
 import { smpSuite } from './smp.ts';
 import { storageSuite, storageAvailable } from './storage.ts';
 import { gpuSuite, gpuAvailable } from './gpu.ts';
+import { netSuite, netAvailable } from './net.ts';
 
 export interface SuiteOptions {
   /** Workload size multiplier: 1 is the default (~0.1 s interpreted per case). */
@@ -89,6 +90,15 @@ export const SUITE_REGISTRY: SuiteEntry[] = [
     spike: 'D',
     costSeconds: 30,
     factory: async () => (gpuAvailable() ? gpuSuite() : null),
+  },
+  {
+    // Browser-only: needs WebRTC, a page origin and the bench server's
+    // WebSocket echo endpoint.
+    id: 'net',
+    title: 'Spike E: transports (HTTPS, WebSocket, WebRTC), Direct Sockets tier',
+    spike: 'E',
+    costSeconds: 40,
+    factory: async () => (netAvailable() ? netSuite() : null),
   },
 ];
 

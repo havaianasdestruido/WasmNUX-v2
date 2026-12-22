@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-22T16:04:01.406Z",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platform": "browser",
+    "arch": "unknown",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": true,
+      "isWorker": false,
+      "isNode": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+    },
+    "git": {
+      "commit": "b385196bb7f1f453801b8c11af2c87271d05c757",
+      "branch": "arena/c1b2613b-wasmnux-v2",
+      "dirty": true,
+      "describe": "b385196-dirty"
+    }
+  },
+  "results": [
+    {
+      "suite": "net",
+      "case": "transport-rtt",
+      "variant": "fetch HTTPS (internet)",
+      "samples": [
+        {
+          "ms": 24.895000000484288,
+          "instructions": 10
+        },
+        {
+          "ms": 25.324999999254942,
+          "instructions": 10
+        },
+        {
+          "ms": 23.929999999701977,
+          "instructions": 10
+        },
+        {
+          "ms": 26.56000000052154,
+          "instructions": 10
+        },
+        {
+          "ms": 23.740000000223517,
+          "instructions": 10
+        }
+      ],
+      "best": {
+        "ms": 23.740000000223517,
+        "instructions": 10
+      },
+      "median": {
+        "ms": 24.895000000484288,
+        "instructions": 10
+      },
+      "ips": 421.2299915714342,
+      "stats": {
+        "medianMs": 23.74,
+        "minMs": 19.405,
+        "maxMs": 29.945
+      },
+      "meta": {
+        "endpoint": "https://registry.npmjs.org",
+        "samples": 10
+      },
+      "metric": {
+        "name": "median RTT ms",
+        "value": 23.740000000223517,
+        "digits": 3,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "net",
+      "case": "transport-rtt",
+      "variant": "WebSocket loopback",
+      "samples": [
+        {
+          "ms": 0.21500000078231096,
+          "instructions": 10
+        },
+        {
+          "ms": 0.27500000037252903,
+          "instructions": 10
+        },
+        {
+          "ms": 0.32499999925494194,
+          "instructions": 10
+        },
+        {
+          "ms": 0.2450000001117587,
+          "instructions": 10
+        },
+        {
+          "ms": 0.3449999997392297,
+          "instructions": 10
+        }
+      ],
+      "best": {
+        "ms": 0.21500000078231096,
+        "instructions": 10
+      },
+      "median": {
+        "ms": 0.27500000037252903,
+        "instructions": 10
+      },
+      "ips": 46511.62773773694,
+      "stats": {
+        "medianMs": 0.345,
+        "minMs": 0.16,
+        "maxMs": 0.58
+      },
+      "meta": {
+        "endpoint": "/bench-ws",
+        "samples": 10
+      },
+      "metric": {
+        "name": "median RTT ms",
+        "value": 0.21500000078231096,
+        "digits": 3,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "net",
+      "case": "transport-rtt",
+      "variant": "WebRTC datachannel loopback",
+      "samples": [
+        {
+          "ms": 0.2599999997764826,
+          "instructions": 10
+        },
+        {
+          "ms": 0.2900000000372529,
+          "instructions": 10
+        },
+        {
+          "ms": 0.3049999997019768,
+          "instructions": 10
+        },
+        {
+          "ms": 0.35499999951571226,
+          "instructions": 10
+        },
+        {
+          "ms": 0.18999999947845936,
+          "instructions": 10
+        }
+      ],
+      "best": {
+        "ms": 0.18999999947845936,
+        "instructions": 10
+      },
+      "median": {
+        "ms": 0.2900000000372529,
+        "instructions": 10
+      },
+      "ips": 52631.579091839514,
+      "stats": {
+        "medianMs": 0.19,
+        "minMs": 0.16,
+        "maxMs": 0.225
+      },
+      "meta": {
+        "endpoint": "in-page RTCPeerConnection pair",
+        "samples": 10
+      },
+      "metric": {
+        "name": "median RTT ms",
+        "value": 0.18999999947845936,
+        "digits": 3,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "net",
+      "case": "transport-throughput",
+      "variant": "fetch HTTPS (internet)",
+      "samples": [
+        {
+          "ms": 50.19500000029802,
+          "instructions": 1
+        },
+        {
+          "ms": 78.96999999973923,
+          "instructions": 1
+        },
+        {
+          "ms": 55.075000000186265,
+          "instructions": 1
+        },
+        {
+          "ms": 57.22999999951571,
+          "instructions": 1
+        },
+        {
+          "ms": 50.09999999962747,
+          "instructions": 1
+        }
+      ],
+      "best": {
+        "ms": 50.09999999962747,
+        "instructions": 1
+      },
+      "median": {
+        "ms": 55.075000000186265,
+        "instructions": 1
+      },
+      "ips": 19.960079840467778,
+      "stats": {
+        "totalMs": 50.1,
+        "mbs": 79.465
+      },
+      "meta": {
+        "url": "https://registry.npmjs.org/typescript/-/typescript-5.6.3.tgz",
+        "bytes": 4174590
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 79.465,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "net",
+      "case": "transport-throughput",
+      "variant": "WebSocket loopback",
+      "samples": [
+        {
+          "ms": 1780.285000000149,
+          "instructions": 1
+        },
+        {
+          "ms": 1466.375,
+          "instructions": 1
+        },
+        {
+          "ms": 1753.2399999992922,
+          "instructions": 1
+        },
+        {
+          "ms": 1305.535000000149,
+          "instructions": 1
+        },
+        {
+          "ms": 1400.6200000001118,
+          "instructions": 1
+        }
+      ],
+      "best": {
+        "ms": 1305.535000000149,
+        "instructions": 1
+      },
+      "median": {
+        "ms": 1466.375,
+        "instructions": 1
+      },
+      "ips": 0.7659695067538487,
+      "stats": {
+        "totalMs": 1400.62,
+        "mbs": 45.694
+      },
+      "meta": {
+        "endpoint": "/bench-ws",
+        "bytes": 67108864
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 45.694,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "net",
+      "case": "transport-throughput",
+      "variant": "WebRTC datachannel loopback",
+      "samples": [
+        {
+          "ms": 2627.660000000149,
+          "instructions": 1
+        },
+        {
+          "ms": 3372.5099999997765,
+          "instructions": 1
+        },
+        {
+          "ms": 3239.5300000002608,
+          "instructions": 1
+        },
+        {
+          "ms": 7306.5250000003725,
+          "instructions": 1
+        },
+        {
+          "ms": 2780.8549999995157,
+          "instructions": 1
+        }
+      ],
+      "best": {
+        "ms": 2627.660000000149,
+        "instructions": 1
+      },
+      "median": {
+        "ms": 3239.5300000002608,
+        "instructions": 1
+      },
+      "ips": 0.3805667399891703,
+      "stats": {
+        "totalMs": 2780.855,
+        "mbs": 23.015
+      },
+      "meta": {
+        "endpoint": "in-page RTCPeerConnection pair",
+        "bytes": 67108864
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 23.015,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "net",
+      "case": "direct-sockets-tier",
+      "variant": "probe",
+      "samples": [
+        {
+          "ms": 0,
+          "instructions": 1
+        },
+        {
+          "ms": 0,
+          "instructions": 1
+        },
+        {
+          "ms": 0,
+          "instructions": 1
+        },
+        {
+          "ms": 0,
+          "instructions": 1
+        },
+        {
+          "ms": 0,
+          "instructions": 1
+        }
+      ],
+      "best": {
+        "ms": 0,
+        "instructions": 1
+      },
+      "median": {
+        "ms": 0,
+        "instructions": 1
+      },
+      "ips": 0,
+      "meta": {
+        "secureContext": true,
+        "crossOriginIsolated": true,
+        "openTCPSocketType": "undefined",
+        "openUDPSocketType": "undefined",
+        "policyDirectSockets": "permissionsPolicy API unavailable",
+        "openTCPSocketCall": "API absent (expected outside IWA)"
+      },
+      "metric": {
+        "name": "probe ms",
+        "value": 0,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 52546.51999999955
+}

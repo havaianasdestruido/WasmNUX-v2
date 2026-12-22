@@ -17,6 +17,7 @@
 
 import { existsSync, readdirSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
+import { WebSocketServer } from 'ws';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -181,6 +182,16 @@ export async function serveBundle(opts: {
     });
   });
 
+  // Spike E: loopback WebSocket echo — the bench page's transport for the
+  // `net` suite's WebSocket RTT/throughput variants (self-hosted endpoint,
+  // same machine as the page).
+  const wss = new WebSocketServer({ server, path: '/bench-ws' });
+  wss.on('connection', (socket) => {
+    socket.on('message', (data, isBinary) => {
+      socket.send(data, { binary: isBinary });
+    });
+  });
+
   try {
     await new Promise<void>((resolve, reject) => {
       server.once('error', reject);
@@ -294,6 +305,9 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
         '--in-process-gpu',
         '--ignore-gpu-blocklist',
         '--no-sandbox',
+        // WebRTC loopback: without this, host candidates are mDNS-obfuscated
+        // and same-machine ICE can stall in headless (Spike E).
+        '--disable-features=WebRtcHideLocalIpsWithMdns',
       ],
     });
     const page = await browser.newPage();
