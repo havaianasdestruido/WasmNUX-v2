@@ -1,0 +1,372 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-20T19:41:57.542Z",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platform": "browser",
+    "arch": "unknown",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": true,
+      "isWorker": false,
+      "isNode": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+    },
+    "git": {
+      "commit": "f400f6ff82313592357ae8fa10daa0094fba57b9",
+      "branch": "arena/c873613f-wasmnux-v2",
+      "dirty": true,
+      "describe": "f400f6f-dirty"
+    }
+  },
+  "results": [
+    {
+      "suite": "display",
+      "case": "webgpu-conformance",
+      "variant": "adapter + pipelines",
+      "samples": [
+        {
+          "ms": 35.875,
+          "instructions": 0
+        },
+        {
+          "ms": 36.06499999947846,
+          "instructions": 0
+        },
+        {
+          "ms": 36.02999999932945,
+          "instructions": 0
+        },
+        {
+          "ms": 36.040000000968575,
+          "instructions": 0
+        },
+        {
+          "ms": 34.705000000074506,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 34.705000000074506,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 36.02999999932945,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "renderMs": 20,
+        "pixelOk": 1,
+        "computeOk": 1,
+        "vendor": "google",
+        "architecture": "swiftshader",
+        "fallback": 0,
+        "maxTextureDim": 8192,
+        "timestampQuery": 0,
+        "featureCount": 21
+      },
+      "metric": {
+        "name": "ms",
+        "value": 34.705000000074506,
+        "digits": 1,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "display",
+      "case": "scanout",
+      "variant": "webgpu canvas present",
+      "samples": [
+        {
+          "ms": 4.870000001043081,
+          "instructions": 0
+        },
+        {
+          "ms": 4.589999999850988,
+          "instructions": 0
+        },
+        {
+          "ms": 4.660000000149012,
+          "instructions": 0
+        },
+        {
+          "ms": 4.46000000089407,
+          "instructions": 0
+        },
+        {
+          "ms": 5.775000000372529,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 4.46000000089407,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 4.660000000149012,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "unavailable": 1,
+        "error": "AbortError: Failed to execute 'mapAsync' on 'GPUBuffer': A valid external Instance reference no longer exists."
+      },
+      "metric": {
+        "name": "ms/frame",
+        "value": 0.148666666696469,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "display",
+      "case": "scanout",
+      "variant": "render-to-texture + copy",
+      "samples": [
+        {
+          "ms": 4.1849999986588955,
+          "instructions": 0
+        },
+        {
+          "ms": 4.169999999925494,
+          "instructions": 0
+        },
+        {
+          "ms": 4.240000000223517,
+          "instructions": 0
+        },
+        {
+          "ms": 4.144999999552965,
+          "instructions": 0
+        },
+        {
+          "ms": 4.429999999701977,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 4.144999999552965,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 4.1849999986588955,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "unavailable": 1,
+        "error": "OperationError: A valid external Instance reference no longer exists."
+      },
+      "metric": {
+        "name": "ms/frame",
+        "value": 0.1381666666517655,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "display",
+      "case": "scanout",
+      "variant": "render-to-texture + readback",
+      "samples": [
+        {
+          "ms": 441.34999999962747,
+          "instructions": 0
+        },
+        {
+          "ms": 496.35500000044703,
+          "instructions": 0
+        },
+        {
+          "ms": 440.98000000044703,
+          "instructions": 0
+        },
+        {
+          "ms": 442.929999999702,
+          "instructions": 0
+        },
+        {
+          "ms": 438.964999999851,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 438.964999999851,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 441.34999999962747,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {},
+      "metric": {
+        "name": "ms/frame",
+        "value": 14.6321666666617,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "display",
+      "case": "scanout",
+      "variant": "canvas2d putImageData",
+      "samples": [
+        {
+          "ms": 19.71499999985099,
+          "instructions": 0
+        },
+        {
+          "ms": 20.190000001341105,
+          "instructions": 0
+        },
+        {
+          "ms": 20.480000000447035,
+          "instructions": 0
+        },
+        {
+          "ms": 30.809999998658895,
+          "instructions": 0
+        },
+        {
+          "ms": 24.665000000968575,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 19.71499999985099,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 20.480000000447035,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {},
+      "metric": {
+        "name": "ms/frame",
+        "value": 0.6571666666616996,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "display",
+      "case": "scanout",
+      "variant": "webgl2 blit",
+      "samples": [
+        {
+          "ms": 0.06000000052154064,
+          "instructions": 0
+        },
+        {
+          "ms": 0.054999999701976776,
+          "instructions": 0
+        },
+        {
+          "ms": 0.06000000052154064,
+          "instructions": 0
+        },
+        {
+          "ms": 0.054999999701976776,
+          "instructions": 0
+        },
+        {
+          "ms": 0.054999999701976776,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 0.054999999701976776,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 0.054999999701976776,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {},
+      "metric": {
+        "name": "ms/frame",
+        "value": 0.001833333323399226,
+        "digits": 2,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "display",
+      "case": "worker-latency",
+      "variant": "worker RTT",
+      "samples": [
+        {
+          "ms": 9.609999999403954,
+          "instructions": 0
+        },
+        {
+          "ms": 10.740000000223517,
+          "instructions": 0
+        },
+        {
+          "ms": 7.5900000017136335,
+          "instructions": 0
+        },
+        {
+          "ms": 6.255000000819564,
+          "instructions": 0
+        },
+        {
+          "ms": 8.134999999776483,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 6.255000000819564,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 8.134999999776483,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "rounds": 100,
+        "rttUs": 81
+      },
+      "metric": {
+        "name": "ms/RTT",
+        "value": 0.06255000000819563,
+        "digits": 4,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 3803.804999999702
+}
