@@ -33,9 +33,33 @@ export {
 } from './mmu/mmu.ts';
 export { PTE_FLAGS, sv32Leaf, sv32Pointer, sv39Leaf, sv39Pointer, writePte } from './mmu/tables.ts';
 
-// SMP shared-memory channel and guest stress programs.
+// SMP shared-memory channel, guest stress programs and the multi-hart runtime.
 export { SmpChannel, CHANNEL_HEADER_INTS } from './smp/channel.ts';
-export { SMP_RAM_BASE, SMP_DATA, amoCounterProgram, lrscLockProgram, hartIdProgram } from './smp/programs.ts';
+export {
+  SMP_RAM_BASE,
+  SMP_DATA,
+  amoCounterProgram,
+  lrscLockProgram,
+  hartIdProgram,
+  wfiTimerProgram,
+  wfiBusyProgram,
+} from './smp/programs.ts';
+export {
+  LITMUS,
+  litmusNames,
+  litmusProgram,
+  runLitmus,
+  litmusTotal,
+  litmusObserved,
+  litmusViolations,
+  type LitmusName,
+  type LitmusDef,
+  type LitmusRun,
+  type LitmusRunOptions,
+} from './smp/litmus.ts';
+export { runSmp } from './smp/runtime.ts';
+export { smpMemoryRegalloc } from './smp/options.ts';
+export type { SmpRunOptions, SmpHartResult, SmpRunResult } from './smp/types.ts';
 
 // JIT (Spike A).
 export {

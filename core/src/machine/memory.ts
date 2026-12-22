@@ -26,6 +26,14 @@ export interface GuestMemoryOptions {
   shared?: boolean;
   /** Append a guard/control page after RAM instead of trapping on OOB. */
   controlPage?: boolean;
+  /**
+   * How many control pages exist after RAM (default 1 when `controlPage`).
+   * SMP allocates one per hart so each vCPU's register file lives in its own
+   * page of the shared memory (Spike B).
+   */
+  controlPages?: number;
+  /** Which control page this instance owns (default 0). */
+  controlPageIndex?: number;
   /** An existing memory to attach to (used by vCPU workers). */
   memory?: WebAssembly.Memory;
 }
@@ -68,8 +76,12 @@ export class GuestMemory {
       throw new RangeError('RAM extends beyond the 32-bit physical address space');
     this.shared = opts.shared ?? false;
     this.hasControlPage = opts.controlPage ?? false;
-    this.controlOffset = this.hasControlPage ? this.ramSize : -1;
-    const pages = this.ramSize / WASM_PAGE + (this.hasControlPage ? 1 : 0);
+    const controlPages = this.hasControlPage ? (opts.controlPages ?? 1) : 0;
+    const controlIndex = opts.controlPageIndex ?? 0;
+    if (this.hasControlPage && (controlPages < 1 || controlIndex < 0 || controlIndex >= controlPages))
+      throw new RangeError('control page index out of range');
+    this.controlOffset = this.hasControlPage ? this.ramSize + controlIndex * WASM_PAGE : -1;
+    const pages = this.ramSize / WASM_PAGE + controlPages;
 
     if (opts.memory) {
       this.memory = opts.memory;

@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-22T17:23:35.872Z",
+    "runtime": "node 22.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": null,
+      "isWorker": false,
+      "isNode": true,
+      "userAgent": "Node.js/22"
+    },
+    "git": {
+      "commit": "f47d14d51e69f4f2b14f3912ef212f4700776645",
+      "branch": "arena/c873613f-wasmnux-v2",
+      "dirty": true,
+      "describe": "f47d14d-dirty"
+    }
+  },
+  "results": [
+    {
+      "suite": "standard",
+      "case": "coremark",
+      "variant": "interpreted",
+      "samples": [
+        {
+          "ms": 640.785699,
+          "instructions": 13351156
+        },
+        {
+          "ms": 653.6571080000003,
+          "instructions": 13351156
+        },
+        {
+          "ms": 635.657467,
+          "instructions": 13351156
+        },
+        {
+          "ms": 642.6934399999991,
+          "instructions": 13351156
+        },
+        {
+          "ms": 639.5901849999991,
+          "instructions": 13351156
+        }
+      ],
+      "best": {
+        "ms": 635.657467,
+        "instructions": 13351156
+      },
+      "median": {
+        "ms": 640.785699,
+        "instructions": 13351156
+      },
+      "ips": 21003695.690087754,
+      "stats": {
+        "iterations": 40,
+        "instret": 13351156,
+        "validated": 1
+      },
+      "meta": {
+        "exit": 0,
+        "validated": true,
+        "guestScore": "3.262446"
+      },
+      "metric": {
+        "name": "CoreMark",
+        "value": 62.92697258600755,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "standard",
+      "case": "coremark",
+      "variant": "jit",
+      "samples": [
+        {
+          "ms": 639.3183320000007,
+          "instructions": 13351156
+        },
+        {
+          "ms": 576.5640459999995,
+          "instructions": 13351156
+        },
+        {
+          "ms": 640.2035809999998,
+          "instructions": 13351156
+        },
+        {
+          "ms": 616.7472319999997,
+          "instructions": 13351156
+        },
+        {
+          "ms": 546.4519440000004,
+          "instructions": 13351156
+        }
+      ],
+      "best": {
+        "ms": 546.4519440000004,
+        "instructions": 13351156
+      },
+      "median": {
+        "ms": 616.7472319999997,
+        "instructions": 13351156
+      },
+      "ips": 24432443.047544528,
+      "stats": {
+        "iterations": 40,
+        "instret": 13351156,
+        "validated": 1
+      },
+      "meta": {
+        "exit": 0,
+        "validated": true,
+        "guestScore": "3.262446"
+      },
+      "metric": {
+        "name": "CoreMark",
+        "value": 73.19948339318191,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "standard",
+      "case": "dhrystone",
+      "variant": "interpreted",
+      "samples": [
+        {
+          "ms": 3957.490414,
+          "instructions": 85479807
+        },
+        {
+          "ms": 4001.370192999999,
+          "instructions": 85479807
+        },
+        {
+          "ms": 4007.068248000003,
+          "instructions": 85479807
+        },
+        {
+          "ms": 3968.5112790000057,
+          "instructions": 85479807
+        },
+        {
+          "ms": 4015.5928820000045,
+          "instructions": 85479807
+        }
+      ],
+      "best": {
+        "ms": 3957.490414,
+        "instructions": 85479807
+      },
+      "median": {
+        "ms": 4001.370192999999,
+        "instructions": 85479807
+      },
+      "ips": 21599498.181374498,
+      "stats": {
+        "runs": 100000,
+        "instret": 85479807,
+        "valid": 1
+      },
+      "meta": {
+        "exit": 0,
+        "valid": true
+      },
+      "metric": {
+        "name": "Dhyrstones/s",
+        "value": 25268.53878059703,
+        "digits": 0,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "standard",
+      "case": "dhrystone",
+      "variant": "jit",
+      "samples": [
+        {
+          "ms": 2756.276493999998,
+          "instructions": 85479807
+        },
+        {
+          "ms": 2722.9070539999957,
+          "instructions": 85479807
+        },
+        {
+          "ms": 2769.758576,
+          "instructions": 85479807
+        },
+        {
+          "ms": 2853.3166950000013,
+          "instructions": 85479807
+        },
+        {
+          "ms": 2796.261910999994,
+          "instructions": 85479807
+        }
+      ],
+      "best": {
+        "ms": 2722.9070539999957,
+        "instructions": 85479807
+      },
+      "median": {
+        "ms": 2769.758576,
+        "instructions": 85479807
+      },
+      "ips": 31392847.902916387,
+      "stats": {
+        "runs": 100000,
+        "instret": 85479807,
+        "valid": 1
+      },
+      "meta": {
+        "exit": 0,
+        "valid": true
+      },
+      "metric": {
+        "name": "Dhyrstones/s",
+        "value": 36725.45482340219,
+        "digits": 0,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "standard",
+      "case": "boot",
+      "variant": "interpreted",
+      "samples": [
+        {
+          "ms": 0.02036499999667285,
+          "instructions": 55
+        },
+        {
+          "ms": 0.013748999997915234,
+          "instructions": 55
+        },
+        {
+          "ms": 0.009737000000313856,
+          "instructions": 55
+        },
+        {
+          "ms": 0.012159999998402782,
+          "instructions": 55
+        },
+        {
+          "ms": 0.00953000000299653,
+          "instructions": 55
+        },
+        {
+          "ms": 0.013901999998779502,
+          "instructions": 55
+        },
+        {
+          "ms": 0.009889000000839587,
+          "instructions": 55
+        },
+        {
+          "ms": 0.017634999996516854,
+          "instructions": 55
+        },
+        {
+          "ms": 0.011703000003763009,
+          "instructions": 55
+        },
+        {
+          "ms": 0.014288999998825602,
+          "instructions": 55
+        },
+        {
+          "ms": 0.011316000003716908,
+          "instructions": 55
+        },
+        {
+          "ms": 0.015558999999484513,
+          "instructions": 55
+        },
+        {
+          "ms": 0.014128999995591585,
+          "instructions": 55
+        },
+        {
+          "ms": 0.014424999993934762,
+          "instructions": 55
+        },
+        {
+          "ms": 0.01095099999656668,
+          "instructions": 55
+        },
+        {
+          "ms": 0.0271909999937634,
+          "instructions": 55
+        },
+        {
+          "ms": 0.01789699999790173,
+          "instructions": 55
+        },
+        {
+          "ms": 0.01917400000093039,
+          "instructions": 55
+        },
+        {
+          "ms": 0.011966999998549,
+          "instructions": 55
+        },
+        {
+          "ms": 0.014098999999987427,
+          "instructions": 55
+        },
+        {
+          "ms": 0.011487000003398862,
+          "instructions": 55
+        },
+        {
+          "ms": 0.014917000000423286,
+          "instructions": 55
+        },
+        {
+          "ms": 0.014150000002700835,
+          "instructions": 55
+        },
+        {
+          "ms": 0.015615999996953178,
+          "instructions": 55
+        },
+        {
+          "ms": 0.010472000001755077,
+          "instructions": 55
+        }
+      ],
+      "best": {
+        "ms": 0.00953000000299653,
+        "instructions": 55
+      },
+      "median": {
+        "ms": 0.014098999999987427,
+        "instructions": 55
+      },
+      "ips": 5771248.686537909,
+      "stats": {
+        "instret": 55,
+        "banner": 1
+      },
+      "meta": {
+        "exit": 0,
+        "banner": true
+      },
+      "metric": {
+        "name": "ms",
+        "value": 0.00953000000299653,
+        "digits": 4,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 56686.143828
+}

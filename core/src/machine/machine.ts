@@ -51,6 +51,13 @@ export const MAX_SYSCALL_IO = 64 * 1024;
 
 const EBADF = -9;
 const EINVAL = -22;
+/**
+ * Longest a vCPU sleeps in one `Atomics.wait` before re-checking the clock.
+ * Bounds how late a deadline shortened by another hart can be noticed when its
+ * wake notification is missed, and keeps a masked interrupt source from
+ * parking a worker forever.
+ */
+const MAX_PARK_SLICE_MS = 100;
 
 export interface MachineOptions {
   ramBytes?: number;
@@ -59,6 +66,9 @@ export interface MachineOptions {
   shared?: boolean;
   /** Control page after RAM (the `regalloc: 'memory'` register file). */
   controlPage?: boolean;
+  /** Control pages in the attached memory and which one this hart owns (SMP). */
+  controlPages?: number;
+  controlPageIndex?: number;
   harts?: number;
   uartSink?: UartSink;
   /** `false` for the interpreter-only baseline, or engine options for the JIT. */
@@ -80,6 +90,12 @@ export interface MachineOptions {
   hartId?: number;
   /** Shared SMP channel; installs the write barrier and reservation table. */
   smp?: SmpChannel;
+  /**
+   * Shared CLINT register state (`msip`/`mtimecmp`/epoch) so cross-hart IPIs
+   * and timers are real. Created once by the SMP runtime and cloned into each
+   * vCPU worker (Spike B).
+   */
+  clintState?: SharedArrayBuffer;
 }
 
 export interface BenchmarkReport {
@@ -112,6 +128,8 @@ export interface MachineStats {
 }
 
 export class Machine implements MachinePort {
+  /** Private cell for onFence; created lazily, never guest-visible. */
+  private fenceCell: Int32Array | null = null;
   readonly mem: GuestMemory;
   readonly bus: DeviceBus;
   readonly cpu: CpuState;
@@ -136,6 +154,8 @@ export class Machine implements MachinePort {
   private mmioReads = 0;
   private mmioWrites = 0;
   private entry = 0;
+  /** Private park cell for single-hart WFI (created lazily; needs SAB). */
+  private idleCell?: Int32Array;
   /** Instructions retired by the interpreter while paging forced the JIT out. */
   private directInterpInstructions = 0;
   /** Instructions between device/interrupt slices. */
@@ -147,6 +167,8 @@ export class Machine implements MachinePort {
       ramBase: opts.ramBase ?? DEFAULT_RAM_BASE,
       shared: opts.shared ?? false,
       controlPage: opts.controlPage ?? false,
+      controlPages: opts.controlPages,
+      controlPageIndex: opts.controlPageIndex,
       memory: opts.memory,
     });
     this.cpu = new CpuState({ pc: this.mem.ramBase, hartId: opts.hartId ?? 0 });
@@ -160,7 +182,14 @@ export class Machine implements MachinePort {
       throw new Error('SMP requires shared memory and a valid hart id');
     const sink = opts.uartSink ?? new StringUartSink();
     this.uart = new Uart(sink, MMIO.uart);
-    this.clint = new Clint({ harts: opts.harts ?? 1, now: opts.now });
+    this.clint = new Clint({
+      harts: opts.harts ?? 1,
+      now: opts.now,
+      shared: opts.clintState,
+      // A parked vCPU sleeps on Atomics.wait; these are the wake sources.
+      onSoftwareInterrupt: (hart) => this.wakeHart(hart),
+      onDeadlineChanged: (hart) => this.wakeHart(hart),
+    });
     this.plic = new Plic(opts.harts ?? 1);
     this.finisher = new TestFinisher({
       onFinish: (code, failed) => {
@@ -294,10 +323,14 @@ export class Machine implements MachinePort {
 
   /**
    * The execution tier. Compiled code addresses guest RAM physically, so an
-   * active MMU forces the interpreter; the semantics stay exact.
+   * active MMU forces the interpreter; the semantics stay exact. SMP no longer
+   * forces the interpreter: with shared guest RAM the engine emits Wasm
+   * atomics for the A extension and each hart owns its control page (Spike B),
+   * while `jit: false` machines step the interpreter through the engine's own
+   * fallback exactly as before.
    */
   private runner(): { run(cpu: CpuState, budget: number): StopReason } {
-    return this.mmuActive || this.smp ? this.interp : this.engine;
+    return this.mmuActive ? this.interp : this.engine;
   }
 
   private nowNs(): bigint {
@@ -518,12 +551,105 @@ export class Machine implements MachinePort {
     }
   }
 
+  /**
+   * WFI: park the vCPU on `Atomics.wait` instead of spinning or stopping
+   * (ROADMAP §5 Spike B: "Atomics.wait for idle (no spin)").
+   *
+   * The wait is sliced at `MAX_PARK_SLICE_MS` so a deadline shortened by
+   * another hart is noticed even if its wake notification is missed, and it
+   * returns `false` (vCPU stops with reason `idle`) exactly when there is no
+   * wake source at all: no armed timer and no SMP channel to be notified on.
+   * `Atomics.wait` is unavailable on a non-isolated browser main thread, which
+   * falls back to the same stop.
+   */
+  /**
+   * A real fence. On a single-threaded machine there is nothing to order
+   * against, so this is free. With shared memory it becomes a sequentially
+   * consistent RMW on a private cell: on x86 that is a LOCK-prefixed add (a
+   * full hardware fence) and on ARM a release+acquire pair - either way the
+   * guest's prior accesses are ordered before its subsequent ones, which is
+   * what FENCE RW,RW promises under RVWMO.
+   */
+  onFence(): void {
+    if (!this.mem.shared) return;
+    if (!this.fenceCell) this.fenceCell = new Int32Array(new SharedArrayBuffer(16));
+    Atomics.add(this.fenceCell, 0, 0);
+  }
+
   onIdle(cpu: CpuState): boolean {
-    // WFI: with a CLINT timer armed, advance to the deadline instead of burning
-    // host time. That is the "no spin" property the SMP spike measures.
     this.refreshInterruptState();
-    if (cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) return true;
-    return false;
+    if (cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) {
+      this.deliverInterrupts();
+      return true;
+    }
+    const park = this.parkCell(cpu.hartId);
+    if (!park) return false;
+    let expected = park.expected;
+    for (;;) {
+      const slice = this.parkSliceMs(cpu.hartId);
+      if (slice === null) return false;
+      if (slice > 0) {
+        let verdict: 'ok' | 'timed-out' | 'not-equal';
+        try {
+          verdict = Atomics.wait(park.cell, 0, expected, slice);
+        } catch {
+          return false; // Atomics.wait blocked (main thread without SAB)
+        }
+        expected = Atomics.load(park.cell, 0);
+        if (verdict === 'not-equal') {
+          // A notification flipped the gate: an IPI, or another hart moving
+          // our deadline. Recompute and keep sleeping unless an interrupt is
+          // actually taken - the guest only resumes past WFI when the trap is
+          // delivered (or its own deadline fires with the source masked).
+          this.clint.tick(this.nowNs());
+          this.refreshInterruptState();
+          if (cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) {
+            this.deliverInterrupts();
+            return true;
+          }
+          continue;
+        }
+      }
+      this.clint.tick(this.nowNs());
+      this.refreshInterruptState();
+      if (cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) {
+        this.deliverInterrupts();
+        return true;
+      }
+      if (slice === 0) return true; // deadline passed but the source is masked
+    }
+  }
+
+  /** Wake a parked vCPU (IPI or a changed timer deadline). */
+  private wakeHart(hart: number): void {
+    if (!this.smp || hart === this.cpu.hartId) return;
+    try {
+      this.smp.wake(hart);
+    } catch {
+      /* A malformed hart id is not worth crashing the writer. */
+    }
+  }
+
+  /**
+   * The cell this vCPU parks on: the channel gate when SMP can notify it, a
+   * private SharedArrayBuffer otherwise (timer deadlines only). Returns null
+   * when no cell can exist here.
+   */
+  private parkCell(hart: number): { cell: Int32Array; expected: number } | null {
+    if (this.smp) return this.smp.gateCell(hart);
+    try {
+      if (!this.idleCell) this.idleCell = new Int32Array(new SharedArrayBuffer(4));
+    } catch {
+      return null; // SharedArrayBuffer unavailable (no cross-origin isolation)
+    }
+    return { cell: this.idleCell, expected: Atomics.load(this.idleCell, 0) };
+  }
+
+  /** How long to sleep before re-checking; null when there is nothing to wait for. */
+  private parkSliceMs(hart: number): number | null {
+    const until = this.clint.timeUntilDeadlineNs(hart);
+    if (until === null) return this.smp ? MAX_PARK_SLICE_MS : null;
+    return Math.min(MAX_PARK_SLICE_MS, Math.ceil(Number(until) / 1e6));
   }
 
   private trap(cpu: CpuState, cause: number, tval: number): void {

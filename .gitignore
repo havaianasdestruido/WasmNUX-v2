@@ -29,3 +29,8 @@ images/
 
 # Throwaway probes and bisect scripts used while developing (not part of the build)
 .scratch/
+
+# Phase-0 benchmark toolchain and upstream sources (rebuilt via
+# benchmarks/workloads/build.mjs - see benchmarks/workloads/README.md)
+tools/
+benchmarks/workloads/.gen/

@@ -246,9 +246,13 @@ describe('CodeRabbit correctness regressions', () => {
     expect(cpu.instret).toBe(1);
   });
 
-  it('records the old address for aliased LR and traps misaligned compiled atomics', () => {
+  it('records the old address for aliased LR and traps misaligned atomics', () => {
+    // LR/SC are interpreter slow-path (mixed reservation mechanisms between
+    // the tiers committed stale SCs - see encoding.ts), so the region that
+    // compiles here is the `nop` prefix; the pair itself runs in the
+    // interpreter with the same architectural semantics this test pins down.
     for (const optimize of [false, true]) {
-      const a = compiled('lr.w t0, (t0)\nsc.w t1,t2,(t0)\necall', optimize);
+      const a = compiled('nop\nlr.w t0, (t0)\nsc.w t1,t2,(t0)\necall', optimize);
       const first = BASE + 0x100;
       const second = BASE + 0x200;
       a.mem.writeU32(first, second);
@@ -258,12 +262,13 @@ describe('CodeRabbit correctness regressions', () => {
       a.run(100);
       expect(a.cpu.reg(6)).toBe(1);
       expect(a.mem.readU32(second)).toBe(second);
-      const b = compiled('lr.w t0, (t1)\necall', optimize);
+      const b = compiled('nop\nlr.w t0, (t1)\necall', optimize);
       b.cpu.setReg(6, BASE + 0x102);
       b.run(100);
       expect(b.cpu.stop).toBe('trap');
       expect(b.cpu.cause).toBe(CAUSE.STORE_ADDRESS_MISALIGNED);
-      expect(b.cpu.instret).toBe(0);
+      // Only the nop retired; the faulting LR did not.
+      expect(b.cpu.instret).toBe(1);
     }
   });
 

@@ -20,6 +20,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { startRelay } from '@wasmnux/relay';
 import type { BenchReport } from './types.ts';
 
 export interface BrowserRunOptions {
@@ -34,24 +35,42 @@ export interface BrowserRunOptions {
 }
 
 const ENTRY = fileURLToPath(new URL('./browser-entry.ts', import.meta.url));
+const WORKER_ENTRY = fileURLToPath(new URL('./storage-worker-entry.ts', import.meta.url));
 
-/** Bundle the browser entry point into a single ESM file. */
-export async function bundleEntry(): Promise<{ code: string; bytes: number }> {
+/** Bundle one entry point into a single ESM file. */
+async function bundle(entry: string): Promise<{ code: string; bytes: number }> {
   const result = await build({
-    entryPoints: [ENTRY],
+    entryPoints: [entry],
     bundle: true,
     format: 'esm',
     platform: 'browser',
     target: 'es2022',
     write: false,
     sourcemap: 'inline',
-    // Nothing Node-only is reachable from the entry point; if that ever changes
-    // it should fail the bundle, not silently ship a broken page.
+    // Nothing Node-only runs in the page; the one module that is merely
+    // *reachable* (core's root re-exports runSmp, which imports
+    // node:worker_threads) is aliased to a stub that throws on construction.
     external: [],
+    alias: {
+      'node:worker_threads': fileURLToPath(new URL('./worker-stub.ts', import.meta.url)),
+    },
   });
   const code = result.outputFiles?.[0]?.text ?? '';
-  if (!code) throw new Error('esbuild produced no output for the browser entry point');
+  if (!code) throw new Error(`esbuild produced no output for ${entry}`);
   return { code, bytes: code.length };
+}
+
+/** Bundle the browser entry point into a single ESM file. */
+export function bundleEntry(): Promise<{ code: string; bytes: number }> {
+  return bundle(ENTRY);
+}
+
+/**
+ * Bundle the storage worker (Spike C): sync access handles only exist in
+ * workers, so the block-device measurements run there.
+ */
+export function bundleStorageWorker(): Promise<{ code: string; bytes: number }> {
+  return bundle(WORKER_ENTRY);
 }
 
 const PAGE = `<!doctype html>
@@ -99,6 +118,7 @@ interface Served {
  */
 export async function serveBundle(opts: {
   code: string;
+  workerCode?: string;
   port: number;
   query: string;
   timeoutMs: number;
@@ -133,6 +153,10 @@ export async function serveBundle(opts: {
     }
     if (req.method === 'GET' && path === '/bench.js') {
       send(200, opts.code, 'text/javascript; charset=utf-8');
+      return;
+    }
+    if (req.method === 'GET' && path === '/storage-worker.js') {
+      send(200, opts.workerCode ?? '// storage worker not bundled', 'text/javascript; charset=utf-8');
       return;
     }
     const chunks: Buffer[] = [];
@@ -240,36 +264,62 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
     );
   }
 
-  const { code, bytes } = await bundleEntry();
-  process.stdout.write(`bundled browser entry (${(bytes / 1024).toFixed(0)} KiB) with esbuild\n`);
+  const [{ code, bytes }, worker] = await Promise.all([bundleEntry(), bundleStorageWorker()]);
+  process.stdout.write(
+    `bundled browser entry (${(bytes / 1024).toFixed(0)} KiB) + storage worker (${(worker.bytes / 1024).toFixed(0)} KiB) with esbuild\n`,
+  );
 
+  // Spike E: the network suite needs a relay endpoint on this host; start
+  // one for the run (closed in the finally below) and hand the page its URL.
+  const needsRelay = opts.suites.includes('network');
+  const relay = needsRelay ? await startRelay() : null;
   const query = new URLSearchParams({
     suites: opts.suites.join(','),
     reps: String(opts.reps ?? 5),
     scale: String(opts.scale ?? 1),
+    ...(relay ? { relay: relay.url } : {}),
   }).toString();
-  const served = await serveBundle({
-    code,
-    port: opts.port ?? 0,
-    query,
-    timeoutMs: opts.timeoutMs ?? 20 * 60_000,
-  });
 
-  // The page can report an error before navigation completes. Mark the promise
-  // handled immediately, while still propagating the error when awaited below.
-  void served.done.catch(() => {});
   const { chromium } = await import('playwright-core');
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+  let served: Awaited<ReturnType<typeof serveBundle>> | undefined;
   try {
+    // Inside the try: a failed listen must still close the relay, or the
+    // open server handle keeps the process alive forever (measured).
+    served = await serveBundle({
+      code,
+      workerCode: worker.code,
+      port: opts.port ?? 0,
+      query,
+      timeoutMs: opts.timeoutMs ?? 20 * 60_000,
+    });
+    // The page can report an error before navigation completes. Mark the
+    // promise handled immediately, while still propagating it when awaited.
+    void served.done.catch(() => {});
     browser = await chromium.launch({
       executablePath,
       headless: opts.headless ?? true,
+      // Spike F: glyph rasterisation needs a fontconfig-visible font; the
+      // @sparticuz recipe extracts one to /tmp/fonts (fonts.conf included).
+      env: {
+        ...process.env,
+        ...(existsSync('/tmp/fonts/fonts.conf') ? { FONTCONFIG_PATH: '/tmp/fonts' } : {}),
+      },
       args: [
         // Cross-origin isolation is set by response headers; these flags make the
         // measurement representative of a shipped PWA rather than a bare tab.
         '--enable-features=SharedArrayBuffer,WebAssemblyGC',
         '--enable-unsafe-swiftshader',
         '--use-gl=swiftshader',
+        // Spike D: WebGPU in headless must fall back to SwiftShader Dawn.
+        '--enable-unsafe-webgpu',
+        '--use-webgpu-adapter=swiftshader',
+        // Spike E: mDNS-suffixed ICE candidates (default) cannot resolve in
+        // this sandbox, and the only reachable host address here is
+        // link-local - checks against it stall. Loopback candidates make
+        // the in-page peer connection connect deterministically.
+        '--disable-features=WebRtcHideLocalIpsWithMdns',
+        '--allow-loopback-in-peer-connection',
         '--no-sandbox',
       ],
     });
@@ -283,6 +333,7 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
     return await served.done;
   } finally {
     await browser?.close();
-    served.close();
+    served?.close();
+    await relay?.close();
   }
 }

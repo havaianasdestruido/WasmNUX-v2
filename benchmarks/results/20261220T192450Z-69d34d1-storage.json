@@ -1,0 +1,897 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-20T19:24:11.418Z",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platform": "browser",
+    "arch": "unknown",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": true,
+      "isWorker": false,
+      "isNode": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+    },
+    "git": {
+      "commit": "69d34d1e8f2ddbec63d18a09376e366ca5fe6460",
+      "branch": "arena/c873613f-wasmnux-v2",
+      "dirty": true,
+      "describe": "69d34d1-dirty"
+    }
+  },
+  "results": [
+    {
+      "suite": "storage",
+      "case": "opfs-sync-write",
+      "variant": "4 KiB",
+      "samples": [
+        {
+          "ms": 1978.2900000009686,
+          "instructions": 0
+        },
+        {
+          "ms": 2021.070000000298,
+          "instructions": 0
+        },
+        {
+          "ms": 2050.949999999255,
+          "instructions": 0
+        },
+        {
+          "ms": 2033.5099999997765,
+          "instructions": 0
+        },
+        {
+          "ms": 1969.714999999851,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 1969.714999999851,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 2021.070000000298,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 4096,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 8.123002566361738,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-write",
+      "variant": "16 KiB",
+      "samples": [
+        {
+          "ms": 522.304999999702,
+          "instructions": 0
+        },
+        {
+          "ms": 535.7449999991804,
+          "instructions": 0
+        },
+        {
+          "ms": 535.6749999988824,
+          "instructions": 0
+        },
+        {
+          "ms": 580.3350000008941,
+          "instructions": 0
+        },
+        {
+          "ms": 593.695000000298,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 522.304999999702,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 535.7449999991804,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 16384,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 30.633442145890104,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-write",
+      "variant": "64 KiB",
+      "samples": [
+        {
+          "ms": 177.00500000081956,
+          "instructions": 0
+        },
+        {
+          "ms": 195.8449999988079,
+          "instructions": 0
+        },
+        {
+          "ms": 183.54000000096858,
+          "instructions": 0
+        },
+        {
+          "ms": 165.00500000081956,
+          "instructions": 0
+        },
+        {
+          "ms": 164.50999999977648,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 164.50999999977648,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 177.00500000081956,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 65536,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 97.25852531774203,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-write",
+      "variant": "256 KiB",
+      "samples": [
+        {
+          "ms": 89.38499999977648,
+          "instructions": 0
+        },
+        {
+          "ms": 88.98000000044703,
+          "instructions": 0
+        },
+        {
+          "ms": 84.67000000178814,
+          "instructions": 0
+        },
+        {
+          "ms": 90.0800000000745,
+          "instructions": 0
+        },
+        {
+          "ms": 92.81000000052154,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 84.67000000178814,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 89.38499999977648,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 262144,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 188.96893822678751,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-write",
+      "variant": "1 MiB",
+      "samples": [
+        {
+          "ms": 64.71000000089407,
+          "instructions": 0
+        },
+        {
+          "ms": 60.15000000037253,
+          "instructions": 0
+        },
+        {
+          "ms": 49.59999999962747,
+          "instructions": 0
+        },
+        {
+          "ms": 61.54999999888241,
+          "instructions": 0
+        },
+        {
+          "ms": 51.024999998509884,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 49.59999999962747,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 60.15000000037253,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 1048576,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 322.58064516371314,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-write",
+      "variant": "4 MiB",
+      "samples": [
+        {
+          "ms": 50.834999999031425,
+          "instructions": 0
+        },
+        {
+          "ms": 52.419999999925494,
+          "instructions": 0
+        },
+        {
+          "ms": 54.92500000074506,
+          "instructions": 0
+        },
+        {
+          "ms": 55.669999999925494,
+          "instructions": 0
+        },
+        {
+          "ms": 56.21000000089407,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 50.834999999031425,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 54.92500000074506,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 4194304,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 314.7437788984922,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-read",
+      "variant": "4 KiB",
+      "samples": [
+        {
+          "ms": 1598.844999998808,
+          "instructions": 0
+        },
+        {
+          "ms": 1595.3849999997765,
+          "instructions": 0
+        },
+        {
+          "ms": 1666.589999999851,
+          "instructions": 0
+        },
+        {
+          "ms": 1667.8850000016391,
+          "instructions": 0
+        },
+        {
+          "ms": 1671.25,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 1595.3849999997765,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 1666.589999999851,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 4096,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 10.02892718685599,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-read",
+      "variant": "16 KiB",
+      "samples": [
+        {
+          "ms": 429.7199999988079,
+          "instructions": 0
+        },
+        {
+          "ms": 415.73499999940395,
+          "instructions": 0
+        },
+        {
+          "ms": 435.285000000149,
+          "instructions": 0
+        },
+        {
+          "ms": 419.24499999918044,
+          "instructions": 0
+        },
+        {
+          "ms": 419.3650000002235,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 415.73499999940395,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 419.3650000002235,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 16384,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 38.48605481862951,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-read",
+      "variant": "64 KiB",
+      "samples": [
+        {
+          "ms": 119.78999999910593,
+          "instructions": 0
+        },
+        {
+          "ms": 121.47000000067055,
+          "instructions": 0
+        },
+        {
+          "ms": 121.68500000052154,
+          "instructions": 0
+        },
+        {
+          "ms": 124.76500000059605,
+          "instructions": 0
+        },
+        {
+          "ms": 123.12000000104308,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 119.78999999910593,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 121.68500000052154,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 65536,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 133.56707571683293,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-read",
+      "variant": "256 KiB",
+      "samples": [
+        {
+          "ms": 41.31499999947846,
+          "instructions": 0
+        },
+        {
+          "ms": 39.1399999987334,
+          "instructions": 0
+        },
+        {
+          "ms": 40.269999999552965,
+          "instructions": 0
+        },
+        {
+          "ms": 39.07499999925494,
+          "instructions": 0
+        },
+        {
+          "ms": 39.38499999977648,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 39.07499999925494,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 39.38499999977648,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 262144,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 409.46896993743,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-read",
+      "variant": "1 MiB",
+      "samples": [
+        {
+          "ms": 21.490000000223517,
+          "instructions": 0
+        },
+        {
+          "ms": 21.47499999962747,
+          "instructions": 0
+        },
+        {
+          "ms": 21.355000000447035,
+          "instructions": 0
+        },
+        {
+          "ms": 20.33999999985099,
+          "instructions": 0
+        },
+        {
+          "ms": 19.97499999962747,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 19.97499999962747,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 21.355000000447035,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 1048576,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 801.0012515793941,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-read",
+      "variant": "4 MiB",
+      "samples": [
+        {
+          "ms": 22.549999998882413,
+          "instructions": 0
+        },
+        {
+          "ms": 23.480000000447035,
+          "instructions": 0
+        },
+        {
+          "ms": 18.494999999180436,
+          "instructions": 0
+        },
+        {
+          "ms": 22.175000000745058,
+          "instructions": 0
+        },
+        {
+          "ms": 19.02500000037253,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 18.494999999180436,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 22.175000000745058,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "chunkBytes": 4194304,
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 865.0986753559882,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-random4k",
+      "variant": "random read",
+      "samples": [
+        {
+          "ms": 1311.7200000006706,
+          "instructions": 0
+        },
+        {
+          "ms": 1325.105000000447,
+          "instructions": 0
+        },
+        {
+          "ms": 1411.9049999993294,
+          "instructions": 0
+        },
+        {
+          "ms": 1402.4749999996275,
+          "instructions": 0
+        },
+        {
+          "ms": 1383.7949999999255,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 1311.7200000006706,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 1383.7949999999255,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {},
+      "metric": {
+        "name": "IOPS",
+        "value": 3122.6176318100706,
+        "digits": 0,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "opfs-sync-random4k",
+      "variant": "random write",
+      "samples": [
+        {
+          "ms": 1853.1749999988824,
+          "instructions": 0
+        },
+        {
+          "ms": 2049.425000000745,
+          "instructions": 0
+        },
+        {
+          "ms": 2002.890000000596,
+          "instructions": 0
+        },
+        {
+          "ms": 1928.5250000003725,
+          "instructions": 0
+        },
+        {
+          "ms": 2099.960000000894,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 1853.1749999988824,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 2002.890000000596,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {},
+      "metric": {
+        "name": "IOPS",
+        "value": 2210.2607686821107,
+        "digits": 0,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "async-writable-baseline",
+      "variant": "write 1 MiB chunks",
+      "samples": [
+        {
+          "ms": 68.79000000096858,
+          "instructions": 0
+        },
+        {
+          "ms": 71.49499999918044,
+          "instructions": 0
+        },
+        {
+          "ms": 78.28500000014901,
+          "instructions": 0
+        },
+        {
+          "ms": 76.9199999999255,
+          "instructions": 0
+        },
+        {
+          "ms": 81.18999999947846,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 68.79000000096858,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 76.9199999999255,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "totalBytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 232.59194650057736,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "async-writable-baseline",
+      "variant": "read whole file",
+      "samples": [
+        {
+          "ms": 15.049999998882413,
+          "instructions": 0
+        },
+        {
+          "ms": 17.49500000104308,
+          "instructions": 0
+        },
+        {
+          "ms": 28.125,
+          "instructions": 0
+        },
+        {
+          "ms": 21.990000000223517,
+          "instructions": 0
+        },
+        {
+          "ms": 23.550000000745058,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 15.049999998882413,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 21.990000000223517,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "bytes": 16777216
+      },
+      "metric": {
+        "name": "MB/s",
+        "value": 1063.1229236669856,
+        "digits": 1,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "durability-probe",
+      "variant": "storage.persist()",
+      "samples": [
+        {
+          "ms": 0.32499999925494194,
+          "instructions": 0
+        },
+        {
+          "ms": 0.3399999998509884,
+          "instructions": 0
+        },
+        {
+          "ms": 0.30000000074505806,
+          "instructions": 0
+        },
+        {
+          "ms": 0.27999999932944775,
+          "instructions": 0
+        },
+        {
+          "ms": 0.25500000081956387,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 0.25500000081956387,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 0.30000000074505806,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "granted": 0,
+        "quotaMB": 10352,
+        "usageMB": 112
+      },
+      "metric": {
+        "name": "ms",
+        "value": 0.25500000081956387,
+        "digits": 3,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "storage",
+      "case": "durability-probe",
+      "variant": "storageBuckets",
+      "samples": [
+        {
+          "ms": 0.005000000819563866,
+          "instructions": 0
+        },
+        {
+          "ms": 0,
+          "instructions": 0
+        },
+        {
+          "ms": 0.004999998956918716,
+          "instructions": 0
+        },
+        {
+          "ms": 0,
+          "instructions": 0
+        },
+        {
+          "ms": 0,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 0,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 0,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "available": 1,
+        "methodCount": 1,
+        "granted": 0,
+        "persisted": 0
+      },
+      "metric": {
+        "name": "ms",
+        "value": 0,
+        "digits": 3,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 59790.484999999404
+}

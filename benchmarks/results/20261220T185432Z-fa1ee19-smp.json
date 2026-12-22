@@ -1,0 +1,3040 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-20T18:54:32.479Z",
+    "runtime": "node 22.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": null,
+      "isWorker": false,
+      "isNode": true,
+      "userAgent": "Node.js/22"
+    },
+    "git": {
+      "commit": "fa1ee1972dd3294ad63ef5719819ea58e2e8f433",
+      "branch": "arena/c873613f-wasmnux-v2",
+      "dirty": false,
+      "describe": "fa1ee19"
+    }
+  },
+  "results": [
+    {
+      "suite": "smp",
+      "case": "worker startup x2",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 219.507836,
+          "instructions": 6
+        },
+        {
+          "ms": 200.2165540000001,
+          "instructions": 6
+        },
+        {
+          "ms": 207.30401200000006,
+          "instructions": 6
+        },
+        {
+          "ms": 212.697995,
+          "instructions": 6
+        },
+        {
+          "ms": 192.300835,
+          "instructions": 6
+        }
+      ],
+      "best": {
+        "ms": 192.300835,
+        "instructions": 6
+      },
+      "median": {
+        "ms": 207.30401200000006,
+        "instructions": 6
+      },
+      "ips": 31.201112569271995,
+      "stats": {
+        "harts": 2,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "interpreter",
+        "harts": 2,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 192.300835,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "worker startup x2",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 212.73272700000007,
+          "instructions": 6
+        },
+        {
+          "ms": 196.14557100000002,
+          "instructions": 6
+        },
+        {
+          "ms": 191.9292650000002,
+          "instructions": 6
+        },
+        {
+          "ms": 197.66925100000026,
+          "instructions": 6
+        },
+        {
+          "ms": 214.46576700000014,
+          "instructions": 6
+        }
+      ],
+      "best": {
+        "ms": 191.9292650000002,
+        "instructions": 6
+      },
+      "median": {
+        "ms": 197.66925100000026,
+        "instructions": 6
+      },
+      "ips": 31.261517101104896,
+      "stats": {
+        "harts": 2,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "harts": 2,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 191.9292650000002,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "worker startup x2",
+      "variant": "jit memory/inline",
+      "samples": [
+        {
+          "ms": 195.9904720000004,
+          "instructions": 6
+        },
+        {
+          "ms": 195.13831400000072,
+          "instructions": 6
+        },
+        {
+          "ms": 179.2779559999999,
+          "instructions": 6
+        },
+        {
+          "ms": 203.79660499999954,
+          "instructions": 6
+        },
+        {
+          "ms": 179.3565639999997,
+          "instructions": 6
+        }
+      ],
+      "best": {
+        "ms": 179.2779559999999,
+        "instructions": 6
+      },
+      "median": {
+        "ms": 195.13831400000072,
+        "instructions": 6
+      },
+      "ips": 33.46758371118423,
+      "stats": {
+        "harts": 2,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit memory/inline",
+        "harts": 2,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 179.2779559999999,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "amo-counter x2",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 212.25088899999992,
+          "instructions": 6154
+        },
+        {
+          "ms": 217.36774500000047,
+          "instructions": 6154
+        },
+        {
+          "ms": 204.4744839999994,
+          "instructions": 6154
+        },
+        {
+          "ms": 204.03713599999992,
+          "instructions": 6154
+        },
+        {
+          "ms": 199.59236899999996,
+          "instructions": 6154
+        }
+      ],
+      "best": {
+        "ms": 199.59236899999996,
+        "instructions": 6154
+      },
+      "median": {
+        "ms": 204.4744839999994,
+        "instructions": 6154
+      },
+      "ips": 30832.842111313388,
+      "stats": {
+        "harts": 2,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 2048,
+        "exitCode": 2026
+      },
+      "meta": {
+        "tier": "interpreter",
+        "harts": 2,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 199.59236899999996,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "amo-counter x2",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 196.73304899999948,
+          "instructions": 6154
+        },
+        {
+          "ms": 215.25804199999948,
+          "instructions": 6154
+        },
+        {
+          "ms": 237.9699529999998,
+          "instructions": 6154
+        },
+        {
+          "ms": 219.42716800000017,
+          "instructions": 6154
+        },
+        {
+          "ms": 282.93707799999993,
+          "instructions": 6154
+        }
+      ],
+      "best": {
+        "ms": 196.73304899999948,
+        "instructions": 6154
+      },
+      "median": {
+        "ms": 219.42716800000017,
+        "instructions": 6154
+      },
+      "ips": 31280.966930980754,
+      "stats": {
+        "harts": 2,
+        "jitInstructions": 5896,
+        "regionsCompiled": 2,
+        "cells": 2048,
+        "exitCode": 2047
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "harts": 2,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 196.73304899999948,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "amo-counter x2",
+      "variant": "jit memory/inline",
+      "samples": [
+        {
+          "ms": 219.7794410000006,
+          "instructions": 6154
+        },
+        {
+          "ms": 218.30361400000038,
+          "instructions": 6154
+        },
+        {
+          "ms": 195.43510400000014,
+          "instructions": 6154
+        },
+        {
+          "ms": 224.91594499999883,
+          "instructions": 6154
+        },
+        {
+          "ms": 220.18415899999854,
+          "instructions": 6154
+        }
+      ],
+      "best": {
+        "ms": 195.43510400000014,
+        "instructions": 6154
+      },
+      "median": {
+        "ms": 219.7794410000006,
+        "instructions": 6154
+      },
+      "ips": 31488.71351177522,
+      "stats": {
+        "harts": 2,
+        "jitInstructions": 5896,
+        "regionsCompiled": 2,
+        "cells": 2048,
+        "exitCode": 1065
+      },
+      "meta": {
+        "tier": "jit memory/inline",
+        "harts": 2,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 195.43510400000014,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-spinlock x2",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 230.52057699999932,
+          "instructions": 22088
+        },
+        {
+          "ms": 212.72192900000118,
+          "instructions": 14213
+        },
+        {
+          "ms": 222.4982119999986,
+          "instructions": 14765
+        },
+        {
+          "ms": 229.87862399999904,
+          "instructions": 14105
+        },
+        {
+          "ms": 227.06934100000035,
+          "instructions": 14540
+        }
+      ],
+      "best": {
+        "ms": 212.72192900000118,
+        "instructions": 14213
+      },
+      "median": {
+        "ms": 227.06934100000035,
+        "instructions": 14540
+      },
+      "ips": 66814.92625990581,
+      "stats": {
+        "harts": 2,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "interpreter",
+        "harts": 2,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 212.72192900000118,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-spinlock x2",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 242.26921000000038,
+          "instructions": 13739
+        },
+        {
+          "ms": 238.0755140000001,
+          "instructions": 20198
+        },
+        {
+          "ms": 233.43248500000118,
+          "instructions": 39092
+        },
+        {
+          "ms": 242.63466300000073,
+          "instructions": 13856
+        },
+        {
+          "ms": 228.46577200000138,
+          "instructions": 15509
+        }
+      ],
+      "best": {
+        "ms": 228.46577200000138,
+        "instructions": 15509
+      },
+      "median": {
+        "ms": 238.0755140000001,
+        "instructions": 20198
+      },
+      "ips": 67883.25386439027,
+      "stats": {
+        "harts": 2,
+        "jitInstructions": 64,
+        "regionsCompiled": 2,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "harts": 2,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 228.46577200000138,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-spinlock x2",
+      "variant": "jit memory/inline",
+      "samples": [
+        {
+          "ms": 229.32855000000018,
+          "instructions": 15011
+        },
+        {
+          "ms": 233.07156299999951,
+          "instructions": 14435
+        },
+        {
+          "ms": 227.24713300000076,
+          "instructions": 14687
+        },
+        {
+          "ms": 222.3269020000007,
+          "instructions": 14876
+        },
+        {
+          "ms": 226.20774999999958,
+          "instructions": 13421
+        }
+      ],
+      "best": {
+        "ms": 222.3269020000007,
+        "instructions": 14876
+      },
+      "median": {
+        "ms": 227.24713300000076,
+        "instructions": 14687
+      },
+      "ips": 66910.48121562884,
+      "stats": {
+        "harts": 2,
+        "jitInstructions": 64,
+        "regionsCompiled": 2,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit memory/inline",
+        "harts": 2,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 222.3269020000007,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "worker startup x4",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 390.7430540000005,
+          "instructions": 12
+        },
+        {
+          "ms": 406.6075929999988,
+          "instructions": 12
+        },
+        {
+          "ms": 396.95222300000023,
+          "instructions": 12
+        },
+        {
+          "ms": 388.5311470000015,
+          "instructions": 12
+        },
+        {
+          "ms": 404.7015480000009,
+          "instructions": 12
+        }
+      ],
+      "best": {
+        "ms": 388.5311470000015,
+        "instructions": 12
+      },
+      "median": {
+        "ms": 396.95222300000023,
+        "instructions": 12
+      },
+      "ips": 30.885554717187073,
+      "stats": {
+        "harts": 4,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "interpreter",
+        "harts": 4,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 388.5311470000015,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "worker startup x4",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 420.6504449999993,
+          "instructions": 12
+        },
+        {
+          "ms": 408.9003890000022,
+          "instructions": 12
+        },
+        {
+          "ms": 398.52139499999976,
+          "instructions": 12
+        },
+        {
+          "ms": 404.2794729999987,
+          "instructions": 12
+        },
+        {
+          "ms": 411.251185000001,
+          "instructions": 12
+        }
+      ],
+      "best": {
+        "ms": 398.52139499999976,
+        "instructions": 12
+      },
+      "median": {
+        "ms": 408.9003890000022,
+        "instructions": 12
+      },
+      "ips": 30.111306822059095,
+      "stats": {
+        "harts": 4,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "harts": 4,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 398.52139499999976,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "worker startup x4",
+      "variant": "jit memory/inline",
+      "samples": [
+        {
+          "ms": 431.4209200000005,
+          "instructions": 12
+        },
+        {
+          "ms": 439.9298090000011,
+          "instructions": 12
+        },
+        {
+          "ms": 440.84524800000145,
+          "instructions": 12
+        },
+        {
+          "ms": 413.3026400000017,
+          "instructions": 12
+        },
+        {
+          "ms": 437.4350239999985,
+          "instructions": 12
+        }
+      ],
+      "best": {
+        "ms": 413.3026400000017,
+        "instructions": 12
+      },
+      "median": {
+        "ms": 437.4350239999985,
+        "instructions": 12
+      },
+      "ips": 29.034414103911725,
+      "stats": {
+        "harts": 4,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit memory/inline",
+        "harts": 4,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 413.3026400000017,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "amo-counter x4",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 489.42552200000137,
+          "instructions": 12308
+        },
+        {
+          "ms": 476.1241889999983,
+          "instructions": 12308
+        },
+        {
+          "ms": 455.2749169999988,
+          "instructions": 12308
+        },
+        {
+          "ms": 473.1525959999999,
+          "instructions": 12308
+        },
+        {
+          "ms": 478.7044100000021,
+          "instructions": 12308
+        }
+      ],
+      "best": {
+        "ms": 455.2749169999988,
+        "instructions": 12308
+      },
+      "median": {
+        "ms": 476.1241889999983,
+        "instructions": 12308
+      },
+      "ips": 27034.215021338485,
+      "stats": {
+        "harts": 4,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 4096,
+        "exitCode": 3477
+      },
+      "meta": {
+        "tier": "interpreter",
+        "harts": 4,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 455.2749169999988,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "amo-counter x4",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 429.70326900000146,
+          "instructions": 12308
+        },
+        {
+          "ms": 434.79840200000035,
+          "instructions": 12308
+        },
+        {
+          "ms": 421.8569900000002,
+          "instructions": 12308
+        },
+        {
+          "ms": 441.09667999999874,
+          "instructions": 12308
+        },
+        {
+          "ms": 448.08629400000063,
+          "instructions": 12308
+        }
+      ],
+      "best": {
+        "ms": 421.8569900000002,
+        "instructions": 12308
+      },
+      "median": {
+        "ms": 434.79840200000035,
+        "instructions": 12308
+      },
+      "ips": 29175.764042691324,
+      "stats": {
+        "harts": 4,
+        "jitInstructions": 11792,
+        "regionsCompiled": 4,
+        "cells": 4096,
+        "exitCode": 3073
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "harts": 4,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 421.8569900000002,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "amo-counter x4",
+      "variant": "jit memory/inline",
+      "samples": [
+        {
+          "ms": 443.795388999999,
+          "instructions": 12308
+        },
+        {
+          "ms": 429.46064599999954,
+          "instructions": 12308
+        },
+        {
+          "ms": 432.794249999999,
+          "instructions": 12308
+        },
+        {
+          "ms": 436.8150109999988,
+          "instructions": 12308
+        },
+        {
+          "ms": 451.35236200000145,
+          "instructions": 12308
+        }
+      ],
+      "best": {
+        "ms": 429.46064599999954,
+        "instructions": 12308
+      },
+      "median": {
+        "ms": 436.8150109999988,
+        "instructions": 12308
+      },
+      "ips": 28659.20338600714,
+      "stats": {
+        "harts": 4,
+        "jitInstructions": 11792,
+        "regionsCompiled": 4,
+        "cells": 4096,
+        "exitCode": 1078
+      },
+      "meta": {
+        "tier": "jit memory/inline",
+        "harts": 4,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 429.46064599999954,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-spinlock x4",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 481.51650399999926,
+          "instructions": 33934
+        },
+        {
+          "ms": 516.1760839999988,
+          "instructions": 86584
+        },
+        {
+          "ms": 479.4036950000009,
+          "instructions": 33073
+        },
+        {
+          "ms": 470.5442999999941,
+          "instructions": 33283
+        },
+        {
+          "ms": 486.35707200000616,
+          "instructions": 35767
+        }
+      ],
+      "best": {
+        "ms": 470.5442999999941,
+        "instructions": 33283
+      },
+      "median": {
+        "ms": 481.51650399999926,
+        "instructions": 33934
+      },
+      "ips": 70732.97880773482,
+      "stats": {
+        "harts": 4,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "interpreter",
+        "harts": 4,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 470.5442999999941,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-spinlock x4",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 537.954859000005,
+          "instructions": 69889
+        },
+        {
+          "ms": 529.9174300000013,
+          "instructions": 79381
+        },
+        {
+          "ms": 522.5253139999986,
+          "instructions": 54091
+        },
+        {
+          "ms": 507.6666419999965,
+          "instructions": 36193
+        },
+        {
+          "ms": 522.0943130000014,
+          "instructions": 41923
+        }
+      ],
+      "best": {
+        "ms": 507.6666419999965,
+        "instructions": 36193
+      },
+      "median": {
+        "ms": 522.5253139999986,
+        "instructions": 54091
+      },
+      "ips": 71292.84653688206,
+      "stats": {
+        "harts": 4,
+        "jitInstructions": 128,
+        "regionsCompiled": 4,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "harts": 4,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 507.6666419999965,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-spinlock x4",
+      "variant": "jit memory/inline",
+      "samples": [
+        {
+          "ms": 494.27710300000035,
+          "instructions": 62734
+        },
+        {
+          "ms": 506.617843,
+          "instructions": 93076
+        },
+        {
+          "ms": 523.9431860000041,
+          "instructions": 56386
+        },
+        {
+          "ms": 508.1824090000009,
+          "instructions": 47860
+        },
+        {
+          "ms": 502.53969199999847,
+          "instructions": 90220
+        }
+      ],
+      "best": {
+        "ms": 494.27710300000035,
+        "instructions": 62734
+      },
+      "median": {
+        "ms": 506.617843,
+        "instructions": 93076
+      },
+      "ips": 126920.70828132202,
+      "stats": {
+        "harts": 4,
+        "jitInstructions": 128,
+        "regionsCompiled": 4,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit memory/inline",
+        "harts": 4,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 494.27710300000035,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "worker startup x8",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 925.6576950000017,
+          "instructions": 24
+        },
+        {
+          "ms": 954.2483740000025,
+          "instructions": 24
+        },
+        {
+          "ms": 979.5346950000021,
+          "instructions": 24
+        },
+        {
+          "ms": 900.0793080000003,
+          "instructions": 24
+        },
+        {
+          "ms": 866.773126,
+          "instructions": 24
+        }
+      ],
+      "best": {
+        "ms": 866.773126,
+        "instructions": 24
+      },
+      "median": {
+        "ms": 925.6576950000017,
+        "instructions": 24
+      },
+      "ips": 27.688906450936734,
+      "stats": {
+        "harts": 8,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "interpreter",
+        "harts": 8,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 866.773126,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "worker startup x8",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 843.114370000003,
+          "instructions": 24
+        },
+        {
+          "ms": 867.1375590000025,
+          "instructions": 24
+        },
+        {
+          "ms": 855.8806380000024,
+          "instructions": 24
+        },
+        {
+          "ms": 886.7187210000047,
+          "instructions": 24
+        },
+        {
+          "ms": 859.1857529999979,
+          "instructions": 24
+        }
+      ],
+      "best": {
+        "ms": 843.114370000003,
+        "instructions": 24
+      },
+      "median": {
+        "ms": 859.1857529999979,
+        "instructions": 24
+      },
+      "ips": 28.46588891611457,
+      "stats": {
+        "harts": 8,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "harts": 8,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 843.114370000003,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "worker startup x8",
+      "variant": "jit memory/inline",
+      "samples": [
+        {
+          "ms": 852.354812000005,
+          "instructions": 24
+        },
+        {
+          "ms": 868.2583289999966,
+          "instructions": 24
+        },
+        {
+          "ms": 879.9771569999939,
+          "instructions": 24
+        },
+        {
+          "ms": 860.8708879999976,
+          "instructions": 24
+        },
+        {
+          "ms": 822.169541999996,
+          "instructions": 24
+        }
+      ],
+      "best": {
+        "ms": 822.169541999996,
+        "instructions": 24
+      },
+      "median": {
+        "ms": 860.8708879999976,
+        "instructions": 24
+      },
+      "ips": 29.191059476148922,
+      "stats": {
+        "harts": 8,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit memory/inline",
+        "harts": 8,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 822.169541999996,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "amo-counter x8",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 871.7383380000028,
+          "instructions": 24616
+        },
+        {
+          "ms": 909.7679119999957,
+          "instructions": 24616
+        },
+        {
+          "ms": 889.2348160000038,
+          "instructions": 24616
+        },
+        {
+          "ms": 887.2497019999864,
+          "instructions": 24616
+        },
+        {
+          "ms": 889.7653050000081,
+          "instructions": 24616
+        }
+      ],
+      "best": {
+        "ms": 871.7383380000028,
+        "instructions": 24616
+      },
+      "median": {
+        "ms": 889.2348160000038,
+        "instructions": 24616
+      },
+      "ips": 28237.83115524732,
+      "stats": {
+        "harts": 8,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 8192,
+        "exitCode": 7549
+      },
+      "meta": {
+        "tier": "interpreter",
+        "harts": 8,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 871.7383380000028,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "amo-counter x8",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 836.1522990000085,
+          "instructions": 24616
+        },
+        {
+          "ms": 864.9651389999926,
+          "instructions": 24616
+        },
+        {
+          "ms": 867.1258600000001,
+          "instructions": 24616
+        },
+        {
+          "ms": 848.4379740000004,
+          "instructions": 24616
+        },
+        {
+          "ms": 870.4646009999997,
+          "instructions": 24616
+        }
+      ],
+      "best": {
+        "ms": 836.1522990000085,
+        "instructions": 24616
+      },
+      "median": {
+        "ms": 864.9651389999926,
+        "instructions": 24616
+      },
+      "ips": 29439.61289042602,
+      "stats": {
+        "harts": 8,
+        "jitInstructions": 23584,
+        "regionsCompiled": 8,
+        "cells": 8192,
+        "exitCode": 4263
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "harts": 8,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 836.1522990000085,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "amo-counter x8",
+      "variant": "jit memory/inline",
+      "samples": [
+        {
+          "ms": 841.0729160000046,
+          "instructions": 24616
+        },
+        {
+          "ms": 824.9951839999994,
+          "instructions": 24616
+        },
+        {
+          "ms": 821.4813089999952,
+          "instructions": 24616
+        },
+        {
+          "ms": 850.1016250000102,
+          "instructions": 24616
+        },
+        {
+          "ms": 851.4348529999988,
+          "instructions": 24616
+        }
+      ],
+      "best": {
+        "ms": 821.4813089999952,
+        "instructions": 24616
+      },
+      "median": {
+        "ms": 841.0729160000046,
+        "instructions": 24616
+      },
+      "ips": 29965.380502650172,
+      "stats": {
+        "harts": 8,
+        "jitInstructions": 23584,
+        "regionsCompiled": 8,
+        "cells": 8192,
+        "exitCode": 8191
+      },
+      "meta": {
+        "tier": "jit memory/inline",
+        "harts": 8,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 821.4813089999952,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-spinlock x8",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 1022.4335680000077,
+          "instructions": 233684
+        },
+        {
+          "ms": 1004.7462299999897,
+          "instructions": 240332
+        },
+        {
+          "ms": 1016.9331870000024,
+          "instructions": 173312
+        },
+        {
+          "ms": 984.850774999999,
+          "instructions": 219920
+        },
+        {
+          "ms": 1012.2400259999995,
+          "instructions": 266375
+        }
+      ],
+      "best": {
+        "ms": 984.850774999999,
+        "instructions": 219920
+      },
+      "median": {
+        "ms": 1012.2400259999995,
+        "instructions": 266375
+      },
+      "ips": 223302.86535033718,
+      "stats": {
+        "harts": 8,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "interpreter",
+        "harts": 8,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 984.850774999999,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-spinlock x8",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 1014.7434580000117,
+          "instructions": 156419
+        },
+        {
+          "ms": 1145.283890000006,
+          "instructions": 281525
+        },
+        {
+          "ms": 1027.087539,
+          "instructions": 311285
+        },
+        {
+          "ms": 1050.3661749999883,
+          "instructions": 226046
+        },
+        {
+          "ms": 1003.7396049999952,
+          "instructions": 138728
+        }
+      ],
+      "best": {
+        "ms": 1003.7396049999952,
+        "instructions": 138728
+      },
+      "median": {
+        "ms": 1027.087539,
+        "instructions": 311285
+      },
+      "ips": 138211.14491143412,
+      "stats": {
+        "harts": 8,
+        "jitInstructions": 256,
+        "regionsCompiled": 8,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "harts": 8,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 1003.7396049999952,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "lrsc-spinlock x8",
+      "variant": "jit memory/inline",
+      "samples": [
+        {
+          "ms": 1023.994074000002,
+          "instructions": 188039
+        },
+        {
+          "ms": 1047.9457129999937,
+          "instructions": 222239
+        },
+        {
+          "ms": 1041.7437460000074,
+          "instructions": 212939
+        },
+        {
+          "ms": 1005.186738999997,
+          "instructions": 205040
+        },
+        {
+          "ms": 1026.09894299999,
+          "instructions": 309434
+        }
+      ],
+      "best": {
+        "ms": 1005.186738999997,
+        "instructions": 205040
+      },
+      "median": {
+        "ms": 1026.09894299999,
+        "instructions": 309434
+      },
+      "ips": 203981.9986124992,
+      "stats": {
+        "harts": 8,
+        "jitInstructions": 256,
+        "regionsCompiled": 8,
+        "cells": 0,
+        "exitCode": 0
+      },
+      "meta": {
+        "tier": "jit memory/inline",
+        "harts": 8,
+        "stops": "exit"
+      },
+      "metric": {
+        "name": "ms",
+        "value": 1005.186738999997,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus sb",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 286.4049950000044,
+          "instructions": 1045552
+        },
+        {
+          "ms": 283.5496060000005,
+          "instructions": 1242644
+        },
+        {
+          "ms": 306.1682589999982,
+          "instructions": 1150408
+        },
+        {
+          "ms": 312.0343860000139,
+          "instructions": 1028696
+        },
+        {
+          "ms": 276.74662399999215,
+          "instructions": 883144
+        }
+      ],
+      "best": {
+        "ms": 276.74662399999215,
+        "instructions": 883144
+      },
+      "median": {
+        "ms": 286.4049950000044,
+        "instructions": 1045552
+      },
+      "ips": 3191164.492760082,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "interpreter",
+        "name": "sb",
+        "forbidden": "none",
+        "histogram": "0,569,439,992"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 7226.827092207118,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus sb",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 227.5733820000023,
+          "instructions": 2325782
+        },
+        {
+          "ms": 227.5271369999973,
+          "instructions": 1296716
+        },
+        {
+          "ms": 213.12284100000397,
+          "instructions": 1870792
+        },
+        {
+          "ms": 215.51903299998958,
+          "instructions": 2748730
+        },
+        {
+          "ms": 216.06494399999792,
+          "instructions": 1878192
+        }
+      ],
+      "best": {
+        "ms": 213.12284100000397,
+        "instructions": 1870792
+      },
+      "median": {
+        "ms": 216.06494399999792,
+        "instructions": 1878192
+      },
+      "ips": 8777998.600346947,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 4
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "name": "sb",
+        "forbidden": "none",
+        "histogram": "725,748,519,8"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 9384.259287346693,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus sb-fence",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 287.55483999999706,
+          "instructions": 1106146
+        },
+        {
+          "ms": 284.81861599998956,
+          "instructions": 1015432
+        },
+        {
+          "ms": 299.12090599999647,
+          "instructions": 1197648
+        },
+        {
+          "ms": 304.3731560000015,
+          "instructions": 1204840
+        },
+        {
+          "ms": 283.8029830000014,
+          "instructions": 1204856
+        }
+      ],
+      "best": {
+        "ms": 283.8029830000014,
+        "instructions": 1204856
+      },
+      "median": {
+        "ms": 287.55483999999706,
+        "instructions": 1106146
+      },
+      "ips": 4245395.827992386,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "interpreter",
+        "name": "sb-fence",
+        "forbidden": "0",
+        "histogram": "0,451,243,1306"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 7047.142277570741,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus sb-fence",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 363.49283099999593,
+          "instructions": 69494214
+        },
+        {
+          "ms": 350.841723000005,
+          "instructions": 69024690
+        },
+        {
+          "ms": 347.64048199998797,
+          "instructions": 64010878
+        },
+        {
+          "ms": 375.5718190000043,
+          "instructions": 74442210
+        },
+        {
+          "ms": 370.3194300000032,
+          "instructions": 78231368
+        }
+      ],
+      "best": {
+        "ms": 347.64048199998797,
+        "instructions": 64010878
+      },
+      "median": {
+        "ms": 363.49283099999593,
+        "instructions": 69494214
+      },
+      "ips": 184129528.39020115,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "name": "sb-fence",
+        "forbidden": "0",
+        "histogram": "0,1825,89,86"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 5753.069920090806,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus sb-atomic",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 291.2058820000093,
+          "instructions": 900524
+        },
+        {
+          "ms": 289.3594460000022,
+          "instructions": 994438
+        },
+        {
+          "ms": 277.59792200000084,
+          "instructions": 915464
+        },
+        {
+          "ms": 282.5399380000017,
+          "instructions": 869924
+        },
+        {
+          "ms": 293.1673790000059,
+          "instructions": 1047518
+        }
+      ],
+      "best": {
+        "ms": 277.59792200000084,
+        "instructions": 915464
+      },
+      "median": {
+        "ms": 289.3594460000022,
+        "instructions": 994438
+      },
+      "ips": 3297805.66585076,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "interpreter",
+        "name": "sb-atomic",
+        "forbidden": "0",
+        "histogram": "0,195,1073,732"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 7204.664882181625,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus sb-atomic",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 370.34097699999984,
+          "instructions": 75317776
+        },
+        {
+          "ms": 362.8425500000012,
+          "instructions": 64461672
+        },
+        {
+          "ms": 358.00709199999983,
+          "instructions": 76249056
+        },
+        {
+          "ms": 375.1808710000041,
+          "instructions": 77785544
+        },
+        {
+          "ms": 411.8455469999899,
+          "instructions": 79516674
+        }
+      ],
+      "best": {
+        "ms": 358.00709199999983,
+        "instructions": 76249056
+      },
+      "median": {
+        "ms": 370.34097699999984,
+        "instructions": 75317776
+      },
+      "ips": 212981970.759395,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "name": "sb-atomic",
+        "forbidden": "0",
+        "histogram": "0,1864,77,59"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 5586.481510260141,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus mp",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 356.4214639999991,
+          "instructions": 1338016
+        },
+        {
+          "ms": 327.65886399999727,
+          "instructions": 1048910
+        },
+        {
+          "ms": 330.9949639999977,
+          "instructions": 1108558
+        },
+        {
+          "ms": 331.1558570000052,
+          "instructions": 1344624
+        },
+        {
+          "ms": 324.64457199999015,
+          "instructions": 1439184
+        }
+      ],
+      "best": {
+        "ms": 324.64457199999015,
+        "instructions": 1439184
+      },
+      "median": {
+        "ms": 330.9949639999977,
+        "instructions": 1108558
+      },
+      "ips": 4433106.61605654,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "interpreter",
+        "name": "mp",
+        "forbidden": "none",
+        "histogram": "1851,74,0,75"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 6160.58351962854,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus mp",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 383.42949399999634,
+          "instructions": 82763372
+        },
+        {
+          "ms": 400.6333339999983,
+          "instructions": 82945520
+        },
+        {
+          "ms": 428.0483300000051,
+          "instructions": 78711428
+        },
+        {
+          "ms": 397.930389000001,
+          "instructions": 87621678
+        },
+        {
+          "ms": 399.0740829999995,
+          "instructions": 75327150
+        }
+      ],
+      "best": {
+        "ms": 383.42949399999634,
+        "instructions": 82763372
+      },
+      "median": {
+        "ms": 399.0740829999995,
+        "instructions": 75327150
+      },
+      "ips": 215850301.80281538,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "name": "mp",
+        "forbidden": "none",
+        "histogram": "61,36,0,1903"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 5216.082829559322,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus mp-fence",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 332.3159040000028,
+          "instructions": 1364320
+        },
+        {
+          "ms": 333.85377499999595,
+          "instructions": 1373014
+        },
+        {
+          "ms": 322.53072500000417,
+          "instructions": 1425604
+        },
+        {
+          "ms": 325.0698459999985,
+          "instructions": 1409398
+        },
+        {
+          "ms": 336.415021000008,
+          "instructions": 1479420
+        }
+      ],
+      "best": {
+        "ms": 322.53072500000417,
+        "instructions": 1425604
+      },
+      "median": {
+        "ms": 332.3159040000028,
+        "instructions": 1364320
+      },
+      "ips": 4420056.414780271,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "interpreter",
+        "name": "mp-fence",
+        "forbidden": "2",
+        "histogram": "1830,133,0,37"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 6200.959614002585,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus mp-fence",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 407.08825099999376,
+          "instructions": 78321398
+        },
+        {
+          "ms": 392.150501000011,
+          "instructions": 75663712
+        },
+        {
+          "ms": 398.8519099999976,
+          "instructions": 85262602
+        },
+        {
+          "ms": 369.54303800000343,
+          "instructions": 73974382
+        },
+        {
+          "ms": 370.2966610000003,
+          "instructions": 66942776
+        }
+      ],
+      "best": {
+        "ms": 369.54303800000343,
+        "instructions": 73974382
+      },
+      "median": {
+        "ms": 392.150501000011,
+        "instructions": 75663712
+      },
+      "ips": 200177988.47018003,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "name": "mp-fence",
+        "forbidden": "2",
+        "histogram": "177,88,0,1735"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 5412.089511479259,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus lb",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 277.73545100000047,
+          "instructions": 981742
+        },
+        {
+          "ms": 304.62483000000066,
+          "instructions": 1007362
+        },
+        {
+          "ms": 270.9269729999942,
+          "instructions": 1001008
+        },
+        {
+          "ms": 269.46308200000203,
+          "instructions": 965300
+        },
+        {
+          "ms": 289.99279899999965,
+          "instructions": 1089712
+        }
+      ],
+      "best": {
+        "ms": 269.46308200000203,
+        "instructions": 965300
+      },
+      "median": {
+        "ms": 277.73545100000047,
+        "instructions": 981742
+      },
+      "ips": 3582308.911615554,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "interpreter",
+        "name": "lb",
+        "forbidden": "none",
+        "histogram": "1831,30,139,0"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 7422.167018782874,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus lb",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 362.30200799999875,
+          "instructions": 81202642
+        },
+        {
+          "ms": 438.9889770000009,
+          "instructions": 95001366
+        },
+        {
+          "ms": 367.9722320000001,
+          "instructions": 75667122
+        },
+        {
+          "ms": 358.6357940000016,
+          "instructions": 73116926
+        },
+        {
+          "ms": 359.49179999998887,
+          "instructions": 65481334
+        }
+      ],
+      "best": {
+        "ms": 358.6357940000016,
+        "instructions": 73116926
+      },
+      "median": {
+        "ms": 362.30200799999875,
+        "instructions": 81202642
+      },
+      "ips": 203875149.1715288,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "name": "lb",
+        "forbidden": "none",
+        "histogram": "22,1891,87,0"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 5576.6881986129665,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus lb-fence",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 283.9789490000112,
+          "instructions": 1170204
+        },
+        {
+          "ms": 284.2976859999908,
+          "instructions": 1066762
+        },
+        {
+          "ms": 307.24715500000457,
+          "instructions": 1382384
+        },
+        {
+          "ms": 287.5619880000013,
+          "instructions": 1095056
+        },
+        {
+          "ms": 276.70527700000093,
+          "instructions": 933624
+        }
+      ],
+      "best": {
+        "ms": 276.70527700000093,
+        "instructions": 933624
+      },
+      "median": {
+        "ms": 284.2976859999908,
+        "instructions": 1066762
+      },
+      "ips": 3374073.7080341144,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "interpreter",
+        "name": "lb-fence",
+        "forbidden": "3",
+        "histogram": "1912,54,34,0"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 7227.906969045601,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus lb-fence",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 396.4287540000223,
+          "instructions": 77766086
+        },
+        {
+          "ms": 370.80825000000186,
+          "instructions": 72857054
+        },
+        {
+          "ms": 354.7635059999884,
+          "instructions": 66428318
+        },
+        {
+          "ms": 371.42391599999974,
+          "instructions": 74060118
+        },
+        {
+          "ms": 421.11721999998554,
+          "instructions": 90812894
+        }
+      ],
+      "best": {
+        "ms": 354.7635059999884,
+        "instructions": 66428318
+      },
+      "median": {
+        "ms": 371.42391599999974,
+        "instructions": 74060118
+      },
+      "ips": 187246762.63629597,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "name": "lb-fence",
+        "forbidden": "3",
+        "histogram": "223,1610,167,0"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 5637.558447175977,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus corr",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 293.74002600001404,
+          "instructions": 1007918
+        },
+        {
+          "ms": 295.6211619999958,
+          "instructions": 1069048
+        },
+        {
+          "ms": 273.3006170000008,
+          "instructions": 992626
+        },
+        {
+          "ms": 303.71637599999667,
+          "instructions": 1192516
+        },
+        {
+          "ms": 272.274533000018,
+          "instructions": 901662
+        }
+      ],
+      "best": {
+        "ms": 272.274533000018,
+        "instructions": 901662
+      },
+      "median": {
+        "ms": 293.74002600001404,
+        "instructions": 1007918
+      },
+      "ips": 3311591.3929414046,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "interpreter",
+        "name": "corr",
+        "forbidden": "2",
+        "histogram": "281,1597,0,122"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 7345.52724400364,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus corr",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 360.1326399999962,
+          "instructions": 77602180
+        },
+        {
+          "ms": 381.125526000018,
+          "instructions": 86908692
+        },
+        {
+          "ms": 372.0477480000118,
+          "instructions": 69047626
+        },
+        {
+          "ms": 370.46678299998166,
+          "instructions": 68734338
+        },
+        {
+          "ms": 349.39037500001723,
+          "instructions": 69005336
+        }
+      ],
+      "best": {
+        "ms": 349.39037500001723,
+        "instructions": 69005336
+      },
+      "median": {
+        "ms": 370.46678299998166,
+        "instructions": 68734338
+      },
+      "ips": 197502109.20949554,
+      "stats": {
+        "rounds": 2000,
+        "violations": 0,
+        "harts": 2,
+        "observed": 3
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "name": "corr",
+        "forbidden": "2",
+        "histogram": "1598,14,0,388"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 5724.256141858234,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus iriw",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 2227.459980000014,
+          "instructions": 75920986
+        },
+        {
+          "ms": 2165.6082829999796,
+          "instructions": 75188862
+        },
+        {
+          "ms": 2185.1730859999952,
+          "instructions": 72769438
+        },
+        {
+          "ms": 2129.4226049999997,
+          "instructions": 71977094
+        },
+        {
+          "ms": 2147.782811000012,
+          "instructions": 70311078
+        }
+      ],
+      "best": {
+        "ms": 2129.4226049999997,
+        "instructions": 71977094
+      },
+      "median": {
+        "ms": 2165.6082829999796,
+        "instructions": 75188862
+      },
+      "ips": 33801225.66135716,
+      "stats": {
+        "rounds": 100,
+        "violations": 0,
+        "harts": 4,
+        "observed": 10
+      },
+      "meta": {
+        "tier": "interpreter",
+        "name": "iriw",
+        "forbidden": "5,10",
+        "histogram": "16,9,9,12,13,0,5,0,0,3,0,0,6,3,0,24"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 46.96108689989229,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "litmus iriw",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 2262.7105000000156,
+          "instructions": 2215026180
+        },
+        {
+          "ms": 2286.2782880000013,
+          "instructions": 2212642834
+        },
+        {
+          "ms": 2262.856384999992,
+          "instructions": 2193853756
+        },
+        {
+          "ms": 2272.6463020000083,
+          "instructions": 2216968298
+        },
+        {
+          "ms": 2234.760736999975,
+          "instructions": 2204107386
+        }
+      ],
+      "best": {
+        "ms": 2234.760736999975,
+        "instructions": 2204107386
+      },
+      "median": {
+        "ms": 2262.856384999992,
+        "instructions": 2193853756
+      },
+      "ips": 986283385.7367992,
+      "stats": {
+        "rounds": 100,
+        "violations": 0,
+        "harts": 4,
+        "observed": 14
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "name": "iriw",
+        "forbidden": "5,10",
+        "histogram": "8,2,6,14,9,0,11,5,1,16,0,2,7,5,3,11"
+      },
+      "metric": {
+        "name": "rounds/s",
+        "value": 44.7475196536,
+        "digits": 0,
+        "lowerIsBetter": false
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "wfi-park (timer armed)",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 150.64829299997655,
+          "instructions": 23
+        },
+        {
+          "ms": 145.59512400001404,
+          "instructions": 23
+        },
+        {
+          "ms": 150.56725399999414,
+          "instructions": 23
+        },
+        {
+          "ms": 150.4810470000084,
+          "instructions": 23
+        },
+        {
+          "ms": 149.68683600000804,
+          "instructions": 23
+        }
+      ],
+      "best": {
+        "ms": 145.59512400001404,
+        "instructions": 23
+      },
+      "median": {
+        "ms": 150.4810470000084,
+        "instructions": 23
+      },
+      "ips": 157.97232330388883,
+      "stats": {
+        "cpuMs": 9.428,
+        "cpuRatio": 0.063,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "hostExits": 0,
+        "exitCode": 42
+      },
+      "meta": {
+        "tier": "interpreter",
+        "stop": "exit",
+        "exitCode": 42
+      },
+      "metric": {
+        "name": "host CPU ms",
+        "value": 9.428,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "wfi-park (timer armed)",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 148.5060260000173,
+          "instructions": 23
+        },
+        {
+          "ms": 150.47474400000647,
+          "instructions": 23
+        },
+        {
+          "ms": 149.54935600000317,
+          "instructions": 23
+        },
+        {
+          "ms": 150.68393899998046,
+          "instructions": 23
+        },
+        {
+          "ms": 149.56903199999942,
+          "instructions": 23
+        }
+      ],
+      "best": {
+        "ms": 148.5060260000173,
+        "instructions": 23
+      },
+      "median": {
+        "ms": 149.56903199999942,
+        "instructions": 23
+      },
+      "ips": 154.87587015490752,
+      "stats": {
+        "cpuMs": 2.502,
+        "cpuRatio": 0.017,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "hostExits": 0,
+        "exitCode": 42
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "stop": "exit",
+        "exitCode": 42
+      },
+      "metric": {
+        "name": "host CPU ms",
+        "value": 2.502,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "wfi busy-wait baseline",
+      "variant": "interpreter",
+      "samples": [
+        {
+          "ms": 171.54609899999923,
+          "instructions": 6000005
+        },
+        {
+          "ms": 172.29272100000526,
+          "instructions": 6000005
+        },
+        {
+          "ms": 176.67245199999888,
+          "instructions": 6000005
+        },
+        {
+          "ms": 176.14949300000444,
+          "instructions": 6000005
+        },
+        {
+          "ms": 201.02287600000273,
+          "instructions": 6000005
+        }
+      ],
+      "best": {
+        "ms": 171.54609899999923,
+        "instructions": 6000005
+      },
+      "median": {
+        "ms": 176.14949300000444,
+        "instructions": 6000005
+      },
+      "ips": 34976050.37349189,
+      "stats": {
+        "cpuMs": 201.129,
+        "cpuRatio": 1.001,
+        "jitInstructions": 0,
+        "regionsCompiled": 0,
+        "hostExits": 0,
+        "exitCode": 42
+      },
+      "meta": {
+        "tier": "interpreter",
+        "stop": "exit",
+        "exitCode": 42
+      },
+      "metric": {
+        "name": "host CPU ms",
+        "value": 201.129,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "wfi busy-wait baseline",
+      "variant": "jit globals/trap",
+      "samples": [
+        {
+          "ms": 7.32949699999881,
+          "instructions": 6000005
+        },
+        {
+          "ms": 8.254335000005085,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.999755999975605,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.33031999997911,
+          "instructions": 6000005
+        },
+        {
+          "ms": 8.24337299997569,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.222646000009263,
+          "instructions": 6000005
+        },
+        {
+          "ms": 13.314714999985881,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.051264999987325,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.022485000023153,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.778934999980265,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.337089000007836,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.750781999988249,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.122341999987839,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.763998000009451,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.014093999983743,
+          "instructions": 6000005
+        },
+        {
+          "ms": 6.855014000000665,
+          "instructions": 6000005
+        },
+        {
+          "ms": 6.71956900000805,
+          "instructions": 6000005
+        },
+        {
+          "ms": 6.948453999997582,
+          "instructions": 6000005
+        },
+        {
+          "ms": 8.268952000013087,
+          "instructions": 6000005
+        },
+        {
+          "ms": 8.086095000006026,
+          "instructions": 6000005
+        },
+        {
+          "ms": 6.6486020000011194,
+          "instructions": 6000005
+        },
+        {
+          "ms": 6.6669460000121035,
+          "instructions": 6000005
+        },
+        {
+          "ms": 7.1234739999927115,
+          "instructions": 6000005
+        },
+        {
+          "ms": 12.768267999985255,
+          "instructions": 6000005
+        },
+        {
+          "ms": 6.857462999993004,
+          "instructions": 6000005
+        }
+      ],
+      "best": {
+        "ms": 6.6486020000011194,
+        "instructions": 6000005
+      },
+      "median": {
+        "ms": 7.32949699999881,
+        "instructions": 6000005
+      },
+      "ips": 902446108.2192903,
+      "stats": {
+        "cpuMs": 10.334,
+        "cpuRatio": 1.507,
+        "jitInstructions": 5999695,
+        "regionsCompiled": 1,
+        "hostExits": 0,
+        "exitCode": 42
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "stop": "exit",
+        "exitCode": 42
+      },
+      "metric": {
+        "name": "host CPU ms",
+        "value": 10.334,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "fence cost (JIT)",
+      "variant": "no fence",
+      "samples": [
+        {
+          "ms": 4.853973999997834,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.5742719999980181,
+          "instructions": 80005
+        },
+        {
+          "ms": 1.390838999999687,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.3234620000002906,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.39884300000267103,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.40286199998809025,
+          "instructions": 80005
+        },
+        {
+          "ms": 4.423620000015944,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.4669270000013057,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.422327000007499,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.35257100002490915,
+          "instructions": 80005
+        },
+        {
+          "ms": 4.666672000021208,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.5338210000190884,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.4499299999733921,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.36861899998621084,
+          "instructions": 80005
+        },
+        {
+          "ms": 7.602591999981087,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.4936740000266582,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.3501479999977164,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.35099300000001676,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.5575320000061765,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.5302840000076685,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.5464109999884386,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.46152399998391047,
+          "instructions": 80005
+        },
+        {
+          "ms": 3.00692899999558,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.45145699998829514,
+          "instructions": 80005
+        },
+        {
+          "ms": 0.5239310000033583,
+          "instructions": 80005
+        }
+      ],
+      "best": {
+        "ms": 0.3234620000002906,
+        "instructions": 80005
+      },
+      "median": {
+        "ms": 0.4936740000266582,
+        "instructions": 80005
+      },
+      "ips": 247339718.42110705,
+      "stats": {
+        "cpuMs": 0.531,
+        "cpuRatio": 1.013,
+        "jitInstructions": 79807,
+        "regionsCompiled": 1,
+        "hostExits": 0,
+        "exitCode": 0,
+        "fences": 0
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "stop": "exit",
+        "exitCode": 0
+      },
+      "metric": {
+        "name": "ms",
+        "value": 0.3234620000002906,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    },
+    {
+      "suite": "smp",
+      "case": "fence cost (JIT)",
+      "variant": "fence each iteration",
+      "samples": [
+        {
+          "ms": 14.339007999980822,
+          "instructions": 100005
+        },
+        {
+          "ms": 9.250010999996448,
+          "instructions": 100005
+        },
+        {
+          "ms": 9.190945000009378,
+          "instructions": 100005
+        },
+        {
+          "ms": 9.122587999998359,
+          "instructions": 100005
+        },
+        {
+          "ms": 8.391112999990582,
+          "instructions": 100005
+        },
+        {
+          "ms": 11.554381000023568,
+          "instructions": 100005
+        },
+        {
+          "ms": 14.589521000016248,
+          "instructions": 100005
+        },
+        {
+          "ms": 12.305682000005618,
+          "instructions": 100005
+        },
+        {
+          "ms": 8.595624000008684,
+          "instructions": 100005
+        },
+        {
+          "ms": 11.464273000019602,
+          "instructions": 100005
+        },
+        {
+          "ms": 8.564830999996047,
+          "instructions": 100005
+        },
+        {
+          "ms": 10.039955000014743,
+          "instructions": 100005
+        },
+        {
+          "ms": 12.896198000002187,
+          "instructions": 100005
+        },
+        {
+          "ms": 9.873667000007117,
+          "instructions": 100005
+        },
+        {
+          "ms": 9.059342000022298,
+          "instructions": 100005
+        },
+        {
+          "ms": 8.327614000008907,
+          "instructions": 100005
+        },
+        {
+          "ms": 9.311728000000585,
+          "instructions": 100005
+        },
+        {
+          "ms": 8.858061000006273,
+          "instructions": 100005
+        },
+        {
+          "ms": 10.331572999974014,
+          "instructions": 100005
+        },
+        {
+          "ms": 9.154106999980286,
+          "instructions": 100005
+        },
+        {
+          "ms": 10.952411999984179,
+          "instructions": 100005
+        },
+        {
+          "ms": 8.364624000008916,
+          "instructions": 100005
+        },
+        {
+          "ms": 9.447411000001011,
+          "instructions": 100005
+        },
+        {
+          "ms": 8.766107999981614,
+          "instructions": 100005
+        },
+        {
+          "ms": 8.603730000002543,
+          "instructions": 100005
+        }
+      ],
+      "best": {
+        "ms": 8.327614000008907,
+        "instructions": 100005
+      },
+      "median": {
+        "ms": 9.250010999996448,
+        "instructions": 100005
+      },
+      "ips": 12008841.908365713,
+      "stats": {
+        "cpuMs": 17.132,
+        "cpuRatio": 1.991,
+        "jitInstructions": 64,
+        "regionsCompiled": 1,
+        "hostExits": 0,
+        "exitCode": 0,
+        "fences": 20000
+      },
+      "meta": {
+        "tier": "jit globals/trap",
+        "stop": "exit",
+        "exitCode": 0
+      },
+      "metric": {
+        "name": "ms",
+        "value": 8.327614000008907,
+        "digits": 1,
+        "lowerIsBetter": true
+      }
+    }
+  ],
+  "durationMs": 172183.748218
+}

@@ -98,4 +98,20 @@ export class SmpChannel {
   setGate(hart: number, value: number): void {
     Atomics.store(this.i32, this.gate(hart), value);
   }
+  /**
+   * The gate as a park cell for `Atomics.wait` (Spike B): the vCPU reads the
+   * current value as `expected` and sleeps on it; `wake` flips the value so a
+   * wait in progress returns `not-equal` immediately.
+   */
+  gateCell(hart: number): { cell: Int32Array; expected: number } {
+    const index = this.gate(hart);
+    const cell = this.i32.subarray(index, index + 1);
+    return { cell, expected: Atomics.load(cell, 0) };
+  }
+  /** Flip a parked vCPU's gate and notify it (IPI or changed deadline). */
+  wake(hart: number): void {
+    const index = this.gate(hart);
+    Atomics.add(this.i32, index, 1);
+    Atomics.notify(this.i32, index, 1);
+  }
 }

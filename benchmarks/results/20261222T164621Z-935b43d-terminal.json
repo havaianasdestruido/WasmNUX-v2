@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "env": {
+    "date": "2026-12-22T16:38:41.216Z",
+    "runtime": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "platform": "browser",
+    "arch": "unknown",
+    "cpus": 2,
+    "totalMemoryMB": 3940,
+    "wasm": {
+      "threads": true,
+      "sharedMemoryGrowable": true,
+      "atomics": true,
+      "atomicWait": true,
+      "simd": true,
+      "bulkMemory": true,
+      "memory64": true,
+      "tailCalls": true,
+      "exceptions": true,
+      "maxMemory32Pages": 65536,
+      "maxSharedMemoryPages": 65536,
+      "hardwareConcurrency": 2,
+      "crossOriginIsolated": true,
+      "isWorker": false,
+      "isNode": false,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36"
+    },
+    "git": {
+      "commit": "71dd49f3d424de191112cfd9c2add18c8b1d596c",
+      "branch": "arena/c873613f-wasmnux-v2",
+      "dirty": true,
+      "describe": "71dd49f-dirty"
+    }
+  },
+  "results": [
+    {
+      "suite": "terminal",
+      "case": "keystroke",
+      "variant": "webgpu-atlas",
+      "samples": [
+        {
+          "ms": 86.13716666667412,
+          "instructions": 0
+        },
+        {
+          "ms": 83.5285000000149,
+          "instructions": 0
+        },
+        {
+          "ms": 85.23883333333457,
+          "instructions": 0
+        },
+        {
+          "ms": 91.68666666665425,
+          "instructions": 0
+        },
+        {
+          "ms": 82.00983333333085,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 82.00983333333085,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 85.23883333333457,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "frames": 30
+      },
+      "metric": {
+        "name": "ms/frame",
+        "value": 82.00983333333085,
+        "digits": 4,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "keystroke",
+      "variant": "canvas2d",
+      "samples": [
+        {
+          "ms": 0.009333333310981592,
+          "instructions": 0
+        },
+        {
+          "ms": 0.016499999972681204,
+          "instructions": 0
+        },
+        {
+          "ms": 0.01000000002483527,
+          "instructions": 0
+        },
+        {
+          "ms": 0.008833333322157463,
+          "instructions": 0
+        },
+        {
+          "ms": 0.010499999982615311,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 0.008833333322157463,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 0.01000000002483527,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "frames": 30
+      },
+      "metric": {
+        "name": "ms/frame",
+        "value": 0.008833333322157463,
+        "digits": 4,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "frame",
+      "variant": "webgpu-atlas",
+      "samples": [
+        {
+          "ms": 81.59674999997951,
+          "instructions": 0
+        },
+        {
+          "ms": 92.88549999999813,
+          "instructions": 0
+        },
+        {
+          "ms": 96.56200000001118,
+          "instructions": 0
+        },
+        {
+          "ms": 87.25349999996834,
+          "instructions": 0
+        },
+        {
+          "ms": 81.89474999997765,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 81.59674999997951,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 87.25349999996834,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "frames": 20
+      },
+      "metric": {
+        "name": "ms/frame",
+        "value": 81.59674999997951,
+        "digits": 4,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "frame",
+      "variant": "canvas2d",
+      "samples": [
+        {
+          "ms": 3.1484999999869614,
+          "instructions": 0
+        },
+        {
+          "ms": 3.570750000001863,
+          "instructions": 0
+        },
+        {
+          "ms": 3.61374999997206,
+          "instructions": 0
+        },
+        {
+          "ms": 3.8865000000223517,
+          "instructions": 0
+        },
+        {
+          "ms": 5.08249999997206,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 3.1484999999869614,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 3.61374999997206,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "frames": 20
+      },
+      "metric": {
+        "name": "ms/frame",
+        "value": 3.1484999999869614,
+        "digits": 4,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "cat",
+      "variant": "webgpu-atlas",
+      "samples": [
+        {
+          "ms": 2045.6550000002608,
+          "instructions": 0
+        },
+        {
+          "ms": 2044.2249999996275,
+          "instructions": 0
+        },
+        {
+          "ms": 2067.5200000004843,
+          "instructions": 0
+        },
+        {
+          "ms": 2093.089999999851,
+          "instructions": 0
+        },
+        {
+          "ms": 2021.4249999998137,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 2021.4249999998137,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 2045.6550000002608,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {
+        "lines": 22
+      },
+      "meta": {},
+      "metric": {
+        "name": "lines/s",
+        "value": 10.88341145479156,
+        "digits": 0,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "cat",
+      "variant": "canvas2d",
+      "samples": [
+        {
+          "ms": 2000.1499999994412,
+          "instructions": 0
+        },
+        {
+          "ms": 2002.0300000002608,
+          "instructions": 0
+        },
+        {
+          "ms": 2000.0849999999627,
+          "instructions": 0
+        },
+        {
+          "ms": 2012.7649999996647,
+          "instructions": 0
+        },
+        {
+          "ms": 2000.105000000447,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 2000.0849999999627,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 2000.1499999994412,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {
+        "lines": 7149
+      },
+      "meta": {},
+      "metric": {
+        "name": "lines/s",
+        "value": 3574.348090206233,
+        "digits": 0,
+        "lowerIsBetter": false
+      },
+      "showMeta": true
+    },
+    {
+      "suite": "terminal",
+      "case": "atlas",
+      "variant": "pack",
+      "samples": [
+        {
+          "ms": 11.089999999850988,
+          "instructions": 0
+        },
+        {
+          "ms": 10.610000000335276,
+          "instructions": 0
+        },
+        {
+          "ms": 8.93500000052154,
+          "instructions": 0
+        },
+        {
+          "ms": 10.525000000372529,
+          "instructions": 0
+        },
+        {
+          "ms": 11.150000000372529,
+          "instructions": 0
+        }
+      ],
+      "best": {
+        "ms": 8.93500000052154,
+        "instructions": 0
+      },
+      "median": {
+        "ms": 10.610000000335276,
+        "instructions": 0
+      },
+      "ips": 0,
+      "stats": {},
+      "meta": {
+        "sizePx": 2048,
+        "bytes": 16777216,
+        "slots": 13578,
+        "glyphs": 123,
+        "free": 13455,
+        "cellW": 14,
+        "cellH": 22,
+        "font": "16px \"DejaVu Sans Mono\", monospace",
+        "sampleGraphemes": 123
+      },
+      "metric": {
+        "name": "pack ms",
+        "value": 8.93500000052154,
+        "digits": 3,
+        "lowerIsBetter": true
+      },
+      "showMeta": true
+    }
+  ],
+  "durationMs": 62494.11499999929
+}

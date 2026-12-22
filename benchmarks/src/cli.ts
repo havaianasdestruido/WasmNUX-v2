@@ -118,10 +118,10 @@ async function measure(args: Args, spike?: string): Promise<{ report: BenchRepor
     throw new UsageError(`no suites matched (${ids === 'all' ? 'all' : ids.join(', ') || 'none given'})`);
   for (const s of suites) {
     // A suite whose variants disagree is measuring a bug; refuse to time it.
-    s.verify?.();
+    await s.verify?.();
   }
   const quick = args.flags.has('quick');
-  const report = runSuites(suites, {
+  const report = await runSuites(suites, {
     reps: num(args.flags, 'reps', quick ? 2 : DEFAULT_REPS),
     // Short workloads are mostly noise on a shared runner; sample them longer
     // rather than widening the gate's tolerance. `--quick` opts out.
@@ -226,7 +226,8 @@ async function main(argv: string[]): Promise<number> {
         suites: suiteSelection(args) === 'all' ? suiteIds() : (suiteSelection(args) as string[]),
         browserPath:
           typeof args.flags.get('browser') === 'string' ? (args.flags.get('browser') as string) : undefined,
-        port: num(args.flags, 'port', 8420),
+        // 0 = ephemeral: a fixed default collided with any leftover run.
+        port: num(args.flags, 'port', 0),
         reps: num(args.flags, 'reps', args.flags.has('quick') ? 2 : DEFAULT_REPS),
         scale: num(args.flags, 'scale', 1),
       });

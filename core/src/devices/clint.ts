@@ -34,6 +34,25 @@ export interface ClintOptions {
   onTimerPending?: (hart: number, pending: boolean) => void;
   /** Called when a hart's software interrupt is raised by another hart. */
   onSoftwareInterrupt?: (hart: number) => void;
+  /**
+   * Called when a hart's `mtimecmp` changes, so the machine can wake a vCPU
+   * parked in `Atomics.wait` whose sleep was computed from the old deadline.
+   */
+  onDeadlineChanged?: (hart: number) => void;
+  /**
+   * Shared `msip`/`mtimecmp`/epoch state for SMP. One worker's write is
+   * visible to every other worker, which is what makes a cross-hart IPI and a
+   * cross-hart timer program real rather than per-instance fiction (Spike B).
+   * Layout: `msip[harts]` (i32), 8-byte aligned `mtimecmp[harts]` (u64),
+   * then the shared `epochNs` (i64, claimed once by the first worker).
+   */
+  shared?: SharedArrayBuffer;
+}
+
+/** Bytes of shared CLINT state for `harts` harts. */
+export function clintSharedBytes(harts: number): number {
+  const cmpOff = Math.ceil((harts * 4) / 8) * 8;
+  return cmpOff + harts * 8 + 8;
 }
 
 export class Clint implements Device {
@@ -48,20 +67,39 @@ export class Clint implements Device {
   private readonly now: () => bigint;
   /** CLINT timebase: QEMU virt runs mtime at 10 MHz. */
   static readonly FREQ_HZ = 10_000_000;
+  /** Nanoseconds per mtime tick. */
+  static readonly NS_PER_TICK = 1_000_000_000 / Clint.FREQ_HZ;
 
   constructor(opts: ClintOptions = {}) {
     this.harts = opts.harts ?? 1;
-    this.msip = new Int32Array(this.harts);
-    this.mtimecmp = new BigUint64Array(this.harts).fill(0xffffffffffffffffn);
     this.now = opts.now ?? (() => BigInt(Math.round(performance.now() * 1e6)));
     this.onTimerPending = opts.onTimerPending ?? (() => {});
     this.onSoftwareInterrupt = opts.onSoftwareInterrupt ?? (() => {});
-    this.epochNs = this.now();
+    this.onDeadlineChanged = opts.onDeadlineChanged ?? (() => {});
+    if (opts.shared) {
+      const need = clintSharedBytes(this.harts);
+      if (opts.shared.byteLength < need) throw new Error('clint shared state too small');
+      this.msip = new Int32Array(opts.shared, 0, this.harts);
+      const cmpOff = Math.ceil((this.harts * 4) / 8) * 8;
+      this.mtimecmp = new BigUint64Array(opts.shared, cmpOff, this.harts);
+      const epochView = new BigInt64Array(opts.shared, cmpOff + this.harts * 8, 1);
+      // First worker claims the epoch (and initialises the comparators);
+      // everyone else adopts the claim so `mtime` is coherent across workers.
+      const mine = this.now() === 0n ? 1n : this.now();
+      const claimed = Atomics.compareExchange(epochView, 0, 0n, mine) === 0n;
+      this.epochNs = claimed ? mine : Atomics.load(epochView, 0);
+      if (claimed) this.mtimecmp.fill(0xffffffffffffffffn);
+    } else {
+      this.msip = new Int32Array(this.harts);
+      this.mtimecmp = new BigUint64Array(this.harts).fill(0xffffffffffffffffn);
+      this.epochNs = this.now();
+    }
     this.mtime = 0n;
   }
 
   private readonly onTimerPending: (hart: number, pending: boolean) => void;
   private readonly onSoftwareInterrupt: (hart: number) => void;
+  private readonly onDeadlineChanged: (hart: number) => void;
   private epochNs = 0n;
 
   private nowNsToMtime(ns: bigint): bigint {
@@ -85,6 +123,7 @@ export class Clint implements Device {
     const normalized = BigInt.asUintN(64, value);
     this.mtimecmp[hart] = normalized;
     this.onTimerPending(hart, this.mtime >= normalized);
+    this.onDeadlineChanged(hart);
   }
 
   softwareInterruptPending(hart: number): boolean {
@@ -93,6 +132,22 @@ export class Clint implements Device {
 
   timerInterruptPending(hart: number): boolean {
     return this.mtime >= (this.mtimecmp[hart] ?? 0xffffffffffffffffn);
+  }
+
+  /**
+   * Nanoseconds until this hart's timer fires,0 when it is already due, or
+   * `null` when no deadline is armed (the comparator still reads all-ones).
+   * This is what a WFI parks on: `Atomics.wait` with this as the timeout, so
+   * an idle vCPU consumes no CPU until the deadline or an IPI (Spike B).
+   */
+  timeUntilDeadlineNs(hart: number): bigint | null {
+    const cmp = this.mtimecmp[hart] ?? 0xffffffffffffffffn;
+    if (cmp === 0xffffffffffffffffn) return null;
+    // Recompute from the clock rather than trusting the last tick() so a
+    // parked vCPU's deadline is accurate on wake.
+    const mtime = this.nowNsToMtime(this.now() - this.epochNs);
+    if (mtime >= cmp) return 0n;
+    return (cmp - mtime) * BigInt(Clint.NS_PER_TICK);
   }
 
   read(offset: number, size: number): number {
@@ -148,6 +203,8 @@ export class Clint implements Device {
           ? (cur & ~0xffffffffn) | BigInt(v >>> 0)
           : (cur & 0xffffffffn) | (BigInt(v >>> 0) << 32n);
       this.onTimerPending(hart, this.mtime >= this.mtimecmp[hart]!);
+      // Another hart may be parked on the old deadline: wake it to recompute.
+      this.onDeadlineChanged(hart);
       return;
     }
     if (offset >= MSIP && offset < MSIP + this.harts * 4) {

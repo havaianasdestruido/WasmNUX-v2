@@ -14,7 +14,11 @@
 
 import { runSuites } from './harness.ts';
 import type { BenchReport, Suite } from './types.ts';
+import { displaySuite } from '../suites/display.ts';
 import { jitSuite } from '../suites/jit.ts';
+import { networkSuite } from '../suites/network.ts';
+import { storageSuite } from '../suites/storage.ts';
+import { terminalSuite } from '../suites/terminal.ts';
 import { wasmSuite } from '../suites/wasm.ts';
 
 declare global {
@@ -34,6 +38,26 @@ function availableSuites(scale: number): Suite[] {
   const out: Suite[] = [];
   if (ids.includes('jit')) out.push(jitSuite(scale));
   if (ids.includes('wasm')) out.push(wasmSuite(1_000_000));
+  if (ids.includes('storage')) {
+    const suite = storageSuite();
+    if (suite) out.push(suite);
+    else throw new Error('storage suite requested but OPFS is unavailable');
+  }
+  if (ids.includes('display')) {
+    const suite = displaySuite();
+    if (suite) out.push(suite);
+    else throw new Error('display suite requested but WebGPU is unavailable');
+  }
+  if (ids.includes('terminal')) {
+    const suite = terminalSuite();
+    if (suite) out.push(suite);
+    else throw new Error('terminal suite requested but OffscreenCanvas is unavailable');
+  }
+  if (ids.includes('network')) {
+    const suite = networkSuite();
+    if (suite) out.push(suite);
+    else throw new Error('network suite requested but WebSocket/WebRTC are unavailable');
+  }
   return out;
 }
 
@@ -53,9 +77,9 @@ async function main(): Promise<void> {
   try {
     for (const s of suites) {
       await log(`verifying ${s.id}`);
-      s.verify?.();
+      await s.verify?.();
     }
-    const report = runSuites(suites, { reps });
+    const report = await runSuites(suites, { reps });
     await fetch('/report', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

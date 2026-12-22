@@ -6,14 +6,14 @@ in a go/no-go, a set of numbers, and amendments to one or more ADRs. Code writte
 for a spike is production code where it survives — the JIT that Spike A produced
 is `core/src/jit`, not a throwaway — and is deleted where it does not.
 
-| Spike                                     | Question                                                                                  | Settles                      | Status        |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
-| [**A — JIT feasibility**](spike-a-jit.md) | Can hot guest code be translated to Wasm fast enough, and correctly?                      | ADR-0001/0002/0003/0004/0013 | **done — GO** |
-| B — SMP                                   | Do N vCPU workers on one shared memory scale, and do guest atomics map onto Wasm atomics? | ADR-0004, ADR-0002           | not started   |
-| C — Storage                               | Is OPFS fast and durable enough to be a block device?                                     | ADR-0005                     | not started   |
-| D — Display + GPU                         | Which GPU path, and what does scanout cost?                                               | ADR-0007, ADR-0009           | not started   |
-| E — Network                               | Which transport, and which user-space stack?                                              | ADR-0008                     | not started   |
-| F — Terminal                              | Can a WebGPU renderer hit the frame budget and Unicode?                                   | ADR-0009                     | not started   |
+| Spike                                           | Question                                                                                  | Settles                      | Status                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------- |
+| [**A — JIT feasibility**](spike-a-jit.md)       | Can hot guest code be translated to Wasm fast enough, and correctly?                      | ADR-0001/0002/0003/0004/0013 | **done — GO**                                   |
+| [**B — SMP**](spike-b-smp.md)                   | Do N vCPU workers on one shared memory scale, and do guest atomics map onto Wasm atomics? | ADR-0004, ADR-0002           | **done — GO**                                   |
+| [**C — Storage**](spike-c-storage.md)           | Is OPFS fast and durable enough to be a block device?                                     | ADR-0005                     | **done — GO**                                   |
+| [**D — Display + GPU**](spike-d-display-gpu.md) | WebGPU scanout cost; the four GPU paths from ADR-0007 compared on conformance and speed   | ADR-0007, ADR-0009           | **done (substrate); four-path table → Phase 6** |
+| [**E — Network**](spike-e-network.md)           | Which transport, and which user-space stack?                                              | ADR-0008                     | **done — GO**                                   |
+| [**F — Terminal**](spike-f-terminal.md)         | Can a WebGPU renderer hit the frame budget and Unicode?                                   | ADR-0009                     | **done — GO**                                   |
 
 ## What a spike report must contain
 
@@ -59,11 +59,16 @@ npm run bench:browser -- --suite jit,wasm # same suites in a real browser (needs
   Browser engines compile Wasm differently; Spike A's §4.2 finding in particular
   (control-page register file beats imported globals) must be re-measured in
   Chromium, Firefox and WebKit before it is treated as settled.
-- **No Chromium in the sandbox**, so the browser path is built and unit-tested
-  but unexercised end to end. CI runs it.
-- **No RISC-V toolchain, no QEMU**, so `riscv-tests`, `riscv-arch-test` and the
-  QEMU-TCG differential oracle are CI-only. Local correctness is differential
-  against our own interpreter plus an independent model of each workload.
+- **Chromium is available through the `@sparticuz/chromium` recipe**
+  (`npm i @sparticuz/chromium` in a scratch dir + `WNX_BROWSER=…`, with the
+  bundled AL2023 libs on `LD_LIBRARY_PATH`); spikes B–F were measured in
+  headless Chrome 158 this way. CI keeps its regular
+  `playwright-core install --with-deps chromium` path.
+- **No QEMU and no `riscv-tests` locally** (those remain CI-only), but guest
+  ELFs for the standard workloads build locally with `zig cc`
+  (`benchmarks/workloads/build.mjs`, sources + compiler fetched on demand).
+  Local correctness is differential against our own interpreter plus an
+  independent model of each workload.
 - **Memory64 validates but does not run** in Node 22, which is why ADR-0004 does
   not use it.
 - Timing on a shared 2-vCPU box is noisy: the harness keeps sampling until the
