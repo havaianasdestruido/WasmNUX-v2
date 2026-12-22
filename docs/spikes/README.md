@@ -59,11 +59,16 @@ npm run bench:browser -- --suite jit,wasm # same suites in a real browser (needs
   Browser engines compile Wasm differently; Spike A's §4.2 finding in particular
   (control-page register file beats imported globals) must be re-measured in
   Chromium, Firefox and WebKit before it is treated as settled.
-- **No Chromium in the sandbox**, so the browser path is built and unit-tested
-  but unexercised end to end. CI runs it.
-- **No RISC-V toolchain, no QEMU**, so `riscv-tests`, `riscv-arch-test` and the
-  QEMU-TCG differential oracle are CI-only. Local correctness is differential
-  against our own interpreter plus an independent model of each workload.
+- **Chromium is available through the `@sparticuz/chromium` recipe**
+  (`npm i @sparticuz/chromium` in a scratch dir + `WNX_BROWSER=…`, with the
+  bundled AL2023 libs on `LD_LIBRARY_PATH`); spikes B–F were measured in
+  headless Chrome 158 this way. CI keeps its regular
+  `playwright-core install --with-deps chromium` path.
+- **No QEMU and no `riscv-tests` locally** (those remain CI-only), but guest
+  ELFs for the standard workloads build locally with `zig cc`
+  (`benchmarks/workloads/build.mjs`, sources + compiler fetched on demand).
+  Local correctness is differential against our own interpreter plus an
+  independent model of each workload.
 - **Memory64 validates but does not run** in Node 22, which is why ADR-0004 does
   not use it.
 - Timing on a shared 2-vCPU box is noisy: the harness keeps sampling until the
