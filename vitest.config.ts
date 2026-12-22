@@ -21,9 +21,14 @@ export default defineConfig({
       'web/test/**/*.test.ts',
     ],
     // The SMP litmus/worker tests need real threads; keep them off the fake-timer path.
+    // pool 'forks' (not 'threads'): core/test/idle.test.ts asserts on
+    // process.cpuUsage(), which is process-wide — with the threads pool every
+    // test file shares one process and sibling files' CPU inflates the parked-
+    // run measurement (seen on CI, where overlap is heavier). Forks give each
+    // file its own process; worker_threads still work inside a fork.
     testTimeout: 60_000,
     hookTimeout: 60_000,
-    pool: 'threads',
+    pool: 'forks',
     reporters: ['default'],
   },
 });
