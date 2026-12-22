@@ -34,10 +34,13 @@ const zig = (args) =>
   });
 
 const TARGET = [
-  '-target', 'riscv32-freestanding-none',
+  '-target',
+  'riscv32-freestanding-none',
   '-mcpu=generic_rv32+m+a+zicsr+zifencei',
-  '-O2', '-ffreestanding',
-  '-I', 'benchmarks/workloads/shim/include',
+  '-O2',
+  '-ffreestanding',
+  '-I',
+  'benchmarks/workloads/shim/include',
   '-Wl,-T,benchmarks/workloads/shim/link.ld',
 ];
 const shim = ['benchmarks/workloads/shim/start.S', 'benchmarks/workloads/shim/shim.c'];
@@ -50,7 +53,10 @@ function need(path, hint) {
 }
 
 need('tools/coremark/core_main.c', 'git clone --depth 1 https://github.com/eembc/coremark tools/coremark');
-need('tools/dhrystone/v2.1/dhry_1.c', 'git clone --depth 1 https://github.com/Keith-S-Thompson/dhrystone tools/dhrystone');
+need(
+  'tools/dhrystone/v2.1/dhry_1.c',
+  'git clone --depth 1 https://github.com/Keith-S-Thompson/dhrystone tools/dhrystone',
+);
 
 // --- patch: ee_printf's uart hook -----------------------------------------
 {
@@ -71,20 +77,19 @@ need('tools/dhrystone/v2.1/dhry_1.c', 'git clone --depth 1 https://github.com/Ke
 }
 
 // --- boot probe ------------------------------------------------------------
-zig([
-  ...TARGET,
-  '-o', 'benchmarks/workloads/elf/boot.elf',
-  ...shim,
-  'benchmarks/workloads/boot.c',
-]);
+zig([...TARGET, '-o', 'benchmarks/workloads/elf/boot.elf', ...shim, 'benchmarks/workloads/boot.c']);
 
 // --- CoreMark (40 iterations: passes CoreMark's >=10 s guest-tick gate) ----
 zig([
   ...TARGET,
-  '-I', 'tools/coremark',
-  '-I', 'benchmarks/workloads/coremark',
-  '-DITERATIONS=40', '-DPERFORMANCE_RUN=1',
-  '-o', 'benchmarks/workloads/elf/coremark.elf',
+  '-I',
+  'tools/coremark',
+  '-I',
+  'benchmarks/workloads/coremark',
+  '-DITERATIONS=40',
+  '-DPERFORMANCE_RUN=1',
+  '-o',
+  'benchmarks/workloads/elf/coremark.elf',
   ...shim,
   'benchmarks/workloads/coremark/core_portme.c',
   'tools/coremark/core_main.c',
@@ -100,11 +105,15 @@ zig([
 zig([
   ...TARGET,
   '-std=gnu89',
-  '-Wno-implicit-function-declaration', '-Wno-implicit-int',
+  '-Wno-implicit-function-declaration',
+  '-Wno-implicit-int',
   '-Wno-deprecated-non-prototype',
-  '-DTIMES', '-DHZ=100',
-  '-I', 'tools/dhrystone/v2.1',
-  '-o', 'benchmarks/workloads/elf/dhrystone.elf',
+  '-DTIMES',
+  '-DHZ=100',
+  '-I',
+  'tools/dhrystone/v2.1',
+  '-o',
+  'benchmarks/workloads/elf/dhrystone.elf',
   ...shim,
   join(gen, 'dhry_1.c'),
   'tools/dhrystone/v2.1/dhry_2.c',

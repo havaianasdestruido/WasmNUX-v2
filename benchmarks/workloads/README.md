@@ -7,15 +7,15 @@ committed, so running the suite needs no cross toolchain.
 
 ## Layout
 
-| Path | What |
-| ---- | ---- |
-| `elf/boot.elf` | banner over the UART, exit 0 — engine boot overhead |
-| `elf/coremark.elf` | EEMBC CoreMark, 40 iterations, self-validating CRCs |
-| `elf/dhrystone.elf` | Dhrystone 2.1, 100 000 runs (the count is fed over the UART by the suite) |
-| `shim/` | freestanding libc subset + UART + `cycle`-CSR timing + linker script + reset stub |
-| `coremark/` | our `core_portme` (derived from EEMBC's barebones port, Apache-2.0) |
-| `build.mjs` | rebuild driver (two trivial upstream patches are generated into `.gen/`) |
-| `.gen/` | generated patched sources — gitignored |
+| Path                | What                                                                              |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `elf/boot.elf`      | banner over the UART, exit 0 — engine boot overhead                               |
+| `elf/coremark.elf`  | EEMBC CoreMark, 40 iterations, self-validating CRCs                               |
+| `elf/dhrystone.elf` | Dhrystone 2.1, 100 000 runs (the count is fed over the UART by the suite)         |
+| `shim/`             | freestanding libc subset + UART + `cycle`-CSR timing + linker script + reset stub |
+| `coremark/`         | our `core_portme` (derived from EEMBC's barebones port, Apache-2.0)               |
+| `build.mjs`         | rebuild driver (two trivial upstream patches are generated into `.gen/`)          |
+| `.gen/`             | generated patched sources — gitignored                                            |
 
 Upstream sources are **not** vendored; `build.mjs` expects:
 
