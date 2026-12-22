@@ -299,6 +299,12 @@ export async function runInBrowser(opts: BrowserRunOptions): Promise<BenchReport
     browser = await chromium.launch({
       executablePath,
       headless: opts.headless ?? true,
+      // Spike F: glyph rasterisation needs a fontconfig-visible font; the
+      // @sparticuz recipe extracts one to /tmp/fonts (fonts.conf included).
+      env: {
+        ...process.env,
+        ...(existsSync('/tmp/fonts/fonts.conf') ? { FONTCONFIG_PATH: '/tmp/fonts' } : {}),
+      },
       args: [
         // Cross-origin isolation is set by response headers; these flags make the
         // measurement representative of a shipped PWA rather than a bare tab.

@@ -18,6 +18,7 @@ import { displaySuite } from '../suites/display.ts';
 import { jitSuite } from '../suites/jit.ts';
 import { networkSuite } from '../suites/network.ts';
 import { storageSuite } from '../suites/storage.ts';
+import { terminalSuite } from '../suites/terminal.ts';
 import { wasmSuite } from '../suites/wasm.ts';
 
 declare global {
@@ -46,6 +47,11 @@ function availableSuites(scale: number): Suite[] {
     const suite = displaySuite();
     if (suite) out.push(suite);
     else throw new Error('display suite requested but WebGPU is unavailable');
+  }
+  if (ids.includes('terminal')) {
+    const suite = terminalSuite();
+    if (suite) out.push(suite);
+    else throw new Error('terminal suite requested but OffscreenCanvas is unavailable');
   }
   if (ids.includes('network')) {
     const suite = networkSuite();
