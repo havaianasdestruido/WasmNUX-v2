@@ -14,6 +14,8 @@ import { displaySuite } from './display.ts';
 import { jitSuite } from './jit.ts';
 import { networkSuite } from './network.ts';
 import { smpSuite } from './smp.ts';
+import { standardSuite } from './standard.ts';
+import { terminalSuite } from './terminal.ts';
 import { storageSuite } from './storage.ts';
 import { wasmSuite } from './wasm.ts';
 
@@ -79,6 +81,21 @@ export const SUITE_REGISTRY: SuiteEntry[] = [
     factory: async () => displaySuite(),
   },
   {
+    id: 'terminal',
+    title: 'Spike F: WebGPU glyph-atlas terminal renderer',
+    spike: 'F',
+    // Browser-only: WebGPU/OffscreenCanvas do not exist in Node.
+    costSeconds: 60,
+    factory: async () => terminalSuite(),
+  },
+  {
+    id: 'standard',
+    title: 'Standard workloads: CoreMark, Dhrystone, boot probe',
+    spike: '0',
+    costSeconds: 90,
+    factory: async () => standardSuite(),
+  },
+  {
     id: 'network',
     title: 'Spike E: relay WebSocket vs WebRTC vs Direct Sockets',
     spike: 'E',
@@ -107,4 +124,14 @@ export async function resolveSuites(ids: string[] | 'all', opts: SuiteOptions = 
   return out;
 }
 
-export { baselineSuite, displaySuite, jitSuite, networkSuite, smpSuite, storageSuite, wasmSuite };
+export {
+  baselineSuite,
+  displaySuite,
+  jitSuite,
+  networkSuite,
+  smpSuite,
+  standardSuite,
+  storageSuite,
+  terminalSuite,
+  wasmSuite,
+};
