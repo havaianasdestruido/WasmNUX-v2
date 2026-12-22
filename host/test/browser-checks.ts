@@ -28,6 +28,7 @@ async function storageWorker(name: string, mode: string, value?: number) {
   }
 }
 export async function browserChecks() {
+  const stage = (m: string): void => console.log('STAGE ' + m);
   const name = `test-${crypto.randomUUID()}`;
   const store = await openOpfsSnapshot(name);
   try {
@@ -104,6 +105,29 @@ export async function browserChecks() {
       if (error.name !== 'NotFoundError') throw error;
     });
   }
+  // Spike C: the synchronous OPFS block device must survive worker restarts
+  // (close() releases the exclusive access handle) and read back what a
+  // different worker wrote.
+  await storageWorker(`sync-${name}`, 'sync-write', 5);
+  const syncBack = await storageWorker(`sync-${name}`, 'sync-read', 5);
+  check(syncBack.bytes?.join() === '5,5,5,5', 'sync access handle roundtrip across workers');
+  // The API is worker-only, so write/reopen/concurrent-open all run there.
+  const verify = (await storageWorker(`sync-${name}`, 'sync-verify')) as {
+    busyRejected?: boolean;
+    sector15?: number;
+    sector5?: number;
+  };
+  check(verify.busyRejected === true, 'concurrent sync open not rejected');
+  check(verify.sector15 === 9, 'sync device reopen');
+  check(verify.sector5 === 5, 'sync device neighbour');
+  {
+    const diskRoot = await navigator.storage.getDirectory();
+    const disks = await diskRoot.getDirectoryHandle('wasmnux-disks-v1', { create: true });
+    await disks.removeEntry(`sync-${name}.img`).catch((error: DOMException) => {
+      if (error.name !== 'NotFoundError') throw error;
+    });
+  }
+
   const workerUrl = new URL('/hart.js', location.href);
   const opts = {
     harts: 4,
@@ -166,5 +190,5 @@ export async function browserChecks() {
     timedOut = String(error).includes('timed out');
   }
   check(timedOut, 'worker timeout');
-  return 'OPFS snapshots + sector device: reopen, abort, worker termination, concurrent writers; SMP 3x4 harts x1000 AMO/LRSC and timeout passed';
+  return 'OPFS snapshots + sector device + sync access-handle disk: reopen, abort, worker termination, concurrent writers, exclusive-handle rejection; SMP 3x4 harts x1000 AMO/LRSC and timeout passed';
 }
