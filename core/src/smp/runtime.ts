@@ -12,6 +12,7 @@ import { normalizeSmpOptions } from './options.ts';
  */
 
 import { Worker } from 'node:worker_threads';
+import { Clint } from '../devices/clint.ts';
 import { SmpChannel } from './channel.ts';
 
 import type { SmpRunOptions, SmpHartResult, SmpRunResult } from './types.ts';
@@ -29,6 +30,7 @@ export async function runSmp(opts: SmpRunOptions): Promise<SmpRunResult> {
   const pages = ramBytes / 65536;
   const memory = new WebAssembly.Memory({ initial: pages, maximum: pages, shared: true });
   const channel = new SmpChannel(SmpChannel.createShared(harts), harts);
+  const clintShared = Clint.createShared(harts);
 
   const results = new Array<SmpHartResult | null>(harts).fill(null);
   const workers: Worker[] = [];
@@ -48,6 +50,7 @@ export async function runSmp(opts: SmpRunOptions): Promise<SmpRunResult> {
           budget: opts.budget,
           ramBase,
           ramBytes: pages * 65536,
+          clintShared,
         },
       });
       workers.push(worker);

@@ -14,6 +14,8 @@ export interface HartData {
   budget: number;
   ramBase: number;
   ramBytes: number;
+  /** Shared CLINT backing (msip/mtimecmp/epoch) so every hart sees one CLINT. */
+  clintShared?: SharedArrayBuffer;
 }
 
 export function runHart(d: HartData): SmpHartResult {
@@ -27,6 +29,7 @@ export function runHart(d: HartData): SmpHartResult {
     smp: channel,
     ramBase: d.ramBase,
     ramBytes: d.ramBytes,
+    clintShared: d.clintShared,
   });
   const entry = machine.load(d.program, d.entry);
   machine.reset(entry, d.stackTop);
@@ -37,7 +40,21 @@ export function runHart(d: HartData): SmpHartResult {
     const count = Atomics.load(channel.i32, 3);
     if (count < d.harts) Atomics.wait(channel.i32, 3, count, 1000);
   }
-  machine.run(d.budget);
+  // Run budgeted chunks; park in Atomics.wait whenever the guest WFIs, and
+  // wake only when an interrupt this hart could take is pending (mip & mie).
+  // The gate read between the two wake checks closes the lost-wakeup race:
+  // a notifier stores msip, bumps the gate, then notifies.
+  const start = machine.cpu.instret;
+  while (d.budget - (machine.cpu.instret - start) > 0) {
+    if (machine.run(d.budget - (machine.cpu.instret - start)) !== 'idle') break;
+    for (;;) {
+      if (machine.idleWakeable()) break;
+      const expected = channel.gateValue(d.hartId);
+      if (machine.idleWakeable()) break;
+      channel.wait(d.hartId, expected, machine.idleWaitMs() ?? Number.POSITIVE_INFINITY);
+    }
+    machine.wakeFromIdle();
+  }
 
   return {
     hartId: d.hartId,

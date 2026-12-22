@@ -80,6 +80,8 @@ export interface MachineOptions {
   hartId?: number;
   /** Shared SMP channel; installs the write barrier and reservation table. */
   smp?: SmpChannel;
+  /** Shared CLINT backing (msip/mtimecmp/epoch) so every hart sees one CLINT. */
+  clintShared?: SharedArrayBuffer;
 }
 
 export interface BenchmarkReport {
@@ -160,7 +162,17 @@ export class Machine implements MachinePort {
       throw new Error('SMP requires shared memory and a valid hart id');
     const sink = opts.uartSink ?? new StringUartSink();
     this.uart = new Uart(sink, MMIO.uart);
-    this.clint = new Clint({ harts: opts.harts ?? 1, now: opts.now });
+    this.clint = new Clint({
+      harts: opts.harts ?? 1,
+      now: opts.now,
+      shared: opts.clintShared,
+      onSoftwareInterrupt: (hart) => {
+        if (hart !== this.cpu.hartId) this.smp?.signal(hart);
+      },
+      onTimerDeadline: (hart) => {
+        if (hart !== this.cpu.hartId) this.smp?.signal(hart);
+      },
+    });
     this.plic = new Plic(opts.harts ?? 1);
     this.finisher = new TestFinisher({
       onFinish: (code, failed) => {
@@ -301,7 +313,9 @@ export class Machine implements MachinePort {
   }
 
   private nowNs(): bigint {
-    return BigInt(Math.round(performance.now() * 1e6));
+    // One clock per CLINT: the epoch and every tick must come from the same
+    // source, which is absolute when the backing is shared across workers.
+    return this.clint.nowNs();
   }
 
   /**
@@ -524,6 +538,33 @@ export class Machine implements MachinePort {
     this.refreshInterruptState();
     if (cpu.readCsr(CSR.mip) & cpu.readCsr(CSR.mie)) return true;
     return false;
+  }
+
+  /** True when an interrupt this hart could take is pending (mip & mie). This
+   * is the architectural WFI wake condition: global mstatus.MIE may stay off. */
+  idleWakeable(): boolean {
+    this.clint.tick(this.nowNs());
+    this.refreshInterruptState();
+    return (this.cpu.readCsr(CSR.mip) & this.cpu.readCsr(CSR.mie)) !== 0;
+  }
+
+  /** Ms until this hart's CLINT timer fires; null when only an IPI (gate
+   * signal) can wake it — MTIE off or timer disarmed. */
+  idleWaitMs(): number | null {
+    const mie = this.cpu.readCsr(CSR.mie);
+    if ((mie & (1 << 7)) === 0) return null;
+    return this.clint.msUntilTimer(this.cpu.hartId);
+  }
+
+  /** Leave WFI: resume execution when a locally-enabled interrupt is pending.
+   * Returns false when spurious (nothing pending) — caller re-parks. */
+  wakeFromIdle(): boolean {
+    this.clint.tick(this.nowNs());
+    this.refreshInterruptState();
+    if ((this.cpu.readCsr(CSR.mip) & this.cpu.readCsr(CSR.mie)) === 0) return false;
+    this.cpu.stop = 'running';
+    this.deliverInterrupts();
+    return true;
   }
 
   private trap(cpu: CpuState, cause: number, tval: number): void {

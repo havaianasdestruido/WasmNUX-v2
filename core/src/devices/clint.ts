@@ -28,12 +28,33 @@ const MTIME = 0xbff8; // 8 bytes, shared
 
 export interface ClintOptions {
   harts?: number;
-  /** Time source in nanoseconds; defaults to the host monotonic clock. */
+  /** Time source in nanoseconds; defaults to the host monotonic clock.
+   * With `shared`, the default becomes an absolute wall clock
+   * (`timeOrigin + now`) so every hart derives the same `mtime` from the
+   * shared epoch; inject `now` only together with a matching epoch written
+   * by {@link Clint.createShared}. */
   now?: () => bigint;
+  /** Shared backing for msip/mtimecmp/epoch so all harts see one CLINT.
+   * Create it with {@link Clint.createShared}. */
+  shared?: SharedArrayBuffer;
   /** Called when a hart's timer interrupt becomes pending. */
   onTimerPending?: (hart: number, pending: boolean) => void;
   /** Called when a hart's software interrupt is raised by another hart. */
   onSoftwareInterrupt?: (hart: number) => void;
+  /** Called when a hart's `mtimecmp` is written (setCompare or MMIO), but not
+   * on tick — wakes a hart parked in WFI so it recomputes its timer wait. */
+  onTimerDeadline?: (hart: number) => void;
+}
+
+/** Absolute wall-clock nanoseconds, kept in BigInt so the ~1.7e18 value never
+ * passes through a Number. `timeOrigin + now` is the current wall clock in any
+ * context: Node worker threads share `timeOrigin`; browser workers sum back to
+ * the same wall clock. `timeOrigin` is rounded at µs (×1e3 stays < 2^53) and
+ * scaled to ns in BigInt; `now` is process-local so its ns value is small. */
+function absoluteNowNs(): bigint {
+  return (
+    BigInt(Math.round(performance.timeOrigin * 1e3)) * 1_000n + BigInt(Math.round(performance.now() * 1e6))
+  );
 }
 
 export class Clint implements Device {
@@ -49,20 +70,76 @@ export class Clint implements Device {
   /** CLINT timebase: QEMU virt runs mtime at 10 MHz. */
   static readonly FREQ_HZ = 10_000_000;
 
+  /** Shared-buffer size: msip Int32[harts], pad to 8, mtimecmp
+   * BigUint64[harts], epochNs BigInt64. */
+  static sharedSize(harts: number): number {
+    return ((harts * 4 + 7) & ~7) + harts * 8 + 8;
+  }
+
+  /** Allocate a shared CLINT buffer: msip zeroed, mtimecmp disarmed (all
+   * ones), epochNs written (default: the absolute clock the shared `now`
+   * default reads). */
+  static createShared(harts: number, epochNs?: bigint): SharedArrayBuffer {
+    if (!Number.isInteger(harts) || harts < 1) throw new RangeError('CLINT needs at least one hart');
+    const sab = new SharedArrayBuffer(Clint.sharedSize(harts));
+    const cmpOffset = (harts * 4 + 7) & ~7;
+    new BigUint64Array(sab, cmpOffset, harts).fill(0xffffffffffffffffn);
+    new BigInt64Array(sab, cmpOffset + harts * 8, 1)[0] = epochNs ?? absoluteNowNs();
+    return sab;
+  }
+
   constructor(opts: ClintOptions = {}) {
     this.harts = opts.harts ?? 1;
-    this.msip = new Int32Array(this.harts);
-    this.mtimecmp = new BigUint64Array(this.harts).fill(0xffffffffffffffffn);
-    this.now = opts.now ?? (() => BigInt(Math.round(performance.now() * 1e6)));
+    if (opts.shared !== undefined) {
+      const need = Clint.sharedSize(this.harts);
+      if (opts.shared.byteLength < need) {
+        throw new RangeError(`CLINT shared buffer too small: ${opts.shared.byteLength} < ${need}`);
+      }
+      const cmpOffset = (this.harts * 4 + 7) & ~7;
+      this.msip = new Int32Array(opts.shared, 0, this.harts);
+      this.mtimecmp = new BigUint64Array(opts.shared, cmpOffset, this.harts);
+      // Written once by createShared before any worker starts.
+      this.epochNs = new BigInt64Array(opts.shared, cmpOffset + this.harts * 8, 1)[0] ?? 0n;
+      this.now = opts.now ?? absoluteNowNs;
+    } else {
+      this.msip = new Int32Array(this.harts);
+      this.mtimecmp = new BigUint64Array(this.harts).fill(0xffffffffffffffffn);
+      this.now = opts.now ?? (() => BigInt(Math.round(performance.now() * 1e6)));
+      this.epochNs = this.now();
+    }
     this.onTimerPending = opts.onTimerPending ?? (() => {});
     this.onSoftwareInterrupt = opts.onSoftwareInterrupt ?? (() => {});
-    this.epochNs = this.now();
+    this.onTimerDeadline = opts.onTimerDeadline ?? (() => {});
     this.mtime = 0n;
   }
 
   private readonly onTimerPending: (hart: number, pending: boolean) => void;
   private readonly onSoftwareInterrupt: (hart: number) => void;
+  private readonly onTimerDeadline: (hart: number) => void;
   private epochNs = 0n;
+
+  /** The clock this instance reads; the machine passes it to {@link tick}. */
+  nowNs(): bigint {
+    return this.now();
+  }
+
+  // msip/mtimecmp go through Atomics on both shared and private backing, so
+  // cross-hart visibility rules are identical either way.
+  private msipGet(hart: number): number {
+    return (Atomics.load(this.msip, hart) as number | undefined) ?? 0;
+  }
+
+  private msipSet(hart: number, value: number): void {
+    Atomics.store(this.msip, hart, value);
+  }
+
+  private cmpGet(hart: number): bigint {
+    return (Atomics.load(this.mtimecmp, hart) as bigint | undefined) ?? 0xffffffffffffffffn;
+  }
+
+  private cmpSet(hart: number, value: bigint): void {
+    Atomics.store(this.mtimecmp, hart, value);
+  }
 
   private nowNsToMtime(ns: bigint): bigint {
     return ns / (1_000_000_000n / BigInt(Clint.FREQ_HZ));
@@ -72,7 +149,7 @@ export class Clint implements Device {
   tick(nowNs: bigint): void {
     this.mtime = this.nowNsToMtime(nowNs - this.epochNs);
     for (let h = 0; h < this.harts; h++) {
-      this.onTimerPending(h, this.mtime >= this.mtimecmp[h]!);
+      this.onTimerPending(h, this.mtime >= this.cmpGet(h));
     }
   }
 
@@ -83,16 +160,29 @@ export class Clint implements Device {
   /** Set a hart's timer comparator (used by tests to force an interrupt). */
   setCompare(hart: number, value: bigint): void {
     const normalized = BigInt.asUintN(64, value);
-    this.mtimecmp[hart] = normalized;
+    this.cmpSet(hart, normalized);
     this.onTimerPending(hart, this.mtime >= normalized);
+    this.onTimerDeadline(hart);
+  }
+
+  /** Milliseconds until `hart`'s timer fires, rounded up; `null` when
+   * disarmed (mtimecmp all-ones), `0` when already due. Used to park a WFI
+   * hart in `Atomics.wait` instead of spinning. */
+  msUntilTimer(hart: number): number | null {
+    const cmp = this.cmpGet(hart);
+    if (cmp === 0xffffffffffffffffn) return null;
+    const delta = cmp - this.mtime;
+    if (delta <= 0n) return 0;
+    const ms = Number((delta * 1000n + BigInt(Clint.FREQ_HZ) - 1n) / BigInt(Clint.FREQ_HZ));
+    return ms < 1 ? 1 : ms;
   }
 
   softwareInterruptPending(hart: number): boolean {
-    return (this.msip[hart] ?? 0) !== 0;
+    return this.msipGet(hart) !== 0;
   }
 
   timerInterruptPending(hart: number): boolean {
-    return this.mtime >= (this.mtimecmp[hart] ?? 0xffffffffffffffffn);
+    return this.mtime >= this.cmpGet(hart);
   }
 
   read(offset: number, size: number): number {
@@ -113,13 +203,13 @@ export class Clint implements Device {
     }
     if (offset >= MTIMECMP && offset < MTIMECMP + this.harts * 8) {
       const hart = (offset - MTIMECMP) >> 3;
-      const v = this.mtimecmp[hart] ?? 0n;
+      const v = this.cmpGet(hart);
       return (offset - MTIMECMP) % 8 === 0
         ? Number(v & 0xffffffffn) | 0
         : Number((v >> 32n) & 0xffffffffn) | 0;
     }
     if (offset >= MSIP && offset < MSIP + this.harts * 4) {
-      return this.msip[offset >> 2] ?? 0;
+      return this.msipGet(offset >> 2);
     }
     return 0;
   }
@@ -127,7 +217,7 @@ export class Clint implements Device {
   private read64(offset: number): bigint {
     if (offset >= MTIME && offset < MTIME + 8) return this.mtime;
     if (offset >= MTIMECMP && offset < MTIMECMP + this.harts * 8) {
-      return this.mtimecmp[(offset - MTIMECMP) >> 3] ?? 0n;
+      return this.cmpGet((offset - MTIMECMP) >> 3);
     }
     return BigInt(this.read32(offset));
   }
@@ -142,17 +232,19 @@ export class Clint implements Device {
     }
     if (offset >= MTIMECMP && offset < MTIMECMP + this.harts * 8) {
       const hart = (offset - MTIMECMP) >> 3;
-      const cur = this.mtimecmp[hart] ?? 0n;
-      this.mtimecmp[hart] =
+      const cur = this.cmpGet(hart);
+      const next =
         (offset - MTIMECMP) % 8 === 0
           ? (cur & ~0xffffffffn) | BigInt(v >>> 0)
           : (cur & 0xffffffffn) | (BigInt(v >>> 0) << 32n);
-      this.onTimerPending(hart, this.mtime >= this.mtimecmp[hart]!);
+      this.cmpSet(hart, next);
+      this.onTimerPending(hart, this.mtime >= next);
+      this.onTimerDeadline(hart);
       return;
     }
     if (offset >= MSIP && offset < MSIP + this.harts * 4) {
       const hart = offset >> 2;
-      this.msip[hart] = v & 1;
+      this.msipSet(hart, v & 1);
       if ((v & 1) !== 0) this.onSoftwareInterrupt(hart);
       return;
     }
@@ -160,12 +252,12 @@ export class Clint implements Device {
 
   /** Raise a hart's software interrupt from the host (cross-vCPU IPI). */
   raiseSoftwareInterrupt(hart: number): void {
-    this.msip[hart] = 1;
+    this.msipSet(hart, 1);
     this.onSoftwareInterrupt(hart);
   }
 
   clearSoftwareInterrupt(hart: number): void {
-    this.msip[hart] = 0;
+    this.msipSet(hart, 0);
   }
 }
 

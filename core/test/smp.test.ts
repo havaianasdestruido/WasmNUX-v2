@@ -164,3 +164,124 @@ describe('shared hart entry point', () => {
     expect(new Uint8Array(memory.buffer, entry - ramBase, program.length)).toEqual(program);
   });
 });
+
+describe('wake from idle (Spike B, commit 1)', () => {
+  // A hart parked in WFI must be re-woken by a CLINT timer deadline armed
+  // through the shared CLINT — no polling, no message — because that is what
+  // lets a pool worker burn ~zero CPU% in WFI instead of spinning out its
+  // budget (the CPU%-spin number itself is a spike-b bench; here only the
+  // wake is asserted). mstatus.MIE stays 0, so the deadline resumes execution
+  // after the WFI without taking a trap — the architectural WFI wake rule.
+  it('a timer deadline parked in WFI resumes the hart', () => {
+    const ramBase = 0x10000;
+    const ramBytes = 65536;
+    const entry = ramBase + 0x100;
+    const stackTop = ramBase + ramBytes - 16;
+    const src = [
+      '  .text',
+      `  li sp, 0x${stackTop.toString(16)}`,
+      // Arm mtimecmp ~100 ms out (1_000_000 ticks × 100 ns at 10 MHz),
+      // enable MTIE, WFI. No mtvec, no mstatus.MIE: the only way out of the
+      // park is the deadline wake.
+      '  li a1, 0x0200bff8',
+      '  lw a2, 0(a1)',
+      '  li t1, 1000000',
+      '  add a2, a2, t1',
+      '  li a1, 0x02004000',
+      '  sw a2, 0(a1)',
+      '  sw zero, 4(a1)',
+      '  li t5, 128',
+      '  csrw mie, t5',
+      '  wfi',
+      '  li a0, 42',
+      '  li a7, 93',
+      '  ecall',
+    ].join('\n');
+    const program = assemble(src, { base: entry }).bytes;
+    const t0 = performance.now();
+    const result = runHart({
+      memory: new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true }),
+      channel: SmpChannel.createShared(1),
+      harts: 1,
+      hartId: 0,
+      program,
+      entry,
+      stackTop,
+      budget: 10_000_000,
+      ramBase,
+      ramBytes,
+    });
+    const wallMs = performance.now() - t0;
+    expect(result.stop).toBe('exit');
+    expect(result.exitCode).toBe(42);
+    // The deadline is 100 ms of wall time away and the park must actually
+    // wait for it: leaving early (busy-spin exit, broken wake) lands far
+    // below this; never waking exceeds the test's own patience instead.
+    expect(wallMs).toBeGreaterThanOrEqual(90);
+  });
+
+  // A cross-hart IPI: hart0 raises MSIP[1] through the shared CLINT, which
+  // signals hart1's gate; the parked hart must wake, trap to its handler
+  // (mstatus.MIE is on), clear MSIP, and report handler-first execution.
+  it('a cross-hart software interrupt (MSIP) wakes the parked hart', async () => {
+    const entry = 0x80000000;
+    const stackTop = 0x81000000;
+    const src = [
+      '  .text',
+      `  li sp, 0x${stackTop.toString(16)}`,
+      '  csrr t0, mhartid',
+      '  bnez t0, hart1',
+      // hart 0: wait until hart1 has armed its handler and published "ready"
+      // (worker start order is arbitrary), delay so hart1 reaches WFI first,
+      // then raise MSIP[1] — the normal park/wake path, not a pre-WFI race.
+      `  li t3, ${SMP_DATA.cell}`,
+      'wait_ready:',
+      '  lw t4, 0(t3)',
+      '  beqz t4, wait_ready',
+      '  li t2, 100000',
+      'delay:',
+      '  addi t2, t2, -1',
+      '  bnez t2, delay',
+      '  li t3, 0x02000004', // MSIP[1]
+      '  li t4, 1',
+      '  sw t4, 0(t3)',
+      '  li a0, 0',
+      '  li a7, 93',
+      '  ecall',
+      'hart1:',
+      '  la t6, handler',
+      '  csrw mtvec, t6',
+      '  li t6, 8', // MSIE
+      '  csrw mie, t6',
+      '  li t6, 8', // MSTATUS.MIE, armed before the park
+      '  csrs mstatus, t6',
+      `  li t3, ${SMP_DATA.cell}`,
+      '  li t4, 1',
+      '  sw t4, 0(t3)',
+      '  wfi',
+      `  li t3, ${SMP_DATA.out}`, // 1 iff the handler ran before the read
+      '  lw a0, 0(t3)',
+      '  li a7, 93',
+      '  ecall',
+      'handler:',
+      '  li t3, 0x02000004', // clear MSIP[1] or the interrupt storms
+      '  sw zero, 0(t3)',
+      `  li t3, ${SMP_DATA.out}`,
+      '  li t4, 1',
+      '  sw t4, 0(t3)',
+      '  mret',
+    ].join('\n');
+    const run = await runSmp({
+      harts: 2,
+      program: assemble(src, { base: entry }).bytes,
+      entry,
+      stackTop,
+      budget: 20_000_000,
+      timeoutMs: 10_000,
+    });
+    expect(run.harts.map((h) => h.stop)).toEqual(['exit', 'exit']);
+    expect(run.harts.map((h) => h.exitCode)).toEqual([0, 1]);
+    const view = new Int32Array(run.memory.buffer);
+    expect(view[(SMP_DATA.out - entry) >> 2]).toBe(1);
+  }, 20_000);
+});

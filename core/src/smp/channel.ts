@@ -95,6 +95,12 @@ export class SmpChannel {
   gateValue(hart: number): number {
     return Atomics.load(this.i32, this.gate(hart));
   }
+  /** Wake a hart parked in WFI: bump its gate and notify any waiter. */
+  signal(hart: number): number {
+    const gate = this.gate(hart);
+    Atomics.add(this.i32, gate, 1);
+    return Atomics.notify(this.i32, gate, 1);
+  }
   setGate(hart: number, value: number): void {
     Atomics.store(this.i32, this.gate(hart), value);
   }

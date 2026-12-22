@@ -1,4 +1,5 @@
 import { normalizeSmpOptions } from '../../core/src/smp/options.ts';
+import { Clint } from '../../core/src/devices/clint.ts';
 import { SmpChannel } from '../../core/src/smp/channel.ts';
 import type { SmpRunOptions, SmpHartResult, SmpRunResult } from '../../core/src/smp/types.ts';
 
@@ -9,6 +10,7 @@ export async function runBrowserSmp(opts: SmpRunOptions, workerUrl: URL): Promis
   const pages = ramBytes / 65536;
   const memory = new WebAssembly.Memory({ initial: pages, maximum: pages, shared: true });
   const channel = SmpChannel.createShared(opts.harts);
+  const clintShared = Clint.createShared(opts.harts);
   const workers: Worker[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -31,7 +33,7 @@ export async function runBrowserSmp(opts: SmpRunOptions, workerUrl: URL): Promis
             else if (event.data.hartId !== hartId) reject(new Error('hart identity mismatch'));
             else resolve(event.data);
           };
-          worker.postMessage({ ...opts, memory, channel, hartId, ramBase, ramBytes });
+          worker.postMessage({ ...opts, memory, channel, clintShared, hartId, ramBase, ramBytes });
         }),
     );
     return { harts: await Promise.race([Promise.all(runs), timeout]), memory };
