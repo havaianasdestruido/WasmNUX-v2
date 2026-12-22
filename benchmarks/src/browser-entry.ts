@@ -19,6 +19,7 @@ import { wasmSuite } from '../suites/wasm.ts';
 import { storageSuite, storageAvailable } from '../suites/storage.ts';
 import { gpuSuite, gpuAvailable } from '../suites/gpu.ts';
 import { netSuite, netAvailable } from '../suites/net.ts';
+import { terminalSuite, terminalAvailable } from '../suites/terminal.ts';
 
 declare global {
   interface Window {
@@ -40,6 +41,7 @@ function availableSuites(scale: number): Suite[] {
   if (ids.includes('storage') && storageAvailable()) out.push(storageSuite());
   if (ids.includes('gpu') && gpuAvailable()) out.push(gpuSuite());
   if (ids.includes('net') && netAvailable()) out.push(netSuite());
+  if (ids.includes('terminal') && terminalAvailable()) out.push(terminalSuite());
   return out;
 }
 

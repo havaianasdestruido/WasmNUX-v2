@@ -36,6 +36,8 @@
     "@types/node": "22.20.5",
     "@types/ws": "^8.18.2",
     "@webgpu/types": "^0.1.74",
+    "@xterm/xterm": "^6.0.0",
+    "dejavu-fonts-ttf": "^2.37.3",
     "esbuild": "^0.28.2",
     "playwright-core": "1.55.1",
     "prettier": "3.10.1",

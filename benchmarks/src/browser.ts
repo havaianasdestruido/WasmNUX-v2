@@ -53,6 +53,9 @@ export async function bundleEntry(): Promise<{
     // Nothing Node-only is reachable from these entry points; if that ever
     // changes it should fail the bundle, not silently ship a broken page.
     external: [],
+    // Spike F: the terminal suite embeds DejaVu Sans Mono as a data URL for
+    // FontFace glyph rasterisation.
+    loader: { '.ttf': 'dataurl' as const },
   };
   const result = await build({ ...common, entryPoints: [ENTRY] });
   const code = result.outputFiles?.[0]?.text ?? '';
@@ -185,11 +188,22 @@ export async function serveBundle(opts: {
   // Spike E: loopback WebSocket echo — the bench page's transport for the
   // `net` suite's WebSocket RTT/throughput variants (self-hosted endpoint,
   // same machine as the page).
-  const wss = new WebSocketServer({ server, path: '/bench-ws' });
+  // noServer: attaching with { server } makes `ws` re-emit HTTP server
+  // errors (e.g. EADDRINUSE) as its own unhandled 'error' event, which
+  // crashes the process instead of rejecting listen().
+  const wss = new WebSocketServer({ noServer: true });
   wss.on('connection', (socket) => {
     socket.on('message', (data, isBinary) => {
       socket.send(data, { binary: isBinary });
     });
+  });
+  server.on('upgrade', (req, socket, head) => {
+    const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+    if (path !== '/bench-ws') {
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
   });
 
   try {

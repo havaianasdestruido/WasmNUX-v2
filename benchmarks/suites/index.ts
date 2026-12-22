@@ -100,6 +100,21 @@ export const SUITE_REGISTRY: SuiteEntry[] = [
     costSeconds: 40,
     factory: async () => (netAvailable() ? netSuite() : null),
   },
+  {
+    // Browser-only: WebGPU + DOM canvas + xterm.js.
+    id: 'terminal',
+    title: 'Spike F: WebGPU glyph-atlas terminal vs Canvas2D vs xterm.js',
+    spike: 'F',
+    costSeconds: 45,
+    // Dynamic import: terminal.ts statically imports a .ttf (font data URL
+    // for esbuild), which Node's loader cannot read. The browser bundle
+    // resolves it; this factory only runs where navigator.gpu exists, i.e.
+    // never on the Node path.
+    factory: async () =>
+      typeof navigator !== 'undefined' && 'gpu' in navigator
+        ? (await import('./terminal.ts')).terminalSuite()
+        : null,
+  },
 ];
 
 export function suiteIds(): string[] {
