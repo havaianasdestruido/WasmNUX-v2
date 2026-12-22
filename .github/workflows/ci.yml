@@ -117,7 +117,12 @@ jobs:
       # Cross-origin isolated (the runner sets COOP/COEP), so SharedArrayBuffer
       # and Wasm atomics exist and the atomics case measures the real path.
       - name: Measure in Chromium
-        run: npm run bench:browser -- --suite jit,wasm --reps 5 --out browser-report.json
+        run: |
+          npm run bench:browser -- --suite jit,wasm --reps 5 --out browser-report.json > bench-browser.log 2>&1 || {
+            grep -E "Error|error|failed|FAIL" bench-browser.log | head -30 | sed "s/^/::error::/"
+            tail -50 bench-browser.log
+            exit 1
+          }
       - uses: actions/upload-artifact@v6
         with:
           name: benchmarks-browser-${{ github.sha }}
