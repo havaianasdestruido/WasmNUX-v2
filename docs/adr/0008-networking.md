@@ -1,6 +1,6 @@
 # ADR-0008: Networking — user-space TCP/IP over a relay
 
-- **Status:** Proposed (Phase 0) — Spike E confirms the transport choice
+- **Status:** **Accepted** (Phase 0) — confirmed by [Spike E](../spikes/spike-e-network.md)
 - **Related:** ADR-0005, ADR-0010, ADR-0013
 
 ## Context
@@ -84,6 +84,25 @@ buys nothing: the guest cannot tell the difference except in throughput.
   see the relay's. Needs to be documented.
 - **WebRTC needs signalling**, which the relay provides, which reintroduces the
   relay as a rendezvous point for peers.
+
+### Spike E evidence
+
+[spike-e-network.md](../spikes/spike-e-network.md) answers the three
+obligations above; the binding outcomes:
+
+- **Transport choice confirmed**: WebSocket default / WebRTC where it
+  helps / Direct Sockets conditional survives measurement — loopback RTT
+  0.40 ms (WS) vs 0.21 ms (DC) against a 22 ms internet leg; throughput
+  37.9 MB/s (WS echo) / 19.7 MB/s (DC) vs 86.7 MB/s HTTPS egress;
+  Direct Sockets APIs **measured absent** in a normal page (the probe).
+- **Stack shortlist delivered**: **smoltcp primary** (0BSD, frame-level
+  `Device` = our virtio-net side, browser precedent), **lwIP fallback**
+  (BSD-2, needs a C→Wasm toolchain), netstack considered (Apache-2.0,
+  size), **picoTCP rejected on licence** (GPLv2 vs ADR-0011 §1.7).
+  Compiling the winner to Wasm is a Phase-2 follow-up — no toolchain
+  exists in this sandbox (report §5).
+- **`apt` end to end: unmeasured** (no guest, no mirror egress in Phase
+  0); the report records the throughput/latency budget it will sit in.
 
 ## What Spike E must produce
 
