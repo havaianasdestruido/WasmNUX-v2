@@ -80,7 +80,8 @@ export const SUITE_REGISTRY: SuiteEntry[] = [
     spike: 'C',
     costSeconds: 45,
     factory: async () => (storageAvailable() ? storageSuite() : null),
-  },  {
+  },
+  {
     // Browser-only: WebGPU does not exist in Node. Imported directly by the
     // browser entry point, same as storage.
     id: 'gpu',

@@ -163,10 +163,7 @@ async function makeGpuPath(): Promise<GpuPath> {
   const texture = device.createTexture({
     size: [W, H],
     format: 'rgba8unorm',
-    usage:
-      GPUTextureUsage.TEXTURE_BINDING |
-      GPUTextureUsage.COPY_DST |
-      GPUTextureUsage.RENDER_ATTACHMENT,
+    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
   });
   const bindGroup = device.createBindGroup({
     layout: pipeline.getBindGroupLayout(0),
@@ -178,12 +175,7 @@ async function makeGpuPath(): Promise<GpuPath> {
 
   return {
     frame: (fb) => {
-      device.queue.writeTexture(
-        { texture },
-        fb,
-        { bytesPerRow: W * 4, rowsPerImage: H },
-        [W, H],
-      );
+      device.queue.writeTexture({ texture }, fb, { bytesPerRow: W * 4, rowsPerImage: H }, [W, H]);
       const enc = device.createCommandEncoder();
       const rpass = enc.beginRenderPass({
         colorAttachments: [
@@ -335,7 +327,8 @@ function inputLatencyCase(): BenchCase {
 function capabilityProbeCase(): BenchCase {
   return {
     name: 'webgpu-capabilities',
-    description: 'Adapter info, limits and feature list (recorded, not timed) — raw material for the WebGPU ⊂ Vulkan gap matrix',
+    description:
+      'Adapter info, limits and feature list (recorded, not timed) — raw material for the WebGPU ⊂ Vulkan gap matrix',
     showMeta: true,
     metric: { name: 'probe ms', value: (best) => best.ms, digits: 2, lowerIsBetter: true },
     variants: [
